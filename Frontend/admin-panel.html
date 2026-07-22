@@ -201,6 +201,51 @@
   .empty-list div:first-child { font-size: 28px; margin-bottom: 8px; }
 
   /* Detail pane */
+  /* --- OCR / KYC verification panel --- */
+  .v-box { background: var(--card, #16161d); border: 1px solid var(--border, #2a2a35); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px; }
+  .v-head { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .v-rerun { margin-left: auto; background: transparent; border: 1px solid var(--border, #2a2a35); color: var(--text-faint, #8a8a99); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .v-rerun:hover { color: #fff; border-color: #4a4a5a; }
+  .v-empty { font-size: 13px; color: var(--text-faint, #8a8a99); padding: 8px 0; }
+  .v-dim { color: var(--text-faint, #8a8a99); font-weight: 400; }
+
+  .v-verdict { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; border: 1px solid; }
+  .v-verdict-icon { font-size: 22px; line-height: 1; }
+  .v-verdict-text { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .v-verdict-conf { margin-left: auto; text-align: right; font-size: 12px; }
+  .v-verdict-conf strong { display: block; font-size: 18px; color: #fff; }
+  .v-verdict-conf span { color: var(--text-faint, #8a8a99); }
+  /* Colour carries meaning here, but the icon and text carry it too — the panel
+     must stay readable for anyone who cannot distinguish the hues. */
+  .v-pass    { background: rgba(13,110,79,0.14);  border-color: #1c6b50; }
+  .v-review  { background: rgba(180,130,0,0.14);  border-color: #7a5b00; }
+  .v-reject  { background: rgba(192,57,43,0.14);  border-color: #8c3a32; }
+  .v-running { background: rgba(60,90,160,0.14);  border-color: #3a5a9a; }
+  .v-none    { background: rgba(120,120,140,0.10); border-color: #3a3a45; }
+
+  .v-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-faint, #8a8a99); margin-bottom: 12px; }
+  .v-meta strong { color: #c8c8d4; font-weight: 600; }
+
+  .v-tech { margin-bottom: 12px; }
+  .v-tech summary { font-size: 12px; color: var(--text-faint, #8a8a99); cursor: pointer; }
+  .v-tech pre { margin-top: 8px; padding: 10px; background: rgba(0,0,0,0.28); border-radius: 6px; font-size: 11px; color: #b8b8c8; white-space: pre-wrap; word-break: break-word; }
+
+  .v-sub { font-size: 12px; font-weight: 600; color: #c8c8d4; margin: 14px 0 6px; }
+  /* Tables scroll inside their own container so a long OCR value cannot make the
+     whole detail pane scroll sideways. */
+  .v-table { width: 100%; border-collapse: collapse; font-size: 12px; display: block; overflow-x: auto; }
+  .v-table th { text-align: left; font-weight: 600; color: var(--text-faint, #8a8a99); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border, #2a2a35); white-space: nowrap; }
+  .v-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: #d0d0dc; vertical-align: top; }
+  .v-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v-low { color: #e8a33d; font-weight: 600; }
+
+  .v-chip { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .v-ocr-done    { background: rgba(13,110,79,0.22);  color: #5fd3a6; }
+  .v-ocr-failed  { background: rgba(192,57,43,0.22);  color: #f09a90; }
+  .v-ocr-pending { background: rgba(120,120,140,0.18); color: #a0a0b0; }
+  .v-ocr-running { background: rgba(60,90,160,0.22);  color: #8fb4f5; }
+  .v-ocr-skipped { background: rgba(120,120,140,0.18); color: #a0a0b0; }
+
   .detail-pane { flex: 1; overflow-y: auto; padding: 24px; background: var(--bg); }
   .detail-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-faint); text-align: center; }
   .detail-empty div:first-child { font-size: 48px; margin-bottom: 12px; }
@@ -797,7 +842,122 @@
     try { files = await listFiles(id); } catch(e) { files = []; }
 
     renderDetail(currentApp, files);
+
+    // Verification loads separately and after the fact: it is an enhancement to
+    // the review screen, so a backend without the OCR pipeline deployed should
+    // still render a fully usable application detail rather than an error.
+    loadVerification(id);
   }
+
+  // ---------------------------------------------------------------------------
+  // OCR / KYC verification
+  // ---------------------------------------------------------------------------
+
+  const VERIFY_LABELS = {
+    pass:          { icon: '✓', text: 'Passed automated checks', cls: 'v-pass' },
+    manual_review: { icon: '⚠', text: 'Needs manual review',     cls: 'v-review' },
+    reject:        { icon: '✗', text: 'Failed automated checks', cls: 'v-reject' },
+    verifying:     { icon: '⏳', text: 'Verification running…',   cls: 'v-running' },
+    error:         { icon: '!',  text: 'Verification errored',    cls: 'v-reject' },
+    not_run:       { icon: '–', text: 'Not verified yet',        cls: 'v-none' },
+  };
+
+  async function loadVerification(id) {
+    const slot = document.getElementById('verification-slot');
+    if (!slot) return;
+    slot.innerHTML = '<div class="v-box"><div class="v-head">🔍 Document verification</div><div class="v-empty">Loading…</div></div>';
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/verification`, { headers: authHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      renderVerification(await res.json(), id);
+    } catch (e) {
+      // Most likely the OCR pipeline is not deployed on this backend. Say so
+      // plainly instead of showing a broken panel.
+      slot.innerHTML = `<div class="v-box"><div class="v-head">🔍 Document verification</div>
+        <div class="v-empty">Unavailable on this server.<br><span class="v-dim">${esc(e.message)}</span></div></div>`;
+    }
+  }
+
+  function renderVerification(data, id) {
+    const slot = document.getElementById('verification-slot');
+    const meta = VERIFY_LABELS[data.status] || VERIFY_LABELS.not_run;
+    const run = data.run;
+
+    const rerun = `<button class="v-rerun" onclick="rerunVerification('${id}')">↻ Re-run</button>`;
+
+    if (!run) {
+      slot.innerHTML = `<div class="v-box"><div class="v-head">🔍 Document verification ${rerun}</div>
+        <div class="v-empty">This application has not been verified yet.</div></div>`;
+      return;
+    }
+
+    const conf = run.confidence != null ? `${Math.round(run.confidence)}%` : '—';
+    const secs = run.duration_ms != null ? `${(run.duration_ms / 1000).toFixed(1)}s` : '—';
+
+    const docs = (data.documents || []).map(d => `
+      <tr>
+        <td>${esc(d.Slot)}</td>
+        <td class="v-dim">${esc(d.DocumentType)}</td>
+        <td><span class="v-chip v-ocr-${esc(d.OcrStatus)}">${esc(d.OcrStatus)}</span></td>
+        <td class="v-num">${d.OcrConfidence != null ? Math.round(d.OcrConfidence) + '%' : '—'}</td>
+      </tr>`).join('');
+
+    // Sorted low-confidence first: those are the values a reviewer must actually
+    // check, and burying them under the confident ones defeats the point.
+    const fields = (data.fields || []).slice()
+      .sort((a, b) => (a.Confidence ?? 0) - (b.Confidence ?? 0))
+      .map(f => `
+        <tr>
+          <td>${esc(f.FieldName)}</td>
+          <td>${esc(f.OcrValue || '—')}</td>
+          <td class="v-num ${f.Confidence != null && f.Confidence < 60 ? 'v-low' : ''}">${f.Confidence != null ? Math.round(f.Confidence) + '%' : '—'}</td>
+          <td class="v-dim">${esc(f.ExtractionMethod || '—')}</td>
+        </tr>`).join('');
+
+    slot.innerHTML = `
+      <div class="v-box">
+        <div class="v-head">🔍 Document verification ${rerun}</div>
+
+        <div class="v-verdict ${meta.cls}">
+          <div class="v-verdict-icon">${meta.icon}</div>
+          <div>
+            <div class="v-verdict-text">${meta.text}</div>
+            <div class="v-dim">${esc(run.reason || '')}</div>
+          </div>
+          <div class="v-verdict-conf"><strong>${conf}</strong><span>confidence</span></div>
+        </div>
+
+        <div class="v-meta">
+          <span>Engine <strong>${esc(run.ocr_engine || '—')}</strong></span>
+          <span>Decided by <strong>${esc(run.ai_model || '—')}</strong></span>
+          <span>Took <strong>${secs}</strong></span>
+        </div>
+
+        ${run.technical_reason ? `<details class="v-tech"><summary>Technical detail</summary><pre>${esc(run.technical_reason)}</pre></details>` : ''}
+
+        ${docs ? `<div class="v-sub">Documents read</div>
+          <table class="v-table"><thead><tr><th>Slot</th><th>Detected as</th><th>OCR</th><th>Conf.</th></tr></thead>
+          <tbody>${docs}</tbody></table>` : ''}
+
+        ${fields ? `<div class="v-sub">Extracted fields <span class="v-dim">(least confident first)</span></div>
+          <table class="v-table"><thead><tr><th>Field</th><th>Value read</th><th>Conf.</th><th>Method</th></tr></thead>
+          <tbody>${fields}</tbody></table>` : ''}
+      </div>`;
+  }
+
+  async function rerunVerification(id) {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/verify`, {
+        method: 'POST', headers: authHeaders(),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const slot = document.getElementById('verification-slot');
+      slot.innerHTML = '<div class="v-box"><div class="v-head">🔍 Document verification</div><div class="v-empty">Verification queued — this can take a few minutes. Re-open the application to refresh.</div></div>';
+    } catch (e) {
+      alert('Could not start verification: ' + e.message);
+    }
+  }
+  window.rerunVerification = rerunVerification;
 
   function renderDetail(a, files) {
     const pane = document.getElementById('detail-pane');
@@ -828,6 +988,10 @@
           <button class="btn-approve" onclick="updateStatus('${a.id}','approved')">✓ Approve</button>
           <button class="btn-decline" onclick="openDeclineModal('${a.id}')">✗ Decline again</button>
         </div>`) : ''}
+
+      <!-- Filled asynchronously by loadVerification(); sits directly above the
+           documents so a reviewer sees the automated read before the raw files. -->
+      <div id="verification-slot"></div>
 
       ${a.status === 'approved' ? renderAgreementCard(a) : ''}
 

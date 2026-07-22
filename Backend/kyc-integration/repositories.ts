@@ -10,7 +10,7 @@
  *   jsonb                        -> NVARCHAR(MAX) holding JSON text
  *   now()                        -> SYSUTCDATETIME()
  *
- * Schema lives in migrations/002_add_kyc_verification_tables.sql.
+ * Schema lives in migrations/001_ocr_verification_schema.sql.
  *
  * NOTE: unlike the rest of this integration, the SQL here has not been executed —
  * no SQL Server instance was reachable from the development machine. Run the

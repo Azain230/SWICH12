@@ -87,6 +87,32 @@ function saveUploadedFiles(applicationId: string, files: any[], isResubmit = fal
   }
 }
 
+/**
+ * Kick off OCR/KYC verification for an application, without blocking the response.
+ *
+ * The module is imported lazily and every failure is swallowed on purpose: OCR
+ * depends on a Python venv, poppler and Ollama being present. If any of those are
+ * missing on a given machine, merchants must still be able to submit their
+ * application — verification is an enhancement to the existing flow, not a
+ * prerequisite for it. A static import would make a broken OCR install take the
+ * whole backend down at boot.
+ */
+async function startVerification(applicationId: string) {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request()
+      .input('id', sql.UniqueIdentifier, applicationId)
+      .query('SELECT * FROM kyc_applications WHERE Id = @id');
+    if (!result.recordset.length) return;
+
+    const { verifyInBackground } = await import('./kyc-integration/verificationService.js');
+    verifyInBackground(applicationId, result.recordset[0]);
+    console.log(`[kyc] verification queued for ${applicationId}`);
+  } catch (err: any) {
+    console.error(`[kyc] could not start verification for ${applicationId}:`, err?.message || err);
+  }
+}
+
 app.use(cors({
   origin: (origin, callback) => {
     // Dynamically allow any origin to prevent CORS blocking in sandbox deployments
@@ -428,6 +454,9 @@ app.post('/api/resubmit-documents', requireMerchantAuth, upload.any(), async (re
 	  
     await sendEmail({ to: ADMIN_EMAIL, subject: "Document Resubmission", html: tmplAdminResub({ business_name: email }) });
     
+    // Re-verify: the merchant replaced documents, so the previous verdict is stale.
+    startVerification(String(id));
+
     res.json({ success: true, filesUploaded: files?.length });
   } catch (err) {
     console.error('File Upload Error:', err);
@@ -517,6 +546,10 @@ app.post('/api/submit-kyc', requireMerchantAuth, upload.any(), async (req, res) 
         VALUES 
         (@app_id, @event, @actor, @role, @details, GETDATE())
       `);
+
+    // Fire-and-forget: a multi-document run takes minutes, far longer than an
+    // HTTP request should wait. The merchant gets their confirmation immediately.
+    startVerification(String(newId));
 
     res.json({ success: true, applicationId: newId, totalFilesReceived: files?.length });
   } catch (err) {
@@ -709,6 +742,80 @@ app.get('/api/admin/kyc_applications/:id', requireAdminAuth, async (req, res) =>
     };
     
     res.json([app]); // Return as an array to match frontend expectation
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 3b. Verification result for an application: the latest run plus the fields the
+// engine read out of each document. This is what the reviewer needs in order to
+// judge an automated verdict rather than just take it on trust.
+app.get('/api/admin/kyc_applications/:id/verification', requireAdminAuth, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+
+    const runResult = await pool.request()
+      .input('id', sql.UniqueIdentifier, id)
+      .query(`SELECT TOP 1 * FROM kyc_verification_runs WHERE ApplicationId = @id ORDER BY StartedAt DESC`);
+
+    if (!runResult.recordset.length) {
+      return res.json({ status: 'not_run', run: null, documents: [], fields: [] });
+    }
+    const run = runResult.recordset[0];
+
+    const [docs, fields] = await Promise.all([
+      pool.request().input('id', sql.UniqueIdentifier, id).query(`
+        WITH ranked AS (
+          SELECT Id, Slot, DocumentType, FileName, OcrStatus, OcrConfidence, OcrMs, Version,
+                 ROW_NUMBER() OVER (PARTITION BY Slot ORDER BY Version DESC) AS rn
+          FROM kyc_documents WHERE ApplicationId = @id AND DeletedAt IS NULL
+        )
+        SELECT Id, Slot, DocumentType, FileName, OcrStatus, OcrConfidence, OcrMs, Version
+        FROM ranked WHERE rn = 1 ORDER BY Slot`),
+      pool.request().input('runId', sql.UniqueIdentifier, run.Id).query(`
+        SELECT DocumentName, FieldName, OcrValue, Confidence, ExtractionMethod, PageNumber
+        FROM kyc_ocr_results WHERE VerificationRunId = @runId ORDER BY FieldName`),
+    ]);
+
+    res.json({
+      status: run.Status,
+      run: {
+        id: run.Id,
+        status: run.Status,
+        confidence: run.Confidence,
+        reason: run.Reason,                      // merchant-facing wording
+        technical_reason: run.TechnicalReason,   // internal: which rules fired
+        started_at: run.StartedAt,
+        completed_at: run.CompletedAt,
+        duration_ms: run.DurationMs,
+        ai_model: run.AiModel,
+        ocr_engine: run.OcrEngine,
+        // Full { validation, decision, audit } payload. Parsed here so the client
+        // does not have to know it was stored as text.
+        result: safeJsonParse(run.Result, {}),
+      },
+      documents: docs.recordset,
+      fields: fields.recordset,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 3c. Re-run verification by hand — after a reviewer replaces a document, or once
+// a failed dependency (Ollama, the OCR venv) has been fixed.
+app.post('/api/admin/kyc_applications/:id/verify', requireAdminAuth, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    const exists = await pool.request()
+      .input('id', sql.UniqueIdentifier, id)
+      .query('SELECT Id FROM kyc_applications WHERE Id = @id');
+    if (!exists.recordset.length) return res.status(404).json({ error: 'Application not found' });
+
+    startVerification(id);
+    res.status(202).json({ success: true, status: 'queued' });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -1122,9 +1229,34 @@ async function initializeDatabase() {
   }
 }
 
+/**
+ * Re-queue runs left mid-flight by a restart.
+ *
+ * Verification is fire-and-forget in process memory, so a crash or redeploy during
+ * a run leaves its row stuck at 'verifying' with nothing scheduled to finish it.
+ * That row is the only durable record that work was in progress, which is why the
+ * sweep exists — without it those applications wait forever.
+ */
+async function resumeInterruptedVerifications() {
+  try {
+    const pool = await poolPromise;
+    const stuck = await pool.request()
+      .query(`SELECT DISTINCT ApplicationId FROM kyc_verification_runs WHERE Status = 'verifying'`);
+    if (!stuck.recordset.length) return;
+
+    console.log(`[kyc] re-queueing ${stuck.recordset.length} interrupted verification(s)`);
+    for (const row of stuck.recordset) startVerification(String(row.ApplicationId));
+  } catch (err: any) {
+    // Typically means the migration has not been applied yet. Not fatal — the rest
+    // of the KYC flow works without verification.
+    console.warn('[kyc] could not check for interrupted verifications:', err?.message || err);
+  }
+}
+
 // Start Server
-const PORT = 8000;
+const PORT = Number(process.env.PORT || 8000);
 app.listen(PORT, async () => {
   console.log(`Independent Backend running on port ${PORT}`);
   await initializeDatabase();
+  await resumeInterruptedVerifications();
 });

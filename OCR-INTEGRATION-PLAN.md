@@ -271,7 +271,7 @@ A missing or invalid date resolves to the **established-company** branch (Form A
 
 - `date_of_incorporation` accepted at `/api/submit-kyc` and persisted to `kyc_applications.DateOfIncorporation`
 - Exposed as `date_of_incorporation` on both admin list and detail endpoints
-- `Backend/migrations/001_add_date_of_incorporation.sql` — idempotent `ALTER TABLE`, **not yet applied**
+- `Backend/migrations/001_ocr_verification_schema.sql` — consolidated additive migration, **not yet applied**
 
 ### Adapter scaffolding (`Backend/kyc-integration/`)
 
@@ -289,7 +289,7 @@ Adapter logic cross-checked against the pipeline's imported `formsForCompanyAge(
 - **`ocr-portable/`** copied into the project so the deploy folder is self-contained. Source only; `.ocr-venv` is gitignored and must be rebuilt per machine. Added `setup.ps1`, since `setup.sh` is bash and this deploys to Windows/IIS.
 - **`storage.ts`** — local-disk adapter replacing Supabase Storage. Recovers document type from the filename convention, versions resubmissions so the newest supersedes the original, skips non-KYC files (signed agreements, admin drafts), and refuses path traversal outside the uploads root.
 - **`ocrService.ts`** — spawns the worker with three fixes over the pipeline: a timeout (it has none), a concurrency cap (~1–2 GB RSS per worker), and extension-by-content-sniffing. It also surfaces the worker's own error message, which the pipeline discards by checking the exit code before parsing stdout.
-- **`repositories.ts`** + **`migrations/002_add_kyc_verification_tables.sql`** — `kyc_documents`, `kyc_verification_runs`, `kyc_ocr_results`, plus denormalised verdict columns on `kyc_applications`.
+- **`repositories.ts`** + **`migrations/001_ocr_verification_schema.sql`** — `kyc_documents`, `kyc_verification_runs`, `kyc_ocr_results`, plus denormalised verdict columns on `kyc_applications`.
 
 Verified: OCR on a real 14-page NTN (1,705 lines, 65s) with type detection returning `ok`; the storage adapter against all 9 real upload folders; the concurrency cap holding at 2 under 6 parallel requests; error surfacing on unreadable input; and a clean strict typecheck of every module against `@types/mssql`.
 
