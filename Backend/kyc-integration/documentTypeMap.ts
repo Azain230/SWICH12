@@ -148,6 +148,43 @@ export function isSupportedBusinessType(businessType: string): boolean {
 }
 
 /**
+ * Map a Swich application row onto the merchant shape the engine expects.
+ *
+ * ValidationService reads `merchant[field]` keyed by OCR field names, so the keys
+ * here are the pipeline's vocabulary, not Swich's column names.
+ *
+ * Swich collects ONE address. The pipeline distinguishes the head office (compared
+ * against the NTN certificate) from the outlet (compared against the utility bill),
+ * so the single value is mapped to both — as far as Swich is concerned it is the
+ * same address, and comparing it against both documents is correct.
+ *
+ * Lives here rather than in verificationService so it stays a pure function that
+ * can be imported and tested without opening a database connection.
+ */
+export function toMerchant(app: any) {
+  const address = app.Address || null;
+  return {
+    short_name: app.BusinessName || '',
+    company_name: app.BusinessName || null,
+    business_type: BUSINESS_TYPE_MAP[app.BusinessType] || app.BusinessType,
+    ntn: app.NTN || null,
+    headoffice_address: address,
+    outlet_address: address,
+    utility_address: address,
+    ntn_address: address,
+    city: app.City || null,
+    province: app.Province || null,
+    website: app.WebsiteUrl || null,
+    date_of_incorporation: app.DateOfIncorporation || null,
+    // Swich does not collect these. Left null so the engine's blank-handling path
+    // applies rather than comparing against a fabricated value.
+    registration_number: null,
+    place_of_incorporation: null,
+    registration_authority: null,
+  };
+}
+
+/**
  * Recover the upload slot from a stored filename.
  *
  * saveUploadedFiles() writes `${fieldname}-${safeName}` for new submissions and
