@@ -14,10 +14,35 @@ function required(name: string): string {
   return value;
 }
 
+/**
+ * Split "host,port" into separate fields.
+ *
+ * SSMS accepts `HOST,PORT` in one box, so that is the form people have to hand —
+ * but tedious treats the whole string as a hostname and fails with a confusing DNS
+ * error (ENOTFOUND on the combined string) rather than a connection error. Accept
+ * both forms here so the value that works in SSMS also works here.
+ * A named instance ("HOST\\INSTANCE") is left untouched.
+ */
+function parseServer(raw: string): { server: string; port?: number } {
+  const [host, portText] = raw.split(',').map((s) => s.trim());
+  if (!portText) return { server: host };
+  const port = Number(portText);
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+    console.error(`❌ DB_SERVER has an invalid port: "${portText}". Expected HOST or HOST,PORT.`);
+    process.exit(1);
+  }
+  return { server: host, port };
+}
+
+const { server, port } = parseServer(required('DB_SERVER'));
+
 const config = {
   user: required('DB_USER'),
   password: required('DB_PASSWORD'),
-  server: required('DB_SERVER'),
+  server,
+  // Only set when given: omitting it lets tedious use its default (1433) or
+  // resolve a named instance via the SQL Browser service.
+  ...(port ? { port } : {}),
   database: process.env.DB_NAME || 'KYC',
   options: {
     encrypt: process.env.DB_ENCRYPT === 'true',
