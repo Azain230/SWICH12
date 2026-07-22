@@ -284,6 +284,22 @@ A missing or invalid date resolves to the **established-company** branch (Form A
 
 Adapter logic cross-checked against the pipeline's imported `formsForCompanyAge()` (10 date cases, all agree) and filename→type resolution (correctly returns `null` for non-KYC files such as signed agreements). Form behaviour driven in-browser: conditional visibility across all three states, stale-file cleanup, and 7 validation cases covering each business type and both company ages — all pass.
 
+### Phase 2 — OCR runtime
+
+- **`ocr-portable/`** copied into the project so the deploy folder is self-contained. Source only; `.ocr-venv` is gitignored and must be rebuilt per machine. Added `setup.ps1`, since `setup.sh` is bash and this deploys to Windows/IIS.
+- **`storage.ts`** — local-disk adapter replacing Supabase Storage. Recovers document type from the filename convention, versions resubmissions so the newest supersedes the original, skips non-KYC files (signed agreements, admin drafts), and refuses path traversal outside the uploads root.
+- **`ocrService.ts`** — spawns the worker with three fixes over the pipeline: a timeout (it has none), a concurrency cap (~1–2 GB RSS per worker), and extension-by-content-sniffing. It also surfaces the worker's own error message, which the pipeline discards by checking the exit code before parsing stdout.
+- **`repositories.ts`** + **`migrations/002_add_kyc_verification_tables.sql`** — `kyc_documents`, `kyc_verification_runs`, `kyc_ocr_results`, plus denormalised verdict columns on `kyc_applications`.
+
+Verified: OCR on a real 14-page NTN (1,705 lines, 65s) with type detection returning `ok`; the storage adapter against all 9 real upload folders; the concurrency cap holding at 2 under 6 parallel requests; error surfacing on unreadable input; and a clean strict typecheck of every module against `@types/mssql`.
+
+**Bug found in existing Swich code:** `saveUploadedFiles` builds resubmission names as `resubmit-${fieldname}-${Date.now()}${ext}`, and `ext` is empty when the original filename had none — `Frontend/uploads/A0850090-.../resubmit-ntn_sole-1783683292584` is a live example. Since `ocr_worker.py` picks its PDF-vs-image path from the suffix, those files would fail OCR. Worked around by sniffing magic bytes; worth fixing at the source too.
+
 ### Not done
 
-Storage adapter, SQL Server tables and repositories, the orchestrator, the `saveUploadedFiles` trigger, and admin-panel display. The migration has not been run against the database.
+- **The orchestrator** — nothing sequences OCR → type check → extract → validate → decide yet.
+- **The trigger** — uploading still starts no verification.
+- **Admin-panel display.**
+- **Field extraction, validation and decisioning** — those pipeline modules have not been ported.
+- **Ollama** — not deployed. Without it nothing can return `pass`.
+- **The migrations have not been run**, and the SQL is the one part of this work never executed: no SQL Server was reachable from the development machine, and Docker was unavailable. `repositories.selfTest()` checks the tables exist; run it first.
