@@ -1,0 +1,36 @@
+# PINNED from the venv that is running in production on the SWICH merchant-KYC
+# backend (Python 3.14.6, macOS arm64) — captured with `pip freeze`, not hand-written,
+# so a rebuild reproduces a known-good combination rather than "whatever is latest".
+#
+# Re-pin deliberately, never casually: opencv-python 5.x and numpy 2.x are recent
+# majors and RapidOCR is sensitive to both.
+#
+# Direct dependencies -----------------------------------------------------------
+rapidocr==3.9.1                 # PP-OCRv5 SERVER models (faint-scan fallback)
+rapidocr-onnxruntime==1.2.3     # PP-OCRv4 MOBILE models (fast primary pass)
+onnxruntime==1.27.0             # CPU inference — no GPU/CUDA required
+opencv-python==5.0.0.93
+numpy==2.5.1
+pillow==12.3.0
+pdf2image==1.17.0               # ⚠ needs the POPPLER system binary (see setup.sh)
+
+# Transitive, pinned for reproducibility ----------------------------------------
+PyYAML==6.0.3
+antlr4-python3-runtime==4.9.3
+certifi==2026.6.17
+charset-normalizer==3.4.9
+colorlog==6.10.1
+flatbuffers==25.12.19
+idna==3.18
+lxml==6.1.1
+omegaconf==2.3.1
+packaging==26.2
+protobuf==7.35.1
+pyclipper==1.4.0
+python-bidi==0.6.11
+requests==2.34.2
+shapely==2.1.2
+six==1.17.0
+tqdm==4.68.4
+typing_extensions==4.16.0
+urllib3==2.7.0

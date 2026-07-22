@@ -23,20 +23,20 @@ function num(name: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-let moduleDir: string;
-try {
-  const getMetaUrl = new Function('return import.meta.url');
-  moduleDir = path.dirname(fileURLToPath(getMetaUrl()));
-} catch {
-  moduleDir = process.cwd();
-}
+// This package is ESM ("type": "module"), so import.meta.url is directly available.
+// Deriving the directory from it rather than from process.cwd() matters: the app is
+// started by IIS, whose working directory is not the project folder.
+const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Where the portable OCR bundle lives. Copy `ocr-portable/` from the pipeline repo
- * and run its setup.sh on the target machine — do NOT copy .ocr-venv between
- * machines, it is compiled against a specific OS, CPU and Python version.
+ * Where the portable OCR bundle lives — `<project root>/ocr-portable`, i.e. two
+ * levels up from this file (Backend/kyc-integration -> Backend -> project root).
+ *
+ * Run its setup script on the target machine (setup.sh on macOS/Linux, setup.ps1 on
+ * Windows). Do NOT copy .ocr-venv between machines: it is compiled against a
+ * specific OS, CPU architecture and Python version.
  */
-const ocrRoot = process.env.OCR_PORTABLE_DIR || path.resolve(moduleDir, '..', 'ocr-portable');
+const ocrRoot = process.env.OCR_PORTABLE_DIR || path.resolve(moduleDir, '..', '..', 'ocr-portable');
 
 export const config = {
   ocr: {
