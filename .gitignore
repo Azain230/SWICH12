@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------------------
+# Merchant uploads — REAL personal data (CNICs, NTN certificates, utility bills).
+# These are runtime artifacts belonging to identifiable people who never agreed to
+# have their identity documents published. Never commit them: git history is
+# effectively permanent, and a push cannot be reliably undone.
+# ---------------------------------------------------------------------------
+Frontend/uploads/
+uploads/
+**/uploads/
+
+# Secrets. Everything the app needs is documented in Backend/.env.example.
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Portable OCR virtualenv — compiled against a specific OS, CPU and Python
+# version, so it must be rebuilt on each machine rather than copied.
+.ocr-venv/
+ocr-portable/.ocr-venv/
+__pycache__/
+*.pyc
+
+# Separate repo, not part of this project tree.
+swich/

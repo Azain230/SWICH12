@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#070707"/>
+<title>My Application — Swich</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='4' x2='28' y2='26' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2334D399'/%3E%3Cstop offset='.5' stop-color='%2322D3C9'/%3E%3Cstop offset='1' stop-color='%232F6FED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M21.5 7.5C19.8 5.4 17.2 4 14.3 4C9.2 4 5 8.1 5 13.2C5 16 6.3 18.5 8.3 20.1' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8.5 22.5C10.2 24.6 12.8 26 15.7 26C20.8 26 25 21.9 25 16.8C25 14 23.7 11.5 21.7 9.9' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #070707; --bg-elevated: #0c0d10; --sidebar-bg: #0a0b0d; --surface: #101216; --surface-2: #15171c;
+    --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+    --text: #f5f6f8; --text-dim: #9aa1ac; --text-faint: #6b7280;
+    --brand-green: #34d399; --brand-teal: #22d3c9; --brand-blue: #2f6fed;
+    --brand-gradient: linear-gradient(135deg, var(--brand-green), var(--brand-teal) 50%, var(--brand-blue));
+    --accent: #2f6fed; --accent-dim: rgba(47,111,237,0.14);
+    --green: #4ade80; --green-bg: rgba(74,222,128,0.12);
+    --red: #f87171; --red-bg: rgba(248,113,113,0.12);
+    --amber: #facc15; --amber-bg: rgba(250,204,21,0.1);
+    --blue: #60a5fa; --blue-bg: rgba(96,165,250,0.12);
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Now Display", "Segoe UI", Helvetica, Arial, sans-serif;
+
+    /* Legacy aliases — referenced via inline style attributes inside the JS render templates below.
+       Do not remove: these keep JS-generated markup themed without touching script content. */
+    --gray-100: var(--border);
+    --gray-500: var(--text-dim);
+    --gray-600: var(--text-dim);
+    --gray-900: var(--text);
+    --accent-light: var(--accent-dim);
+    --accent-border: rgba(47,111,237,0.3);
+  }
+  html, body { -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 15px; min-height: 100vh; line-height: 1.6; }
+
+  .site-header { background: var(--sidebar-bg); border-bottom: 1px solid var(--border); height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+  .logo { display: flex; align-items: center; gap: 9px; }
+  .logo svg { flex-shrink: 0; }
+  .logo-word { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .user-email { font-size: 13px; color: var(--text-dim); }
+  .logout-btn { font-size: 12px; color: var(--text-dim); background: none; border: 1px solid var(--border-strong); border-radius: 999px; padding: 5px 14px; cursor: pointer; font-family: inherit; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+  .logout-btn:hover { color: #fff; background: var(--surface-2); border-color: var(--border-strong); }
+
+  .main { max-width: 680px; margin: 32px auto; padding: 0 16px 80px; }
+
+  /* Status banner */
+  .status-banner { border-radius: 14px; padding: 20px 24px; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 16px; border: 1px solid var(--border); }
+  .status-banner.pending { background: var(--amber-bg); border-color: rgba(250,204,21,0.25); }
+  .status-banner.approved { background: var(--green-bg); border-color: rgba(74,222,128,0.25); }
+  .status-banner.declined { background: var(--red-bg); border-color: rgba(248,113,113,0.25); }
+  .status-banner.none { background: var(--accent-dim); border-color: rgba(47,111,237,0.3); }
+  .banner-icon { font-size: 28px; flex-shrink: 0; }
+  .banner-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .pending .banner-title { color: var(--amber); }
+  .approved .banner-title { color: var(--green); }
+  .declined .banner-title { color: var(--red); }
+  .none .banner-title { color: var(--brand-blue); }
+  .banner-sub { font-size: 13px; line-height: 1.5; }
+  .pending .banner-sub { color: #f5e3a8; }
+  .approved .banner-sub { color: #a7f3c9; }
+  .declined .banner-sub { color: #fca5a5; }
+  .none .banner-sub { color: #cfe0fc; }
+
+  /* Card */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; margin-bottom: 14px; }
+  .card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .info-item label { font-size: 11px; color: var(--text-faint); display: block; margin-bottom: 2px; }
+  .info-item .val { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  /* Declined fields */
+  .declined-item { background: var(--red-bg); border: 1px solid rgba(248,113,113,0.25); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  .declined-field-name { font-size: 13px; font-weight: 600; color: var(--red); margin-bottom: 4px; }
+  .declined-reason { font-size: 13px; color: #f3b4b0; margin-bottom: 12px; }
+  .file-upload-wrap { position: relative; }
+  .file-upload-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .file-upload-btn { border: 1.5px dashed rgba(248,113,113,0.4); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.15s; background: var(--surface); }
+  .file-upload-btn:hover { border-color: var(--red); background: var(--red-bg); }
+  .file-upload-btn.has-file { border-color: var(--green); border-style: solid; background: var(--green-bg); }
+  .file-upload-icon { font-size: 16px; }
+  .file-upload-text .primary { font-size: 13px; font-weight: 500; color: var(--text); }
+  .file-upload-text .secondary { font-size: 11px; color: var(--text-faint); }
+  .file-upload-btn.has-file .primary { color: var(--green); }
+  .file-upload-clear { font-size: 11px; color: var(--red); cursor: pointer; padding: 3px 6px; border-radius: 4px; display: none; position: relative; z-index: 2; }
+  .file-upload-btn.has-file .file-upload-clear { display: block; }
+
+  /* Submit button */
+  .submit-row { margin-top: 20px; }
+  .btn-submit { background: var(--brand-gradient); color: #04140f; border: none; border-radius: 999px; padding: 12px 32px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
+  .btn-submit:hover { opacity: 0.9; }
+  .btn-submit:disabled { background: var(--surface-2); color: var(--text-faint); opacity: 1; cursor: not-allowed; }
+  .submit-error { font-size: 13px; color: var(--red); background: var(--red-bg); border: 1px solid rgba(248,113,113,0.25); border-radius: 10px; padding: 10px 14px; margin-top: 12px; display: none; }
+  .submit-error.show { display: block; }
+
+  /* No application state */
+  .start-card { text-align: center; padding: 48px 24px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border); }
+  .start-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .start-card p { font-size: 14px; color: var(--text-dim); margin-bottom: 24px; }
+  .btn-start { display: inline-block; background: var(--brand-gradient); color: #04140f; border: none; border-radius: 999px; padding: 12px 28px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; transition: opacity 0.15s; }
+  .btn-start:hover { opacity: 0.9; }
+
+  /* Loading */
+  .loading { display: flex; align-items: center; justify-content: center; padding: 60px; gap: 10px; color: var(--text-dim); font-size: 14px; }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--brand-teal); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .timeline-item { display: flex; gap: 14px; padding: 10px 0; }
+  .timeline-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .dot-done { background: var(--green); }
+  .dot-active { background: var(--amber); }
+  .dot-future { background: var(--border-strong); }
+  .timeline-content .t-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .timeline-content .t-sub { font-size: 12px; color: var(--text-faint); }
+
+  /* Agreement & go-live section */
+  .agreement-stage { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .stage-pill { font-size:11px; font-weight:600; padding:4px 11px; border-radius:999px; }
+  .stage-done { background:var(--green-bg); color:var(--green); }
+  .stage-active { background:var(--amber-bg); color:var(--amber); }
+  .stage-pending-pill { background:var(--surface-2); color:var(--text-faint); }
+  .stage-arrow { color:var(--text-faint); font-size:12px; }
+  .doc-download-row { display:flex; align-items:center; justify-content:space-between; background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+  .doc-download-left { display:flex; align-items:center; gap:12px; }
+  .doc-download-icon { font-size:24px; }
+  .doc-download-name { font-size:13px; font-weight:600; color:var(--text); }
+  .doc-download-sub { font-size:12px; color:var(--text-faint); }
+  .btn-download { background:transparent; color:var(--text); border:1px solid var(--border-strong); border-radius:999px; padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; transition: background 0.15s; }
+  .btn-download:hover { background:var(--surface-2); }
+  .agreement-actions { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .btn-agree-approve { background:var(--brand-gradient); color:#04140f; border:none; border-radius:999px; padding:11px 24px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition: opacity 0.15s; }
+  .btn-agree-approve:hover { opacity: 0.9; }
+  .btn-agree-feedback { background:transparent; color:var(--text); border:1px solid var(--border-strong); border-radius:999px; padding:11px 24px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition: background 0.15s; }
+  .btn-agree-feedback:hover { background:var(--surface-2); }
+  .feedback-box { display:none; margin-top:14px; }
+  .feedback-box.show { display:block; }
+  .feedback-textarea { width:100%; background:var(--bg-elevated); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13px; font-family:inherit; color:var(--text); resize:vertical; min-height:80px; }
+  .feedback-textarea:focus { outline:none; border-color:var(--brand-teal); }
+  .feedback-submit { margin-top:8px; background:var(--accent); color:#fff; border:none; border-radius:999px; padding:9px 18px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition: opacity 0.15s; }
+  .feedback-submit:hover { opacity: 0.9; }
+  .feedback-thread { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+  .feedback-msg { border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.5; }
+  .feedback-msg.from-merchant { background:var(--accent-dim); border:1px solid rgba(47,111,237,0.3); }
+  .feedback-msg.from-legal { background:var(--green-bg); border:1px solid rgba(74,222,128,0.25); }
+  .feedback-msg-head { font-size:11px; font-weight:600; margin-bottom:4px; opacity:0.7; }
+  .signed-doc-box { background:var(--green-bg); border:1px solid rgba(74,222,128,0.25); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .integration-form .field { margin-bottom:14px; }
+  .integration-form label { display:block; font-size:13px; font-weight:500; color:var(--text-dim); margin-bottom:5px; }
+  .integration-form input, .integration-form select { width:100%; background:var(--bg-elevated); border:1px solid var(--border); border-radius:999px; padding:10px 16px; font-size:14px; font-family:inherit; color:var(--text); }
+  .integration-form input:focus, .integration-form select:focus { outline:none; border-color:var(--brand-teal); }
+  .golive-success { text-align:center; padding:32px 20px; }
+  .golive-success .icon { font-size:40px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <img src="swich-logo-full-white.png" alt="Swich" style="height: 26px; display: block;"/>
+  </div>
+  <div class="header-right">
+    <div class="user-email" id="user-email"></div>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <div class="loading"><div class="spinner"></div> Loading your application…</div>
+</main>
+
+<script src="config.js"></script>
+
+<script>
+  // Resolve the backend URL from the current environment, with a local fallback.
+  // const BACKEND_URL = "http://localhost:8000";
+  const BACKEND_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.BACKEND_URL)
+    ? APP_CONFIG.BACKEND_URL
+    : "https://kyc-sandbox-api.swichnow.com";
+
+  let merchantEmail = null;
+  let application = null;
+  let resubmitFiles = {};
+
+  function getAuthToken() {
+    return sessionStorage.getItem('merchantToken') || new URLSearchParams(window.location.search).get('token') || null;
+  }
+
+  function getAuthHeaders(extra = {}) {
+    const token = getAuthToken();
+    return {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...extra
+    };
+  }
+
+  // ── Auth & Initialization ─────────────────────────────────────────
+  async function init() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    console.log("Token found:", token); 
+
+    if (token) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/verify-token`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+        const data = await res.json();
+        console.log("Verification response:", data); 
+        
+        if (data.valid && data.email) {
+          merchantEmail = data.email;
+          sessionStorage.setItem('merchantEmail', merchantEmail);
+          sessionStorage.setItem('merchantToken', token);
+          window.history.replaceState({}, document.title, window.location.pathname);
+          document.getElementById('user-email').textContent = merchantEmail;
+          loadApplication();
+          return;
+        } else {
+          console.warn("Token invalid or expired"); 
+          alert("Your session link has expired or is invalid. Please log in again.");
+          window.location.href = 'index.html';
+          return;
+        }
+      } catch (e) {
+            console.error("Token verification error:", e);
+            alert(e.message);
+            debugger;
+            return;  
+         }
+    }
+
+    merchantEmail = sessionStorage.getItem('merchantEmail');
+    if (merchantEmail) {
+      document.getElementById('user-email').textContent = merchantEmail;
+      loadApplication();
+    } else {
+      window.location.href = 'index.html';
+    }
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem('merchantEmail');
+    sessionStorage.removeItem('merchantToken');
+    window.location.href = 'index.html';
+  }
+
+  // ── Load Application ─────────────────────────────────────────
+  async function loadApplication() {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/get-application?email=${encodeURIComponent(merchantEmail)}`, {
+        headers: getAuthHeaders()
+      });
+      
+      if (!res.ok) throw new Error("Application not found");
+      const data = await res.json();
+      application = data.application || null;
+      render();
+    } catch(e) {
+      application = null;
+      render();
+    }
+  }
+
+  // ── Render ───────────────────────────────────────────────────
+  function render() {
+    const main = document.getElementById('main');
+
+    if (!application) {
+      main.innerHTML = `
+        <div class="start-card">
+          <div style="font-size:40px;margin-bottom:16px">📋</div>
+          <h2>Start your KYC application</h2>
+          <p>Complete your business verification to start accepting payments through Swich.</p>
+          <a class="btn-start" href="#" onclick="goToKycForm()">Begin KYC application →</a>
+        </div>`;
+      return;
+    }
+
+    const a = application;
+    const declinedFields = typeof a.DeclinedFields === 'string' ? JSON.parse(a.DeclinedFields || '[]') : (a.DeclinedFields || []);
+    const status = a.Status;
+
+    const bannerContent = {
+      pending: {
+        icon: '⏳',
+        title: 'Application under review',
+        sub: 'Your KYC application has been submitted and is being reviewed by our compliance team. This typically takes 2–3 business days.'
+      },
+      approved: {
+        icon: '✅',
+        title: 'KYC approved — you\'re all set!',
+        sub: 'Your merchant account has been verified. You can now integrate Swich payment gateway on your website.'
+      },
+      declined: {
+        icon: '⚠️',
+        title: 'Action required — documents need attention',
+        sub: `${declinedFields.length} item${declinedFields.length !== 1 ? 's' : ''} flagged by our compliance team. Please re-upload the highlighted documents below.`
+      }
+    };
+
+    const b = bannerContent[status] || { icon: '📋', title: 'Application started', sub: '' };
+
+    main.innerHTML = `
+      <div class="status-banner ${status}">
+        <div class="banner-icon">${b.icon}</div>
+        <div>
+          <div class="banner-title">${b.title}</div>
+          <div class="banner-sub">${b.sub}</div>
+        </div>
+      </div>
+
+      ${status === 'approved' ? renderAgreementSection(a) : ''}
+
+      ${status === 'declined' && declinedFields.length > 0 ? (() => {
+        const docItems = declinedFields.filter(f => f.type !== 'website_checklist');
+        const webItems = declinedFields.filter(f => f.type === 'website_checklist');
+        let html = '';
+
+        if (docItems.length > 0) {
+          html += `
+        <div class="card">
+          <div class="card-title">Documents to re-submit (${docItems.length})</div>
+          <div id="declined-uploads">
+            ${docItems.map(f => `
+              <div class="declined-item">
+                <div class="declined-field-name">${f.type === 'additional_document' ? '📑' : '📄'} ${esc(f.label)}</div>
+                <div class="declined-reason">${f.type === 'additional_document' ? 'Requested by Swich team' : 'Reason'}: ${esc(f.reason)}</div>
+                <div class="file-upload-wrap">
+                  <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png"
+                    onchange="handleResubmitFile(this,'${f.field_id}','${esc(f.label)}')"/>
+                  <div class="file-upload-btn" id="rbtn-${f.field_id}">
+                    <div class="file-upload-icon">📎</div>
+                    <div class="file-upload-text">
+                      <div class="primary">Click to upload replacement</div>
+                      <div class="secondary">PDF, JPG or PNG — max 5MB</div>
+                    </div>
+                    <div class="file-upload-clear" onclick="clearResubmitFile(event,'${f.field_id}')">Remove</div>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="submit-row">
+            <button class="btn-submit" id="resubmit-btn" onclick="submitResubmission()">Submit updated documents</button>
+            <div class="submit-error" id="resubmit-error"></div>
+          </div>
+        </div>`;
+        }
+
+        if (webItems.length > 0) {
+          html += `
+        <div class="card">
+          <div class="card-title">Website compliance — action needed (${webItems.length})</div>
+          <div class="card-sub" style="margin-bottom:14px;">Please update your live website to address the items below. No file upload is needed here — once fixed, ${docItems.length > 0 ? 'submitting your documents above' : "let us know and we'll re-review your application"}.</div>
+          ${webItems.map(f => `
+            <div class="declined-item">
+              <div class="declined-field-name">🌐 ${esc(f.label)}</div>
+              <div class="declined-reason">Remarks: ${esc(f.reason)}</div>
+            </div>`).join('')}
+          ${docItems.length === 0 ? `
+          <div class="submit-row">
+            <button class="btn-submit" id="resubmit-btn" onclick="submitResubmission()">I've made the changes — re-review</button>
+            <div class="submit-error" id="resubmit-error"></div>
+          </div>` : ''}
+        </div>`;
+        }
+
+        return html;
+      })() : ''}
+
+      <div class="card">
+        <div class="card-title">Application details</div>
+        <div class="info-grid">
+          <div class="info-item"><label>Business name</label><div class="val">${esc(a.BusinessName)}</div></div>
+          <div class="info-item"><label>Business type</label><div class="val">${formatType(a.BusinessType)}</div></div>
+          <div class="info-item"><label>Category</label><div class="val">${esc(a.BusinessCategory)}</div></div>
+          <div class="info-item"><label>Website / App</label><div class="val">${esc(a.WebsiteUrl)}</div></div>
+          <div class="info-item"><label>Email</label><div class="val">${esc(a.Email)}</div></div>
+          <div class="info-item"><label>Phone</label><div class="val">${esc(a.Phone)}</div></div>
+          <div class="info-item"><label>Settlement bank</label><div class="val">${esc(a.SettlementBankName || '—')}</div></div>
+          <div class="info-item"><label>Account title</label><div class="val">${esc(a.SettlementAccountTitle || '—')}</div></div>
+          <div class="info-item"><label>Account number / IBAN</label><div class="val">${esc(a.SettlementAccountNumber || '—')}</div></div>
+          <div class="info-item"><label>Filer status</label><div class="val">${a.FilerStatus === 'filer' ? 'Filer' : a.FilerStatus === 'non_filer' ? 'Non-Filer' : '—'}</div></div>
+          <div class="info-item"><label>Goods or services</label><div class="val">${a.GoodsOrServices ? a.GoodsOrServices.charAt(0).toUpperCase()+a.GoodsOrServices.slice(1) : '—'}</div></div>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="card-title">Detailed activity log</div>
+        <div id="audit-log-container"><div style="font-size:13px;color:var(--gray-500);">Loading history…</div></div>
+      </div>
+    `;
+    loadAuditLog(a.Id);
+  }
+
+  async function loadAuditLog(applicationId) {
+    const container = document.getElementById('audit-log-container');
+    if (!container) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/get-audit-logs?application_id=${applicationId}`, { headers: getAuthHeaders() });
+      if(!res.ok) throw new Error("Could not load logs");
+      
+      const events = await res.json();
+      if (!events.length) {
+        container.innerHTML = '<div style="font-size:13px;color:var(--gray-500);">No activity recorded yet.</div>';
+        return;
+      }
+      container.innerHTML = renderAuditTimeline(events);
+    } catch(e) {
+      container.innerHTML = '<div style="font-size:13px;color:var(--red);">Failed to load activity log.</div>';
+    }
+  }
+
+  const AUDIT_EVENT_LABELS = {
+    kyc_submitted: { icon: '📝', label: 'You submitted your KYC application' },
+    kyc_approved: { icon: '✅', label: 'Your KYC was approved' },
+    kyc_declined: { icon: '❌', label: 'Your KYC was declined — documents flagged' },
+    documents_resubmitted: { icon: '🔄', label: 'You resubmitted documents' },
+    agreement_approved_by_merchant: { icon: '📝', label: 'You approved the draft agreement' },
+    agreement_feedback_submitted: { icon: '💬', label: 'You submitted feedback on the agreement' },
+    legal_responded_to_feedback: { icon: '💬', label: 'Swich Legal responded to your feedback' },
+    agreement_dispatched: { icon: '📦', label: 'Your agreement was dispatched for signing' },
+    signed_agreement_uploaded: { icon: '✍️', label: 'Your signed agreement was uploaded' },
+    golive_requested: { icon: '🚀', label: 'You requested to go live' },
+    merchant_marked_live: { icon: '🎉', label: 'Your account went live' },
+  };
+  
+  function renderAuditTimeline(events) {
+    return events.map((e, i) => {
+      const meta = AUDIT_EVENT_LABELS[e.EventType] || { icon: '•', label: e.EventType };
+      
+      let detailLine = '';
+      if (e.Details) {
+        try {
+          const parsedDetails = typeof e.Details === 'string' ? JSON.parse(e.Details) : e.Details;
+          if (parsedDetails.message) {
+            detailLine = `<div style="font-size:12px;color:var(--gray-600);margin-top:3px;font-style:italic;">"${esc(parsedDetails.message)}"</div>`;
+          }
+        } catch(err) { console.error("Could not parse details", err); }
+      }
+
+      return `
+        <div style="padding:10px 0;border-bottom:1px solid var(--gray-100);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="font-size:13px;font-weight:500;color:var(--gray-900);">${meta.icon} ${meta.label}</div>
+            <div style="font-size:11px;color:var(--gray-500);white-space:nowrap;">${formatDate(e.CreatedAt)}</div>
+          </div>
+          ${detailLine}
+        </div>`;
+    }).join('');
+  }
+
+  // ── Agreement & Go-Live section ─────────────────────────────
+  function renderAgreementSection(a) {
+    const agStatus = a.AgreementStatus || 'not_started';
+    const feedback = typeof a.AgreementFeedback === 'string' ? JSON.parse(a.AgreementFeedback || '[]') : (a.AgreementFeedback || []);
+
+    const stages = [
+      { key: 'draft_sent', label: 'Review draft' },
+      { key: 'approved_by_merchant', label: 'Approved by you' },
+      { key: 'signed_uploaded', label: 'Signed & ready' },
+      { key: 'live', label: 'Live' },
+    ];
+    const stageOrder = ['not_started','draft_sent','feedback_given','legal_responded','approved_by_merchant','dispatched','signed_uploaded','live_requested','live'];
+    const currentIdx = stageOrder.indexOf(agStatus);
+
+    const stagePills = stages.map(s => {
+      const sIdx = stageOrder.indexOf(s.key);
+      let cls = 'stage-pending-pill';
+      if (currentIdx > sIdx || agStatus === 'live') cls = 'stage-done';
+      else if (currentIdx === sIdx || (s.key === 'approved_by_merchant' && ['feedback_given','legal_responded'].includes(agStatus))) cls = 'stage-active';
+      return `<span class="stage-pill ${cls}">${s.label}</span>`;
+    }).join('<span class="stage-arrow">→</span>');
+
+    let body = '';
+    const feedbackThread = feedback.length > 0 ? `
+      <div class="feedback-thread">
+        ${feedback.map(f => `
+          <div class="feedback-msg from-${f.from}">
+            <div class="feedback-msg-head">${f.from === 'merchant' ? 'You' : 'Swich Legal'} · ${formatDate(f.at)}</div>
+            ${esc(f.message)}
+          </div>`).join('')}
+      </div>` : '';
+
+    if (agStatus === 'not_started' || agStatus === 'draft_sent' || agStatus === 'feedback_given' || agStatus === 'legal_responded') {
+      const hasRevisedDraft = !!a.LegalDraftPath;
+      const justResponded = agStatus === 'legal_responded';
+
+      body = `
+        ${justResponded ? `<div style="background:var(--accent-light);border:1px solid var(--accent-border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--accent);">🔔 Our Legal team has responded to your feedback${hasRevisedDraft ? ' with a revised draft' : ''}. Please review below.</div>` : ''}
+        <div class="doc-download-row">
+          <div class="doc-download-left">
+            <div class="doc-download-icon">📄</div>
+            <div>
+              <div class="doc-download-name">Swich Pay-In Agreement ${hasRevisedDraft ? '(Revised Draft)' : '(Draft)'}</div>
+              <div class="doc-download-sub">Review the terms before approving</div>
+            </div>
+          </div>
+          <a class="btn-download" href="${hasRevisedDraft ? `${BACKEND_URL}/uploads/${a.LegalDraftPath}` : `${APP_CONFIG.BASE_URL}/swich-pay-in-agreement-draft.pdf`}" target="_blank">Download draft →</a>
+        </div>
+        ${feedbackThread}
+        <div class="agreement-actions">
+          <button class="btn-agree-approve" onclick="approveAgreement('${a.Id}')">✓ Approve agreement</button>
+          <button class="btn-agree-feedback" onclick="toggleFeedbackBox()">💬 Share feedback</button>
+        </div>
+        <div class="feedback-box" id="feedback-box">
+          <textarea class="feedback-textarea" id="feedback-text" placeholder="Let us know what you'd like changed in the agreement…"></textarea>
+          <button class="feedback-submit" onclick="submitFeedback('${a.Id}')">Submit feedback</button>
+        </div>
+      `;
+    } else if (agStatus === 'approved_by_merchant') {
+      body = `
+        <div class="doc-download-row">
+          <div class="doc-download-left">
+            <div class="doc-download-icon">⏳</div>
+            <div>
+              <div class="doc-download-name">Agreement approved — finalizing with our Legal team</div>
+              <div class="doc-download-sub">We'll notify you once your agreement has been sent for signing</div>
+            </div>
+          </div>
+        </div>
+        ${feedbackThread}
+      `;
+    } else if (agStatus === 'dispatched') {
+      body = `
+        <div class="doc-download-row">
+          <div class="doc-download-left">
+            <div class="doc-download-icon">📦</div>
+            <div>
+              <div class="doc-download-name">Agreement dispatched for signing</div>
+              <div class="doc-download-sub">${a.TrackingLink ? 'Track your delivery below' : "We'll notify you once the signed agreement is processed"}</div>
+            </div>
+          </div>
+          ${a.TrackingLink ? `<a class="btn-download" href="${esc(a.TrackingLink)}" target="_blank">Track delivery →</a>` : ''}
+        </div>
+        ${feedbackThread}
+      `;
+    } else if (agStatus === 'signed_uploaded') {
+      body = `
+        <div class="signed-doc-box">
+          <div style="font-weight:600;color:var(--green);margin-bottom:6px;">✓ Your signed agreement is ready</div>
+          <div style="font-size:13px;color:#009257;margin-bottom:10px;">Complete the integration details below to go live.</div>
+          <a class="btn-download" href="${BACKEND_URL}/api/download-signed?id=${a.Id}" target="_blank">View signed agreement →</a>
+        </div>
+        ${renderGoLiveForm(a)}
+      `;
+    } else if (agStatus === 'live_requested') {
+      body = `
+        <div class="golive-success">
+          <div class="icon">🚀</div>
+          <div style="font-size:16px;font-weight:700;color:var(--gray-900);margin-bottom:8px;">Go-live request initiated</div>
+          <div style="font-size:13px;color:var(--gray-600);">You will receive your credentials along with reporting portal access within 24 hours at <strong>${esc(a.Email)}</strong></div>
+        </div>
+      `;
+    } else if (agStatus === 'live') {
+      body = `
+        <div class="golive-success">
+          <div class="icon">✅</div>
+          <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:8px;">Your account is live!</div>
+          <div style="font-size:13px;color:var(--gray-600);">Check your email for credentials and reporting portal access.</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="card">
+        <div class="card-title">Agreement & go-live</div>
+        <div class="agreement-stage">${stagePills}</div>
+        ${body}
+      </div>
+    `;
+  }
+
+  function renderGoLiveForm(a) {
+    if (a.GoLiveRequestedAt) return '';
+    return `
+      <div class="integration-form">
+        <div class="field">
+          <label>Integration type <span style="color:var(--red)">*</span></label>
+          <select id="integration_type" onchange="toggleUrlFields(this.value)">
+            <option value="">Select integration type…</option>
+            <option value="pwa">PWA</option>
+            <option value="api">Direct APIs</option>
+            <option value="shopify">Shopify</option>
+            <option value="wordpress">WordPress</option>
+          </select>
+        </div>
+        <div id="url-fields" style="display:none;">
+          <div class="field">
+            <label>Success redirect URL <span style="color:var(--red)">*</span></label>
+            <input type="text" id="success_redirect_url" placeholder="https://yoursite.com/success"/>
+          </div>
+          <div class="field">
+            <label>Failure redirect URL <span style="color:var(--red)">*</span></label>
+            <input type="text" id="failure_redirect_url" placeholder="https://yoursite.com/failure"/>
+          </div>
+          <div class="field">
+            <label>Callback URL <span style="color:var(--red)">*</span></label>
+            <input type="text" id="callback_url" placeholder="https://yoursite.com/api/callback"/>
+          </div>
+          <div class="field">
+            <label>IP for whitelist (optional)</label>
+            <input type="text" id="whitelist_ip" placeholder="e.g. 203.0.113.5"/>
+          </div>
+        </div>
+        <div class="submit-error" id="golive-error"></div>
+        <button class="btn-submit" id="golive-btn" onclick="submitGoLive('${a.Id}')" style="margin-top:8px;">Go live →</button>
+      </div>
+    `;
+  }
+
+  function toggleUrlFields(value) {
+    const el = document.getElementById('url-fields');
+    if (el) el.style.display = (value === 'pwa' || value === 'api') ? 'block' : 'none';
+  }
+
+  function toggleFeedbackBox() {
+    document.getElementById('feedback-box')?.classList.toggle('show');
+  }
+
+  async function approveAgreement(id) {
+    try {
+      await fetch(`${BACKEND_URL}/api/update-agreement`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ id: id, status: 'approved_by_merchant', email: merchantEmail })
+      });
+      application.AgreementStatus = 'approved_by_merchant';
+      render();
+    } catch(e) {
+      alert('Failed to approve agreement: ' + e.message);
+    }
+  }
+
+  async function submitFeedback(id) {
+    const text = document.getElementById('feedback-text')?.value.trim();
+    if (!text) return;
+    try {
+      await fetch(`${BACKEND_URL}/api/update-agreement`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ id: id, status: 'feedback_given', feedback_message: text, email: merchantEmail })
+      });
+      
+      // Local optimistic update
+      application.AgreementStatus = 'feedback_given';
+      const currentFeedback = typeof application.AgreementFeedback === 'string' ? JSON.parse(application.AgreementFeedback || '[]') : (application.AgreementFeedback || []);
+      application.AgreementFeedback = [...currentFeedback, { from: 'merchant', message: text, at: new Date().toISOString() }];
+      render();
+    } catch(e) {
+      alert('Failed to submit feedback: ' + e.message);
+    }
+  }
+
+  async function submitGoLive(id) {
+    const type = document.getElementById('integration_type')?.value;
+    const errEl = document.getElementById('golive-error');
+    errEl.classList.remove('show');
+
+    if (!type) {
+      errEl.textContent = 'Please select an integration type.';
+      errEl.classList.add('show');
+      return;
+    }
+
+    const payload = { id: id, email: merchantEmail, integration_type: type };
+
+    if (type === 'pwa' || type === 'api') {
+      const success = document.getElementById('success_redirect_url')?.value.trim();
+      const failure = document.getElementById('failure_redirect_url')?.value.trim();
+      const callback = document.getElementById('callback_url')?.value.trim();
+      const ip = document.getElementById('whitelist_ip')?.value.trim();
+
+      if (!success || !failure || !callback) {
+        errEl.textContent = 'Please fill in all required URL fields.';
+        errEl.classList.add('show');
+        return;
+      }
+      payload.success_redirect_url = success;
+      payload.failure_redirect_url = failure;
+      payload.callback_url = callback;
+      payload.whitelist_ip = ip || null;
+    }
+
+    const btn = document.getElementById('golive-btn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    try {
+      await fetch(`${BACKEND_URL}/api/request-go-live`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(payload)
+      });
+      
+      application.AgreementStatus = 'live_requested';
+      application.GoLiveRequestedAt = new Date().toISOString();
+      render();
+    } catch(e) {
+      errEl.textContent = 'Failed to submit: ' + e.message;
+      errEl.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Go live →';
+    }
+  }
+
+  // ── Resubmission ─────────────────────────────────────────────
+  function handleResubmitFile(input, fieldId, label) {
+    const files = input.files;
+    if (!files || !files.length) return;
+    const maxSize = 5 * 1024 * 1024;
+    if (files[0].size > maxSize) { alert('File exceeds 5MB. Please upload a smaller file.'); input.value = ''; return; }
+    resubmitFiles[fieldId] = files[0];
+    const btn = document.getElementById('rbtn-' + fieldId);
+    if (btn) {
+      btn.classList.add('has-file');
+      btn.querySelector('.primary').textContent = files[0].name;
+      btn.querySelector('.secondary').textContent = 'Ready to upload';
+    }
+  }
+
+  function clearResubmitFile(e, fieldId) {
+    e.preventDefault(); e.stopPropagation();
+    delete resubmitFiles[fieldId];
+    const btn = document.getElementById('rbtn-' + fieldId);
+    if (btn) {
+      btn.classList.remove('has-file');
+      btn.querySelector('.primary').textContent = 'Click to upload replacement';
+      btn.querySelector('.secondary').textContent = 'PDF, JPG or PNG — max 5MB';
+    }
+  }
+
+  async function submitResubmission() {
+    const declinedFields = typeof application.DeclinedFields === 'string' ? JSON.parse(application.DeclinedFields || '[]') : (application.DeclinedFields || []);
+    const docFields = declinedFields.filter(f => f.type !== 'website_checklist');
+    const missing = docFields.filter(f => !resubmitFiles[f.field_id]);
+    
+    if (missing.length > 0) {
+      const errEl = document.getElementById('resubmit-error');
+      errEl.textContent = `Please upload all flagged documents before submitting (${missing.length} missing).`;
+      errEl.classList.add('show');
+      return;
+    }
+
+    const btn = document.getElementById('resubmit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Uploading…';
+
+    try {
+      const formData = new FormData();
+      formData.append('id', application.Id);
+      formData.append('email', merchantEmail);
+      
+      // Append all selected files to the form data
+      for (const [fieldId, file] of Object.entries(resubmitFiles)) {
+        formData.append(fieldId, file);
+      }
+
+      // Send to your Node.js backend to handle file saving and status updates
+      const res = await fetch(`${BACKEND_URL}/api/resubmit-documents`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: formData
+      });
+
+      if (!res.ok) throw new Error('Upload failed');
+
+      application.Status = 'pending';
+      application.DeclinedFields = [];
+      resubmitFiles = {};
+      render();
+
+    } catch(e) {
+      const errEl = document.getElementById('resubmit-error');
+      if (errEl) { errEl.textContent = e.message; errEl.classList.add('show'); }
+      btn.disabled = false;
+      btn.textContent = 'Submit updated documents';
+    }
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────
+  function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function formatType(t) {
+    const map = { sole_proprietor:'Sole Proprietor', partnership:'Partnership', pvt_public_ltd:'Pvt / Public Ltd', ngo_trust:'NGO / Trust' };
+    return map[t] || t || '—';
+  }
+  function formatDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-PK', { day:'numeric', month:'long', year:'numeric' });
+  }
+
+  function goToKycForm() {
+    window.location.href = `merchant-kyc-form.html`;
+  }
+
+  init();
+</script>
+</body>
+</html>

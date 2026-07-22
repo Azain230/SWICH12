@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#070707"/>
+<title>Merchant KYC Application — Swich</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='4' x2='28' y2='26' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2334D399'/%3E%3Cstop offset='.5' stop-color='%2322D3C9'/%3E%3Cstop offset='1' stop-color='%232F6FED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M21.5 7.5C19.8 5.4 17.2 4 14.3 4C9.2 4 5 8.1 5 13.2C5 16 6.3 18.5 8.3 20.1' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8.5 22.5C10.2 24.6 12.8 26 15.7 26C20.8 26 25 21.9 25 16.8C25 14 23.7 11.5 21.7 9.9' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #070707; --bg-elevated: #0c0d10; --surface: #101216; --surface-2: #15171c;
+    --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+    --text: #f5f6f8; --text-dim: #9aa1ac; --text-faint: #6b7280;
+    --brand-green: #34d399; --brand-teal: #22d3c9; --brand-blue: #2f6fed;
+    --brand-gradient: linear-gradient(135deg, var(--brand-green), var(--brand-teal) 50%, var(--brand-blue));
+    --accent: #2f6fed; --accent-dim: rgba(47,111,237,0.14);
+    --green: #4ade80; --green-bg: rgba(74,222,128,0.12);
+    --red: #f87171; --red-bg: rgba(248,113,113,0.12);
+    --amber: #facc15; --amber-bg: rgba(250,204,21,0.1);
+    --blue: #60a5fa; --blue-bg: rgba(96,165,250,0.12);
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Now Display", "Segoe UI", Helvetica, Arial, sans-serif;
+    --radius: 999px;
+    --radius-lg: 14px;
+    /* alias kept only because the inline script block later in this file references
+       var(--red-light) directly when building the submit-error box — do not rename */
+    --red-light: var(--red-bg);
+  }
+
+  html, body { -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; }
+  .logo svg { flex-shrink: 0; display: block; }
+  .logo-word { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+  .header-tag { font-size: 12px; color: var(--text-faint); }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+  }
+  .progress-inner { max-width: 680px; margin: 0 auto; }
+  .progress-steps { display: flex; align-items: center; gap: 0; }
+  .step-item { display: flex; align-items: center; flex: 1; }
+  .step-item:last-child { flex: none; }
+  .step-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--text-faint);
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  .step-dot.active { background: var(--brand-gradient); border-color: transparent; color: #04140f; }
+  .step-dot.done { background: var(--green); border-color: transparent; color: #04140f; }
+  .step-label { font-size: 12px; color: var(--text-faint); margin-left: 8px; white-space: nowrap; }
+  .step-label.active { color: var(--brand-teal); font-weight: 600; }
+  .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 12px; }
+  .step-line.done { background: var(--green); }
+
+  /* Main layout */
+  .main { max-width: 680px; margin: 32px auto; padding: 0 16px 80px; position: relative; }
+  .main::before {
+    content: '';
+    position: absolute;
+    top: -20px; left: 10%;
+    width: 60%; height: 220px;
+    background: radial-gradient(ellipse at center, rgba(47,111,237,0.14), rgba(34,211,201,0.07) 45%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .main > * { position: relative; z-index: 1; }
+
+  /* Page sections */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Page heading */
+  .page-heading { margin-bottom: 24px; }
+  .page-heading h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .page-heading p { font-size: 14px; color: var(--text-dim); }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--text-faint);
+    margin-bottom: 18px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Form fields */
+  .field-row { display: grid; gap: 14px; margin-bottom: 14px; }
+  .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .field-row.cols-1 { grid-template-columns: 1fr; }
+  @media (max-width: 520px) { .field-row.cols-2 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 13px; font-weight: 500; color: var(--text-dim);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .req-star { color: var(--red); font-size: 11px; }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 16px;
+    font-size: 14px; color: var(--text);
+    background: var(--bg-elevated);
+    transition: border-color 0.15s;
+    width: 100%;
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--brand-teal);
+  }
+  .field input.error, .field select.error { border-color: var(--red); }
+  .field-hint { font-size: 12px; color: var(--text-faint); }
+
+  /* UBO repeatable rows */
+  .ubo-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+  .ubo-row .ubo-field { flex: 1; }
+  .ubo-row .ubo-field input { width: 100%; border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 16px; font-size: 14px; font-family: inherit; background: var(--bg-elevated); color: var(--text); }
+  .ubo-row .ubo-field input:focus { outline: none; border-color: var(--brand-teal); }
+  .ubo-remove-btn { flex-shrink: 0; background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.25); border-radius: var(--radius); padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit; margin-top: 0; }
+  .ubo-remove-btn:hover { background: rgba(248,113,113,0.2); }
+  .btn-add-ubo { background: var(--accent-dim); color: var(--brand-teal); border: 1px solid rgba(47,111,237,0.3); border-radius: var(--radius); padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 4px; }
+  .btn-add-ubo:hover { background: var(--surface-2); }
+  .field-error { font-size: 12px; color: var(--red); display: none; }
+  .field-error.show { display: block; }
+
+  /* File upload */
+  .file-upload-wrap { position: relative; }
+  .file-upload-input {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .file-upload-btn {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; transition: all 0.15s;
+    background: var(--bg-elevated);
+  }
+  .file-upload-btn:hover { border-color: var(--brand-teal); background: var(--surface-2); }
+  .file-upload-btn.has-file { border-color: var(--green); border-style: solid; background: var(--green-bg); }
+  .file-upload-icon { font-size: 18px; }
+  .file-upload-text { flex: 1; }
+  .file-upload-text .primary { font-size: 13px; font-weight: 500; color: var(--text); }
+  .file-upload-text .secondary { font-size: 11px; color: var(--text-faint); }
+  .file-upload-btn.has-file .primary { color: var(--green); }
+  .file-upload-clear {
+    font-size: 11px; color: var(--red); cursor: pointer;
+    padding: 3px 6px; border-radius: 6px;
+    display: none; position: relative; z-index: 2;
+  }
+  .file-upload-btn.has-file .file-upload-clear { display: block; }
+
+  /* Website checklist notice */
+  .checklist-notice {
+    background: rgba(250,204,21,0.06);
+    border: 1px solid rgba(250,204,21,0.25);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .checklist-notice .notice-head {
+    display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;
+  }
+  .notice-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .notice-title { font-size: 14px; font-weight: 700; color: #fff; }
+  .notice-sub { font-size: 13px; color: #f5e3a8; margin-top: 2px; }
+  .checklist-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  @media (max-width: 480px) { .checklist-grid { grid-template-columns: 1fr; } }
+  .checklist-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13px; color: #f5e3a8;
+  }
+  .checklist-item::before {
+    content: '•'; flex-shrink: 0; font-weight: 700; color: var(--amber);
+  }
+
+  /* Doc section header */
+  .doc-type-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-bg); color: var(--blue);
+    border: 1px solid rgba(96,165,250,0.3);
+    border-radius: 999px; padding: 4px 12px;
+    font-size: 12px; font-weight: 700; margin-bottom: 18px;
+  }
+
+  /* Buttons */
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+  .btn {
+    padding: 11px 28px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    border: 1px solid transparent; transition: opacity 0.15s, background 0.15s, border-color 0.15s; font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--brand-gradient); color: #04140f;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-secondary:hover { background: var(--surface-2); }
+  .btn-submit {
+    background: var(--green); color: #04140f; padding: 13px 36px;
+  }
+  .btn-submit:hover { opacity: 0.9; }
+  .btn-submit:disabled { background: var(--surface-2); color: var(--text-faint); cursor: not-allowed; }
+
+  /* Success screen */
+  .success-screen {
+    text-align: center; padding: 60px 24px;
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+  .success-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--green-bg); color: var(--green);
+    font-size: 28px; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .success-screen h2 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .success-screen p { font-size: 14px; color: var(--text-dim); max-width: 400px; margin: 0 auto 24px; }
+  .ref-pill {
+    display: inline-block;
+    background: var(--surface-2); color: var(--text);
+    border-radius: var(--radius); padding: 8px 18px;
+    font-size: 13px; font-weight: 600; font-family: monospace;
+    letter-spacing: 0.05em;
+  }
+  #confirm-email { color: #fff; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <img src="swich-logo-full-white.png" alt="Swich" style="height: 24px; display: block;"/>
+  </div>
+  <div class="header-tag">Merchant KYC Portal</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-steps">
+      <div class="step-item">
+        <div class="step-dot active" id="dot-1">1</div>
+        <div class="step-label active" id="label-1">Business details</div>
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-item">
+        <div class="step-dot" id="dot-2">2</div>
+        <div class="step-label" id="label-2">Document upload</div>
+      </div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-item" style="flex:none">
+        <div class="step-dot" id="dot-3">✓</div>
+        <div class="step-label" id="label-3">Submitted</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <div class="page active" id="page-1">
+    <div class="page-heading">
+      <h1>Tell us about your business</h1>
+      <p>This information helps us verify your identity and process your application.</p>
+    </div>
+
+    <div class="checklist-notice">
+      <div class="notice-head">
+        <div class="notice-icon">⚠️</div>
+        <div>
+          <div class="notice-title">Website compliance required before approval</div>
+          <div class="notice-sub">Your website must have the following policies live and accessible at the URL you provide. Applications missing these will be returned.</div>
+        </div>
+      </div>
+      <div class="checklist-grid">
+        <div class="checklist-item">Terms &amp; Conditions</div>
+        <div class="checklist-item">Privacy Policy</div>
+        <div class="checklist-item">Return / Refund Policy</div>
+        <div class="checklist-item">Shipping Policy</div>
+        <div class="checklist-item">Cancellation Policy</div>
+        <div class="checklist-item">Local address &amp; contact number</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Business information</div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Business name <span class="req-star">*</span></label>
+          <input type="text" id="business_name" placeholder="e.g. Al-Fatah Trading Co."/>
+          <div class="field-error" id="err-business_name">Please enter your business name</div>
+        </div>
+        <div class="field">
+          <label>Business type <span class="req-star">*</span></label>
+          <select id="business_type" onchange="updateBusinessType()">
+            <option value="">Select type…</option>
+            <option value="sole_proprietor">Sole Proprietor</option>
+            <option value="partnership">Partnership</option>
+            <option value="pvt_public_ltd">Pvt / Public Ltd Company</option>
+            <option value="ngo_trust">NGO / Trust / Foundation</option>
+          </select>
+          <div class="field-error" id="err-business_type">Please select a business type</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Business category <span class="req-star">*</span></label>
+          <select id="business_category" onchange="onCategoryChange()">
+            <option value="">Select category…</option>
+            <option data-mcc="5331">Variety Store</option>
+            <option data-mcc="5331">Others</option>
+            <option data-mcc="5812">Eating Places And Restaurants</option>
+            <option data-mcc="5441">Candy, Nut, And Confectionery Stores</option>
+            <option data-mcc="5691">Men's And Women's Clothing Stores</option>
+            <option data-mcc="5661">Shoe Stores</option>
+            <option data-mcc="5977">Cosmetic Stores</option>
+            <option data-mcc="5944">Jewelry Stores, Watches, Clocks, And Silverware Stores</option>
+            <option data-mcc="5411">Grocery Stores And Supermarkets</option>
+            <option data-mcc="5814">Fast Food Restaurants</option>
+            <option data-mcc="5732">Electronics Stores</option>
+            <option data-mcc="5651">Family Clothing Stores</option>
+            <option data-mcc="5712">Furniture, Home Furnishings, And Equipment Stores, Except Appliances</option>
+            <option data-mcc="6513">Real Estate Agents And Managers</option>
+            <option data-mcc="7011">Lodging – Hotels, Motels, Resorts, Central Reservation Services (Not Elsewhere Classified)</option>
+            <option data-mcc="5399">General Store</option>
+            <option data-mcc="4131">Bus Lines</option>
+            <option data-mcc="4121">Taxicab &amp; Limousines</option>
+            <option data-mcc="4900">Utilities Gas, Water etc.</option>
+            <option data-mcc="5912">Drug Stores and Pharmacies</option>
+            <option data-mcc="8299">Education</option>
+            <option data-mcc="8398">Charitable Social Service Organizations</option>
+            <option data-mcc="4722">Travel</option>
+          </select>
+          <div class="field-error" id="err-business_category">Please select a category</div>
+          <input type="hidden" id="mcc_code" value=""/>
+        </div>
+        <div class="field">
+          <label>Expected monthly volume (PKR) <span class="req-star">*</span></label>
+          <select id="monthly_volume">
+            <option value="">Select range…</option>
+            <option>Under 500,000</option>
+            <option>500,000 – 2,000,000</option>
+            <option>2,000,000 – 10,000,000</option>
+            <option>10,000,000 – 50,000,000</option>
+            <option>Above 50,000,000</option>
+          </select>
+          <div class="field-error" id="err-monthly_volume">Please select expected volume</div>
+        </div>
+        <div class="field">
+          <label>NTN (National Tax Number)</label>
+          <input type="text" id="ntn" placeholder="e.g. 1234567-8"/>
+          <div class="field-hint">Optional — enter if your business is registered with FBR</div>
+          <div class="field-error" id="err-ntn">Please enter a valid NTN</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-1">
+        <div class="field">
+          <label>Website or app URL <span class="req-star">*</span></label>
+          <div style="display:flex; align-items:stretch; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--bg-elevated); transition: border-color 0.15s;" id="url-wrap">
+            <div style="background:var(--surface-2); border-right:1px solid var(--border); padding:9px 12px; font-size:14px; color:var(--text-faint); white-space:nowrap; user-select:none;">https://</div>
+            <input type="text" id="website_url" placeholder="www.yourstore.com"
+              style="border:none; border-radius:0; flex:1; outline:none; padding:9px 12px; font-size:14px; color:var(--text); background:transparent;"
+              oninput="cleanUrlInput(this)" onpaste="handleUrlPaste(event)" onfocus="document.getElementById('url-wrap').style.borderColor='var(--brand-teal)'" onblur="document.getElementById('url-wrap').style.borderColor='var(--border)'"/>
+          </div>
+          <div class="field-hint">Where Swich payment gateway will be integrated</div>
+          <div class="field-error" id="err-website_url">Please enter a valid website or app URL</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Contact information</div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Contact person name <span class="req-star">*</span></label>
+          <input type="text" id="contact_name" placeholder="Full name"/>
+          <div class="field-error" id="err-contact_name">Please enter contact person's name</div>
+        </div>
+        <div class="field">
+          <label>Designation</label>
+          <input type="text" id="designation" placeholder="e.g. Director, Owner"/>
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Email address <span class="req-star">*</span></label>
+          <input type="email" id="email" placeholder="business@example.com" readonly style="background:var(--surface-2);color:var(--text-dim);cursor:not-allowed;"/>
+          <div class="field-hint">This is the email you logged in with — used for all notifications</div>
+          <div class="field-error" id="err-email">Please enter a valid email address</div>
+        </div>
+        <div class="field">
+          <label>Phone number <span class="req-star">*</span></label>
+          <input type="tel" id="phone" placeholder="03XX-XXXXXXX"/>
+          <div class="field-error" id="err-phone">Please enter a valid Pakistani mobile number</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Business address</div>
+
+      <div class="field-row cols-1">
+        <div class="field">
+          <label>Street address <span class="req-star">*</span></label>
+          <input type="text" id="address" placeholder="Building, street, area"/>
+          <div class="field-error" id="err-address">Please enter your business address</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>City <span class="req-star">*</span></label>
+          <input type="text" id="city" placeholder="e.g. Karachi"/>
+          <div class="field-error" id="err-city">Please enter your city</div>
+        </div>
+        <div class="field">
+          <label>Province <span class="req-star">*</span></label>
+          <select id="province">
+            <option value="">Select province…</option>
+            <option>Sindh</option>
+            <option>Punjab</option>
+            <option>KPK</option>
+            <option>Balochistan</option>
+            <option>Islamabad (Federal)</option>
+            <option>AJK</option>
+            <option>Gilgit-Baltistan</option>
+          </select>
+          <div class="field-error" id="err-province">Please select a province</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ownership & settlement details</div>
+
+      <div class="field-row cols-1">
+        <div class="field">
+          <label>Ultimate Beneficial Owner(s) <span class="req-star">*</span></label>
+          <div class="field-hint" style="margin-top:-2px;margin-bottom:10px;">Add the name and CNIC for each beneficial owner of the business.</div>
+          <div id="ubo-list"></div>
+          <button type="button" class="btn-add-ubo" onclick="addUboRow()">+ Add another UBO</button>
+          <div class="field-error" id="err-ubo_list">Please add at least one UBO with a valid name and CNIC</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-1" style="margin-top:18px;">
+        <div class="field">
+          <label>Settlement bank name <span class="req-star">*</span></label>
+          <select id="settlement_bank_name" onchange="toggleOtherBank()">
+            <option value="">Select bank…</option>
+            <option>Allied Bank Limited</option>
+            <option>Askari Bank Limited</option>
+            <option>Bank Al Habib Limited</option>
+            <option>Bank Alfalah Limited</option>
+            <option>Bank Islami Pakistan Limited</option>
+            <option>Bank Makramah Limited</option>
+            <option>Bank of Khyber</option>
+            <option>Bank of Punjab</option>
+            <option>Deutsche Bank AG</option>
+            <option>Dubai Islamic Bank Pakistan Limited</option>
+            <option>Faysal Bank Limited</option>
+            <option>First Women Bank Limited</option>
+            <option>Habib Bank Limited</option>
+            <option>Habib Metropolitan Bank Limited</option>
+            <option>Industrial and Commercial Bank of China</option>
+            <option>JS Bank Limited</option>
+            <option>MCB Bank Limited</option>
+            <option>MCB Islamic Bank Limited</option>
+            <option>Meezan Bank Limited</option>
+            <option>National Bank of Pakistan</option>
+            <option>Samba Bank Limited</option>
+            <option>Silk Bank Limited</option>
+            <option>Sindh Bank Limited</option>
+            <option>Soneri Bank Limited</option>
+            <option>Standard Chartered Bank Pakistan</option>
+            <option>Summit Bank Limited</option>
+            <option>U Microfinance Bank Limited</option>
+            <option>United Bank Limited</option>
+            <option>Zarai Taraqiati Bank Limited</option>
+            <option>Other</option>
+          </select>
+          <input type="text" id="settlement_bank_name_other" placeholder="Enter bank name" style="display:none;margin-top:8px;"/>
+          <div class="field-error" id="err-settlement_bank_name">Please select your settlement bank</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Settlement account title <span class="req-star">*</span></label>
+          <input type="text" id="settlement_account_title" placeholder="As per bank records"/>
+          <div class="field-error" id="err-settlement_account_title">Please enter the account title</div>
+        </div>
+        <div class="field">
+          <label>Settlement account number / IBAN <span class="req-star">*</span></label>
+          <input type="text" id="settlement_account_number" placeholder="PKxxXXXX0000000000000000"/>
+          <div class="field-error" id="err-settlement_account_number">Please enter a valid account number or IBAN</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Filer status <span class="req-star">*</span></label>
+          <select id="filer_status">
+            <option value="">Select status…</option>
+            <option value="filer">Filer</option>
+            <option value="non_filer">Non-Filer</option>
+          </select>
+          <div class="field-error" id="err-filer_status">Please select your FBR filer status</div>
+        </div>
+        <div class="field">
+          <label>Goods or services <span class="req-star">*</span></label>
+          <select id="goods_or_services">
+            <option value="">Select…</option>
+            <option value="goods">Goods</option>
+            <option value="services">Services</option>
+            <option value="both">Both</option>
+          </select>
+          <div class="field-error" id="err-goods_or_services">Please select what your business provides</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goToPage2()">Continue to documents →</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-2">
+    <div class="page-heading">
+      <h1>Upload your documents</h1>
+      <p>Upload clear, legible copies. Accepted formats: PDF, JPG, PNG (max 5MB each).</p>
+    </div>
+
+    <div id="docs-sole_proprietor" class="doc-section" style="display:none">
+      <div class="card">
+        <div class="doc-type-badge">📋 Sole Proprietor</div>
+        <div class="card-title">Required documents</div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Valid CNIC of business owner <span class="req-star">*</span></label>
+            <div class="file-upload-wrap" id="wrap-cnic_owner">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'cnic_owner','CNIC of business owner')"/>
+              <div class="file-upload-btn" id="btn-cnic_owner">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload CNIC</div>
+                  <div class="secondary">Both front and back — PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'cnic_owner')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-cnic_owner">Please upload your CNIC</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Business registration document (NTN certificate) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap" id="wrap-ntn_sole">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ntn_sole','NTN certificate')"/>
+              <div class="file-upload-btn" id="btn-ntn_sole">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload NTN certificate</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ntn_sole')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ntn_sole">Please upload your NTN certificate</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Business address document (utility bill) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap" id="wrap-utility_sole">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'utility_sole','Utility bill')"/>
+              <div class="file-upload-btn" id="btn-utility_sole">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload utility bill</div>
+                  <div class="secondary">Recent utility bill showing business address — max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'utility_sole')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-utility_sole">Please upload a utility bill</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="docs-partnership" class="doc-section" style="display:none">
+      <div class="card">
+        <div class="doc-type-badge">📋 Partnership</div>
+        <div class="card-title">Required documents</div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Identity document of all UBOs/Directors <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="handleFile(this,'cnic_partners','Identity documents of UBOs/Directors')"/>
+              <div class="file-upload-btn" id="btn-cnic_partners">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload identity documents</div>
+                  <div class="secondary">Upload multiple files — one per partner/UBO/director. PDF, JPG or PNG, max 5MB each</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'cnic_partners')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-cnic_partners">Please upload identity documents for all UBOs/Directors</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Registered partnership deed <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'partnership_deed','Partnership deed')"/>
+              <div class="file-upload-btn" id="btn-partnership_deed">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload partnership deed</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'partnership_deed')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-partnership_deed">Please upload partnership deed</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Form C — registration of firm <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'form_c','Form C')"/>
+              <div class="file-upload-btn" id="btn-form_c">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload Form C</div>
+                  <div class="secondary">Registrar of Firms certificate. PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'form_c')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-form_c">Please upload Form C</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Business registration document (NTN certificate) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ntn_partner','NTN certificate')"/>
+              <div class="file-upload-btn" id="btn-ntn_partner">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload NTN certificate</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ntn_partner')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ntn_partner">Please upload NTN certificate</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Business address document (utility bill) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'utility_partner','Utility bill')"/>
+              <div class="file-upload-btn" id="btn-utility_partner">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload utility bill</div>
+                  <div class="secondary">Recent utility bill showing business address, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'utility_partner')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-utility_partner">Please upload a utility bill</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="docs-pvt_public_ltd" class="doc-section" style="display:none">
+      <div class="card">
+        <div class="doc-type-badge">📋 Pvt / Public Ltd Company</div>
+        <div class="card-title">Required documents</div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Date of incorporation <span class="req-star">*</span></label>
+            <input type="date" id="date_of_incorporation" onchange="updateCompanyForms()"/>
+            <div class="field-hint">Determines which SECP statutory forms are required below.</div>
+            <div class="field-error" id="err-date_of_incorporation">Please enter the date of incorporation</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Identity document of all UBOs/Directors <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="handleFile(this,'cnic_directors','Identity documents of UBOs/Directors')"/>
+              <div class="file-upload-btn" id="btn-cnic_directors">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload identity documents</div>
+                  <div class="secondary">Upload multiple — one per UBO/director. PDF, JPG or PNG, max 5MB each</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'cnic_directors')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-cnic_directors">Please upload identity documents for all UBOs/Directors</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Certificate of Incorporation <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'certificate_of_incorporation','Certificate of Incorporation')"/>
+              <div class="file-upload-btn" id="btn-certificate_of_incorporation">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload Certificate of Incorporation</div>
+                  <div class="secondary">SECP-issued. PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'certificate_of_incorporation')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-certificate_of_incorporation">Please upload the Certificate of Incorporation</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Memorandum of Association (MOA) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'moa','Memorandum of Association')"/>
+              <div class="file-upload-btn" id="btn-moa">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload Memorandum of Association</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'moa')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-moa">Please upload the Memorandum of Association</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Articles of Association (AOA) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'aoa','Articles of Association')"/>
+              <div class="file-upload-btn" id="btn-aoa">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload Articles of Association</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'aoa')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-aoa">Please upload the Articles of Association</div>
+          </div>
+        </div>
+
+        <!-- Statutory forms. Which of these is required depends on company age:
+             under 18 months -> Form 1 only; 18 months or older -> Form A + Form 29.
+             updateCompanyForms() toggles visibility off date_of_incorporation. -->
+        <div class="field-row cols-1" id="wrap-form_1" style="display:none">
+          <div class="field">
+            <label>Form 1 — declaration of compliance <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'form_1','Form 1')"/>
+              <div class="file-upload-btn" id="btn-form_1">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload Form 1</div>
+                  <div class="secondary">Required for companies incorporated less than 18 months ago, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'form_1')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-form_1">Please upload Form 1</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1" id="wrap-form_a" style="display:none">
+          <div class="field">
+            <label>Form A — annual return <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'form_a','Form A')"/>
+              <div class="file-upload-btn" id="btn-form_a">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload Form A</div>
+                  <div class="secondary">SECP-issued annual return. PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'form_a')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-form_a">Please upload Form A</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1" id="wrap-form_29" style="display:none">
+          <div class="field">
+            <label>Form 29 — particulars of directors <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'form_29','Form 29')"/>
+              <div class="file-upload-btn" id="btn-form_29">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload Form 29</div>
+                  <div class="secondary">SECP-issued. PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'form_29')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-form_29">Please upload Form 29</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Business registration document (NTN certificate) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ntn_company','NTN certificate')"/>
+              <div class="file-upload-btn" id="btn-ntn_company">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload NTN certificate</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ntn_company')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ntn_company">Please upload NTN certificate</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Business address document (utility bill) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'utility_company','Utility bill')"/>
+              <div class="file-upload-btn" id="btn-utility_company">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload utility bill</div>
+                  <div class="secondary">Recent bill showing business address, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'utility_company')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-utility_company">Please upload a utility bill</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="docs-ngo_trust" class="doc-section" style="display:none">
+      <div class="card">
+        <div class="doc-type-badge">📋 NGO / Trust / Foundation</div>
+        <div class="card-title">Required documents</div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>ID documents of authorized persons, settlor &amp; governing body <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="handleFile(this,'ngo_ids','ID documents')"/>
+              <div class="file-upload-btn" id="btn-ngo_ids">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload ID documents</div>
+                  <div class="secondary">Upload multiple files. PDF, JPG or PNG, max 5MB each</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_ids')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_ids">Please upload ID documents</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Certified copy of Certificate of Registration <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ngo_reg_cert','Registration certificate')"/>
+              <div class="file-upload-btn" id="btn-ngo_reg_cert">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload registration certificate</div>
+                  <div class="secondary">SECP or Trust registration, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_reg_cert')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_reg_cert">Please upload registration certificate</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Constituent documents — by-laws / rules &amp; regulations <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ngo_bylaws','By-laws')"/>
+              <div class="file-upload-btn" id="btn-ngo_bylaws">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload by-laws / rules</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_bylaws')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_bylaws">Please upload constituent documents</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Resolution of governing body authorizing account operation <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ngo_resolution','Governing body resolution')"/>
+              <div class="file-upload-btn" id="btn-ngo_resolution">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload governing body resolution</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_resolution')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_resolution">Please upload resolution document</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Declaration on ultimate control, purpose &amp; source of funds <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ngo_declaration','Declaration')"/>
+              <div class="file-upload-btn" id="btn-ngo_declaration">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload declaration</div>
+                  <div class="secondary">From governing body / board of trustees, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_declaration')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_declaration">Please upload declaration document</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Trust deed signed by all trustees <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ngo_trust_deed','Trust deed')"/>
+              <div class="file-upload-btn" id="btn-ngo_trust_deed">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload trust deed</div>
+                  <div class="secondary">Signed by all trustees, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_trust_deed')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_trust_deed">Please upload trust deed</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Audited financials for 3 years <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="handleFile(this,'ngo_financials','Audited financials')"/>
+              <div class="file-upload-btn" id="btn-ngo_financials">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload audited financials</div>
+                  <div class="secondary">Upload 3 years — multiple files allowed, max 5MB each</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_financials')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_financials">Please upload audited financials</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>NTN certificate <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ngo_ntn','NTN certificate')"/>
+              <div class="file-upload-btn" id="btn-ngo_ntn">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload NTN certificate</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_ntn')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ngo_ntn">Please upload NTN certificate</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Additional undertakings &amp; supporting documents</label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="handleFile(this,'ngo_supporting','Supporting documents')"/>
+              <div class="file-upload-btn" id="btn-ngo_supporting">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload supporting documents</div>
+                  <div class="secondary">Undertakings, signatory profiles, EAD registration if applicable</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ngo_supporting')">Remove</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="docs-none" class="card" style="text-align:center; padding: 40px; color: var(--text-faint);">
+      <div style="font-size:32px; margin-bottom:12px">📂</div>
+      <div style="font-weight:600; margin-bottom:4px; color:var(--text-dim)">No business type selected</div>
+      <div style="font-size:13px">Go back to page 1 and select your business type to see the required documents.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToPage1()">← Back</button>
+      <button class="btn btn-submit" id="submit-btn" onclick="submitForm()">Submit application</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-3">
+    <div class="success-screen">
+      <div class="success-icon">✓</div>
+      <h2>Application submitted</h2>
+      <p>Your KYC application has been received. Our team will review your documents and get back to you within 2–3 business days.</p>
+      <div class="ref-pill" id="ref-number">REF-XXXXXXXX</div>
+      <p style="margin-top:16px; font-size:13px; color:var(--text-faint)">A confirmation has been sent to <strong id="confirm-email"></strong></p>
+      <p style="margin-top:20px; font-size:12px; color:var(--text-faint)">Redirecting you to your dashboard…</p>
+    </div>
+  </div>
+
+</main>
+
+<script src="config.js"></script>
+<script>
+  // Resolve the backend URL from the current environment, with a local fallback.
+  // const BACKEND_URL = "http://localhost:8000";
+  const BACKEND_URL = "https://kyc-sandbox-api.swichnow.com";
+
+  let uploadedFiles = {};
+  let merchantEmail = null;
+
+  function getAuthToken() {
+    return sessionStorage.getItem('merchantToken') || new URLSearchParams(window.location.search).get('token') || null;
+  }
+
+  function getAuthHeaders(extra = {}) {
+    const token = getAuthToken();
+    return {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...extra
+    };
+  }
+
+  async function initSession() {
+    // Check if token was passed in URL (from email link)
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenParam = urlParams.get("token");
+    
+    // Check if email already exists in session storage (from dashboard)
+    merchantEmail = sessionStorage.getItem('merchantEmail') || urlParams.get("email");
+
+    if (tokenParam) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/verify-token`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: tokenParam })
+        });
+        const data = await res.json();
+        if (data.valid && data.email) {
+          merchantEmail = data.email;
+          sessionStorage.setItem('merchantEmail', merchantEmail);
+          sessionStorage.setItem('merchantToken', tokenParam);
+        }
+      } catch (e) {
+        console.error("Token verification failed", e);
+      }
+    }
+
+    if (merchantEmail) {
+      const emailField = document.getElementById('email');
+      if (emailField) emailField.value = merchantEmail;
+    } else {
+      // Unauthenticated state: redirect back to login
+      window.location.href = 'index.html';
+    }
+  }
+
+  // Init session on page load
+  initSession();
+
+  // Show docs for selected business type
+  function updateBusinessType() {
+    const type = document.getElementById('business_type').value;
+    document.querySelectorAll('.doc-section').forEach(el => el.style.display = 'none');
+    document.getElementById('docs-none').style.display = 'none';
+    if (type) {
+      const docEl = document.getElementById('docs-' + type);
+      if (docEl) docEl.style.display = 'block';
+      else document.getElementById('docs-none').style.display = 'block';
+    } else {
+      document.getElementById('docs-none').style.display = 'block';
+    }
+    updateCompanyForms();
+  }
+
+  // Age threshold that decides which SECP statutory forms a company must file.
+  // Mirrors INCORPORATION_AGE_MONTHS in the KYC pipeline (config/constants.js) —
+  // if that changes upstream, change it here too or the form will collect the
+  // wrong documents and every application will fail the missing-document check.
+  const INCORPORATION_AGE_MONTHS = 18;
+
+  // Less than 18 months old? Uses the real 18-month ANNIVERSARY rather than an
+  // average-month approximation, so a company incorporated exactly 18 months ago
+  // counts as "18 months or more". Mirrors isYoungCompany() in the KYC pipeline —
+  // the two must agree, or the form collects documents the engine won't accept.
+  function isYoungCompany(dateStr) {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return false;
+    const anniversary = new Date(d.getTime());
+    anniversary.setMonth(anniversary.getMonth() + INCORPORATION_AGE_MONTHS);
+    return Date.now() < anniversary.getTime();
+  }
+
+  function isValidIncorporationDate(dateStr) {
+    if (!dateStr) return false;
+    const d = new Date(dateStr);
+    return !isNaN(d.getTime()) && d.getTime() <= Date.now();
+  }
+
+  // Which statutory forms to show. Returns [] only when no usable date has been
+  // entered yet — that is a UI "cannot tell yet" state, not a rule. Once a date
+  // exists the answer always resolves to Form 1 or Form A + Form 29.
+  function requiredStatutoryForms() {
+    const el = document.getElementById('date_of_incorporation');
+    if (!el || !isValidIncorporationDate(el.value)) return [];
+    return isYoungCompany(el.value) ? ['form_1'] : ['form_a', 'form_29'];
+  }
+
+  // Show only the statutory forms this company actually has to file, and drop any
+  // file already picked for a form that no longer applies — otherwise changing the
+  // date after uploading would silently submit a document we never asked for.
+  function updateCompanyForms() {
+    const required = requiredStatutoryForms();
+    ['form_1', 'form_a', 'form_29'].forEach(id => {
+      const wrap = document.getElementById('wrap-' + id);
+      if (!wrap) return;
+      const needed = required.includes(id);
+      wrap.style.display = needed ? 'block' : 'none';
+      if (!needed && uploadedFiles[id]) {
+        delete uploadedFiles[id];
+        const btn = document.getElementById('btn-' + id);
+        if (btn) {
+          btn.classList.remove('has-file');
+          const input = btn.parentElement.querySelector('input[type=file]');
+          if (input) input.value = '';
+          resetUploadLabel(id);
+        }
+      }
+      if (!needed) {
+        const err = document.getElementById('err-' + id);
+        if (err) err.classList.remove('show');
+      }
+    });
+  }
+
+  // File upload handler
+  function handleFile(input, fieldId, label) {
+    const files = input.files;
+    if (!files || files.length === 0) return;
+    const btn = document.getElementById('btn-' + fieldId);
+    if (!btn) return;
+    const maxSize = 5 * 1024 * 1024;
+    for (let f of files) {
+      if (f.size > maxSize) {
+        alert(f.name + ' exceeds 5MB. Please upload a smaller file.');
+        input.value = '';
+        return;
+      }
+    }
+    uploadedFiles[fieldId] = files;
+    btn.classList.add('has-file');
+    const names = Array.from(files).map(f => f.name).join(', ');
+    btn.querySelector('.primary').textContent = files.length > 1 ? files.length + ' files selected' : files[0].name;
+    btn.querySelector('.secondary').textContent = names.length > 50 ? names.substring(0, 50) + '…' : names;
+    const errEl = document.getElementById('err-' + fieldId);
+    if (errEl) { errEl.classList.remove('show'); }
+  }
+
+  function clearFile(e, fieldId) {
+    e.preventDefault();
+    e.stopPropagation();
+    delete uploadedFiles[fieldId];
+    const btn = document.getElementById('btn-' + fieldId);
+    if (!btn) return;
+    btn.classList.remove('has-file');
+    const wrap = btn.parentElement;
+    const input = wrap.querySelector('input[type=file]');
+    if (input) input.value = '';
+    resetUploadLabel(fieldId);
+  }
+
+  function resetUploadLabel(fieldId) {
+    const btn = document.getElementById('btn-' + fieldId);
+    if (!btn) return;
+    const origLabels = {
+      cnic_owner: ['Click to upload CNIC','Both front and back — PDF, JPG or PNG, max 5MB'],
+      ntn_sole: ['Click to upload NTN certificate','PDF, JPG or PNG, max 5MB'],
+      utility_sole: ['Click to upload utility bill','Recent utility bill showing business address — max 5MB'],
+      cnic_partners: ['Click to upload identity documents','Upload multiple files — one per partner/UBO/director. PDF, JPG or PNG, max 5MB each'],
+      partnership_deed: ['Click to upload partnership deed','PDF, JPG or PNG, max 5MB'],
+      form_c: ['Click to upload Form C','Registrar of Firms certificate. PDF, JPG or PNG, max 5MB'],
+      ntn_partner: ['Click to upload NTN certificate','PDF, JPG or PNG, max 5MB'],
+      utility_partner: ['Click to upload utility bill','Recent utility bill showing business address, max 5MB'],
+      cnic_directors: ['Click to upload identity documents','Upload multiple — one per UBO/director. PDF, JPG or PNG, max 5MB each'],
+      certificate_of_incorporation: ['Click to upload Certificate of Incorporation','SECP-issued. PDF, JPG or PNG, max 5MB'],
+      moa: ['Click to upload Memorandum of Association','PDF, JPG or PNG, max 5MB'],
+      aoa: ['Click to upload Articles of Association','PDF, JPG or PNG, max 5MB'],
+      form_1: ['Click to upload Form 1','Required for companies incorporated less than 18 months ago, max 5MB'],
+      form_a: ['Click to upload Form A','SECP-issued annual return. PDF, JPG or PNG, max 5MB'],
+      form_29: ['Click to upload Form 29','SECP-issued. PDF, JPG or PNG, max 5MB'],
+      ntn_company: ['Click to upload NTN certificate','PDF, JPG or PNG, max 5MB'],
+      utility_company: ['Click to upload utility bill','Recent bill showing business address, max 5MB'],
+      ngo_ids: ['Click to upload ID documents','Upload multiple files. PDF, JPG or PNG, max 5MB each'],
+      ngo_reg_cert: ['Click to upload registration certificate','SECP or Trust registration, max 5MB'],
+      ngo_bylaws: ['Click to upload by-laws / rules','PDF, JPG or PNG, max 5MB'],
+      ngo_resolution: ['Click to upload governing body resolution','PDF, JPG or PNG, max 5MB'],
+      ngo_declaration: ['Click to upload declaration','From governing body / board of trustees, max 5MB'],
+      ngo_trust_deed: ['Click to upload trust deed','Signed by all trustees, max 5MB'],
+      ngo_financials: ['Click to upload audited financials','Upload 3 years — multiple files allowed, max 5MB each'],
+      ngo_ntn: ['Click to upload NTN certificate','PDF, JPG or PNG, max 5MB'],
+      ngo_supporting: ['Click to upload supporting documents','Undertakings, signatory profiles, EAD registration if applicable'],
+    };
+    if (origLabels[fieldId]) {
+      btn.querySelector('.primary').textContent = origLabels[fieldId][0];
+      btn.querySelector('.secondary').textContent = origLabels[fieldId][1];
+    }
+  }
+
+  // URL input helpers
+  function cleanUrlInput(input) {
+    let v = input.value;
+    v = v.replace(/^(https?:\/\/)?(www\.)?/i, '');
+    input.value = v;
+  }
+
+  function handleUrlPaste(e) {
+    e.preventDefault();
+    let pasted = (e.clipboardData || window.clipboardData).getData('text').trim();
+    pasted = pasted.replace(/^(https?:\/\/)?(www\.)?/i, '');
+    document.getElementById('website_url').value = pasted;
+  }
+
+  function getFullUrl() {
+    const v = document.getElementById('website_url').value.trim();
+    return v ? 'https://' + v : '';
+  }
+
+  function showError(id, show) {
+    const el = document.getElementById('err-' + id);
+    const input = document.getElementById(id);
+    if (el) el.classList.toggle('show', show);
+    if (input) input.classList.toggle('error', show);
+  }
+
+  function toggleOtherBank() {
+    const select = document.getElementById('settlement_bank_name');
+    const other = document.getElementById('settlement_bank_name_other');
+    other.style.display = select.value === 'Other' ? 'block' : 'none';
+    if (select.value !== 'Other') other.value = '';
+  }
+
+  function onCategoryChange() {
+    const select = document.getElementById('business_category');
+    const selectedOption = select.options[select.selectedIndex];
+    const mcc = selectedOption?.dataset.mcc || '';
+    document.getElementById('mcc_code').value = mcc;
+  }
+
+  function formatCnic(input) {
+    let digits = input.value.replace(/\D/g, '').slice(0, 13);
+    let formatted = digits;
+    if (digits.length > 5) formatted = digits.slice(0,5) + '-' + digits.slice(5);
+    if (digits.length > 12) formatted = digits.slice(0,5) + '-' + digits.slice(5,12) + '-' + digits.slice(12);
+    input.value = formatted;
+  }
+
+  function esc(s) {
+    if (s == null) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  let uboCounter = 0;
+
+  function addUboRow(prefill) {
+    uboCounter++;
+    const id = uboCounter;
+    const wrap = document.getElementById('ubo-list');
+    const row = document.createElement('div');
+    row.className = 'ubo-row';
+    row.id = `ubo-row-${id}`;
+    row.innerHTML = `
+      <div class="ubo-field">
+        <input type="text" id="ubo-name-${id}" placeholder="UBO full name" value="${prefill?.name ? esc(prefill.name) : ''}"/>
+      </div>
+      <div class="ubo-field">
+        <input type="text" id="ubo-cnic-${id}" placeholder="CNIC e.g. 42101-1234567-1" maxlength="15"
+          oninput="formatCnic(this)" value="${prefill?.cnic ? esc(prefill.cnic) : ''}"/>
+      </div>
+      <button type="button" class="ubo-remove-btn" onclick="removeUboRow(${id})">Remove</button>
+    `;
+    wrap.appendChild(row);
+  }
+
+  function removeUboRow(id) {
+    const row = document.getElementById(`ubo-row-${id}`);
+    if (row) row.remove();
+    if (document.querySelectorAll('.ubo-row').length === 0) addUboRow();
+  }
+
+  function collectUboList() {
+    const rows = document.querySelectorAll('.ubo-row');
+    const list = [];
+    rows.forEach(row => {
+      const id = row.id.replace('ubo-row-', '');
+      const name = document.getElementById(`ubo-name-${id}`)?.value.trim();
+      const cnic = document.getElementById(`ubo-cnic-${id}`)?.value.trim();
+      if (name || cnic) list.push({ name, cnic });
+    });
+    return list;
+  }
+
+  function validateUboList() {
+    const list = collectUboList();
+    const cnicPattern = /^\d{5}-\d{7}-\d{1}$/;
+    const valid = list.length > 0 && list.every(u => u.name && u.name.length > 1 && cnicPattern.test(u.cnic));
+    const errEl = document.getElementById('err-ubo_list');
+    if (errEl) errEl.classList.toggle('show', !valid);
+    return valid;
+  }
+
+  // Add the first UBO row on page load
+  addUboRow();
+
+  function validatePage1() {
+    const fields = ['business_name','business_type','business_category','monthly_volume','contact_name','email','phone','address','city','province',
+      'settlement_bank_name','settlement_account_title','settlement_account_number','filer_status','goods_or_services'];
+    let valid = true;
+    fields.forEach(f => {
+      const el = document.getElementById(f);
+      const empty = !el || !el.value.trim();
+      showError(f, empty);
+      if (empty) valid = false;
+    });
+    const url = getFullUrl();
+    const urlValid = url.length > 8 && document.getElementById('website_url').value.trim().length > 0;
+    showError('website_url', !urlValid);
+    if (!urlValid) valid = false;
+    
+    const email = document.getElementById('email').value.trim();
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (email && !emailValid) { showError('email', true); valid = false; }
+    
+    const phone = document.getElementById('phone').value.trim();
+    const phoneValid = /^(\+92|0092|0)?[3][0-9]{9}$/.test(phone.replace(/[-\s]/g,''));
+    if (phone && !phoneValid) { showError('phone', true); valid = false; }
+    
+    if (!validateUboList()) valid = false;
+    
+    if (document.getElementById('settlement_bank_name').value === 'Other') {
+      const otherBank = document.getElementById('settlement_bank_name_other').value.trim();
+      if (!otherBank) {
+        document.getElementById('settlement_bank_name_other').style.borderColor = 'var(--red)';
+        valid = false;
+      } else {
+        document.getElementById('settlement_bank_name_other').style.borderColor = '';
+      }
+    }
+    return valid;
+  }
+
+  function validatePage2() {
+    const type = document.getElementById('business_type').value;
+    const requiredFields = {
+      sole_proprietor: ['cnic_owner','ntn_sole','utility_sole'],
+      partnership: ['cnic_partners','partnership_deed','form_c','ntn_partner','utility_partner'],
+      pvt_public_ltd: ['cnic_directors','certificate_of_incorporation','moa','aoa','ntn_company','utility_company'],
+      ngo_trust: ['ngo_ids','ngo_reg_cert','ngo_bylaws','ngo_resolution','ngo_declaration','ngo_trust_deed','ngo_financials','ngo_ntn'],
+    };
+    let valid = true;
+
+    // A company's statutory forms depend on its age, so the date must come first —
+    // without it we cannot say whether Form 1 or Form A + Form 29 is required.
+    const fields = [...(requiredFields[type] || [])];
+    if (type === 'pvt_public_ltd') {
+      const dateEl = document.getElementById('date_of_incorporation');
+      const dateInvalid = !dateEl || !isValidIncorporationDate(dateEl.value);
+      showError('date_of_incorporation', dateInvalid);
+      if (dateInvalid) valid = false;
+      else fields.push(...requiredStatutoryForms());
+    }
+
+    fields.forEach(f => {
+      const missing = !uploadedFiles[f];
+      const errEl = document.getElementById('err-' + f);
+      if (errEl) errEl.classList.toggle('show', missing);
+      if (missing) valid = false;
+    });
+    return valid;
+  }
+
+  async function goToPage2() {
+    if (!validatePage1()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setPage(2);
+    updateBusinessType();
+  }
+
+  function goToPage1() { setPage(1); }
+
+  function setPage(n) {
+    document.querySelectorAll('.page').forEach((p,i) => p.classList.toggle('active', i+1 === n));
+    [1,2,3].forEach(i => {
+      const dot = document.getElementById('dot-' + i);
+      const label = document.getElementById('label-' + i);
+      if (i < n) { dot.classList.add('done'); dot.classList.remove('active'); dot.textContent = '✓'; }
+      else if (i === n) { dot.classList.add('active'); dot.classList.remove('done'); dot.textContent = i === 3 ? '✓' : i; }
+      else { dot.classList.remove('active','done'); dot.textContent = i === 3 ? '✓' : i; }
+      if (label) label.classList.toggle('active', i === n);
+      const line = document.getElementById('line-' + i);
+      if (line) line.classList.toggle('done', i < n);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showSubmitError(msg) {
+    let box = document.getElementById('submit-error-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'submit-error-box';
+      box.style.cssText = 'background:var(--red-light);border:1px solid #e5a09a;border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--red);margin-top:16px;';
+      document.getElementById('submit-btn').insertAdjacentElement('afterend', box);
+    }
+    box.textContent = '⚠ ' + msg;
+    box.style.display = 'block';
+  }
+
+  function hideSubmitError() {
+    const box = document.getElementById('submit-error-box');
+    if (box) box.style.display = 'none';
+  }
+
+  async function submitForm() {
+    if (!validatePage2()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Uploading documents and saving details…';
+    hideSubmitError();
+
+    try {
+      // 1. Package all text fields into FormData
+      const payload = new FormData();
+      payload.append('business_name', document.getElementById('business_name').value.trim());
+      payload.append('business_type', document.getElementById('business_type').value);
+      payload.append('business_category', document.getElementById('business_category').value);
+      payload.append('mcc_code', document.getElementById('mcc_code').value || '');
+      payload.append('monthly_volume', document.getElementById('monthly_volume').value);
+      payload.append('ntn', document.getElementById('ntn').value.trim());
+      payload.append('website_url', getFullUrl());
+      payload.append('contact_name', document.getElementById('contact_name').value.trim());
+      payload.append('designation', document.getElementById('designation').value.trim());
+      payload.append('email', document.getElementById('email').value.trim());
+      payload.append('phone', document.getElementById('phone').value.trim());
+      payload.append('address', document.getElementById('address').value.trim());
+      payload.append('city', document.getElementById('city').value.trim());
+      payload.append('province', document.getElementById('province').value);
+      
+      // Send complex data as JSON string inside the form data
+      payload.append('ubo_list', JSON.stringify(collectUboList()));
+
+      const bankSelect = document.getElementById('settlement_bank_name').value;
+      const finalBank = bankSelect === 'Other' ? document.getElementById('settlement_bank_name_other').value.trim() : bankSelect;
+      payload.append('settlement_bank_name', finalBank);
+      payload.append('settlement_account_title', document.getElementById('settlement_account_title').value.trim());
+      payload.append('settlement_account_number', document.getElementById('settlement_account_number').value.trim());
+      payload.append('filer_status', document.getElementById('filer_status').value);
+      payload.append('goods_or_services', document.getElementById('goods_or_services').value);
+
+      // Incorporated types only — a sole proprietor or partnership has no
+      // incorporation date, and the pipeline never validates the field for them.
+      const incDate = document.getElementById('date_of_incorporation');
+      payload.append('date_of_incorporation',
+        document.getElementById('business_type').value === 'pvt_public_ltd' && incDate ? incDate.value : '');
+
+      // 2. Package all files into the FormData
+      for (const [fieldId, files] of Object.entries(uploadedFiles)) {
+        for (const file of Array.from(files)) {
+          payload.append(fieldId, file);
+        }
+      }
+
+      // 3. Send via POST directly to our independent Node.js server
+      const res = await fetch(`${BACKEND_URL}/api/submit-kyc`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: payload
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to submit application to server.');
+      }
+
+      const data = await res.json();
+
+      // 4. Show success screen and redirect to dashboard
+      document.getElementById('ref-number').textContent = data.applicationId ? String(data.applicationId).split('-')[0].toUpperCase() : 'SUCCESS';
+      document.getElementById('confirm-email').textContent = document.getElementById('email').value.trim();
+      setPage(3);
+      setTimeout(() => { window.location.href = 'merchant-dashboard.html'; }, 3500);
+
+    } catch (err) {
+      console.error(err);
+      showSubmitError(err.message || 'Something went wrong. Please check your backend service is running.');
+      btn.disabled = false;
+      btn.textContent = 'Submit application';
+    }
+  }
+
+  // Init
+  document.getElementById('docs-none').style.display = 'block';
+</script>
+</body>
+</html>

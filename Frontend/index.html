@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#070707"/>
+<title>Merchant Portal — Swich</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='4' x2='28' y2='26' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2334D399'/%3E%3Cstop offset='.5' stop-color='%2322D3C9'/%3E%3Cstop offset='1' stop-color='%232F6FED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M21.5 7.5C19.8 5.4 17.2 4 14.3 4C9.2 4 5 8.1 5 13.2C5 16 6.3 18.5 8.3 20.1' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8.5 22.5C10.2 24.6 12.8 26 15.7 26C20.8 26 25 21.9 25 16.8C25 14 23.7 11.5 21.7 9.9' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #070707; --bg-elevated: #0c0d10; --surface: #101216; --surface-2: #15171c;
+    --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+    --text: #f5f6f8; --text-dim: #9aa1ac; --text-faint: #6b7280;
+    --brand-green: #34d399; --brand-teal: #22d3c9; --brand-blue: #2f6fed;
+    --brand-gradient: linear-gradient(135deg, var(--brand-green), var(--brand-teal) 50%, var(--brand-blue));
+    --accent: #2f6fed; --accent-dim: rgba(47,111,237,0.14);
+    --green: #4ade80; --green-bg: rgba(74,222,128,0.12);
+    --red: #f87171; --red-bg: rgba(248,113,113,0.12);
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Now Display", "Segoe UI", Helvetica, Arial, sans-serif;
+    --radius: 999px; --radius-lg: 14px;
+  }
+  html, body { -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--sans); background: var(--bg); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; color: var(--text); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 40px; width: 100%; max-width: 420px; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; top: -60px; left: 10%; width: 80%; height: 200px; background: radial-gradient(ellipse at center, rgba(47,111,237,0.14), rgba(34,211,201,0.07) 45%, transparent 72%); pointer-events: none; }
+  .card > * { position: relative; z-index: 1; }
+  .logo { margin-bottom: 4px; display: flex; align-items: center; gap: 9px; }
+  .logo svg { flex-shrink: 0; }
+  .logo-word { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+  .card-title { font-size: 20px; font-weight: 700; color: #fff; margin: 20px 0 6px; letter-spacing: -0.01em; }
+  .card-sub { font-size: 14px; color: var(--text-dim); margin-bottom: 28px; line-height: 1.5; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-dim); margin-bottom: 5px; }
+  .field input { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 16px; font-size: 14px; color: var(--text); font-family: inherit; transition: border-color 0.15s; }
+  .field input::placeholder { color: var(--text-faint); }
+  .field input:focus { outline: none; border-color: var(--brand-teal); }
+
+  .btn { width: 100%; background: var(--brand-gradient); color: #04140f; border: none; border-radius: var(--radius); padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.15s; margin-top: 4px; }
+  .btn:hover { opacity: 0.9; }
+  .btn:disabled { background: var(--surface-2); color: var(--text-faint); cursor: not-allowed; }
+
+  .error-box { background: var(--red-bg); border: 1px solid rgba(248,113,113,0.25); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--red); margin-top: 12px; display: none; }
+  .error-box.show { display: block; }
+
+  /* Success state */
+  .success-state { display: none; text-align: center; padding: 8px 0; }
+  .success-state.show { display: block; }
+  .success-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--green-bg); color: var(--green); font-size: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+  .success-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .success-email { font-weight: 600; color: var(--brand-teal); }
+  .success-sub { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin-bottom: 20px; }
+  .resend-btn { background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 9px 20px; font-size: 13px; color: var(--text); cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .resend-btn:hover { background: var(--surface-2); }
+  .resend-btn:disabled { color: var(--text-faint); cursor: not-allowed; }
+  .resend-countdown { font-size: 12px; color: var(--text-faint); margin-top: 10px; }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .divider span { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+
+  .info-list { list-style: none; padding: 0; margin: 0 0 24px; }
+  .info-list li { font-size: 13px; color: var(--text-dim); padding: 5px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .info-list li::before { content: '✓'; color: var(--green); font-weight: 600; flex-shrink: 0; }
+
+  .form-section { display: block; }
+  .footer-note { font-size: 12px; color: var(--text-faint); text-align: center; margin-top: 20px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <img src="swich-logo-full-white.png" alt="Swich" style="height: 26px; display: block;"/>
+  </div>
+
+  <!-- Form section -->
+  <div class="form-section" id="form-section">
+    <div class="card-title">Merchant KYC Portal</div>
+    <div class="card-sub">Enter your business email to get started. We'll send you a secure link — no password needed.</div>
+
+    <ul class="info-list">
+      <li>Complete your KYC application in one session</li>
+      <li>Track your application status anytime</li>
+      <li>Re-submit specific documents if requested</li>
+    </ul>
+
+    <div class="field">
+      <label>Business email address</label>
+      <input type="email" id="email-input" placeholder="you@yourbusiness.com" onkeydown="if(event.key==='Enter') sendMagicLink()"/>
+    </div>
+    <button class="btn" id="send-btn" onclick="sendMagicLink()">Send secure link →</button>
+    <div class="error-box" id="error-box"></div>
+
+    <div class="footer-note">By continuing you agree to Swich's Terms of Service and Privacy Policy.</div>
+  </div>
+
+  <!-- Success section -->
+  <div class="success-state" id="success-section">
+    <div class="success-icon">✉</div>
+    <div class="success-title">Check your inbox</div>
+    <p class="success-sub">We sent a secure login link to<br><span class="success-email" id="sent-email"></span><br><br>Click the link in the email to continue. It expires in 60 minutes.</p>
+    <button class="resend-btn" id="resend-btn" onclick="resendLink()" disabled>Resend link</button>
+    <div class="resend-countdown" id="countdown"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+
+<script>
+
+  // const BACKEND_URL = "http://localhost:8000";
+  const BACKEND_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.BACKEND_URL)
+    ? APP_CONFIG.BACKEND_URL
+    : "https://kyc-sandbox-api.swichnow.com";
+
+  let resendTimer = null;
+
+  async function sendMagicLink() {
+    const email = document.getElementById('email-input').value.trim();
+    const errBox = document.getElementById('error-box');
+    const btn = document.getElementById('send-btn');
+    errBox.classList.remove('show');
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errBox.textContent = 'Please enter a valid email address.';
+      errBox.classList.add('show');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    try {
+      // POST request shifted directly to your independent Node backend service
+      const res = await fetch(`${BACKEND_URL}/api/send-auth-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || data.message || 'Failed to send link. Please try again.');
+      }
+
+      // Show success state
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('success-section').classList.add('show');
+      document.getElementById('sent-email').textContent = email;
+      startResendCountdown();
+
+    } catch(e) {
+      errBox.textContent = e.message;
+      errBox.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Send secure link →';
+    }
+  }
+
+  function startResendCountdown() {
+    let secs = 60;
+    const countdown = document.getElementById('countdown');
+    const resendBtn = document.getElementById('resend-btn');
+    resendBtn.disabled = true;
+    resendTimer = setInterval(() => {
+      secs--;
+      countdown.textContent = `You can resend in ${secs}s`;
+      if (secs <= 0) {
+        clearInterval(resendTimer);
+        countdown.textContent = '';
+        resendBtn.disabled = false;
+      }
+    }, 1000);
+  }
+
+  function resendLink() {
+    document.getElementById('success-section').classList.remove('show');
+    document.getElementById('form-section').style.display = 'block';
+    document.getElementById('send-btn').disabled = false;
+    document.getElementById('send-btn').textContent = 'Send secure link →';
+  }
+</script>
+</body>
+</html>
