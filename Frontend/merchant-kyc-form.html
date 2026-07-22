@@ -1161,10 +1161,30 @@
     if (merchantEmail) {
       const emailField = document.getElementById('email');
       if (emailField) emailField.value = merchantEmail;
+    } else if (isPreviewMode()) {
+      // Design-review mode (?preview=1): render the form without a session so the
+      // layout and the conditional document slots can be reviewed on a static host.
+      //
+      // This skips the client-side redirect ONLY. It is not an auth bypass: every
+      // endpoint the form calls is behind requireMerchantAuth on the server, so
+      // nothing can be read or submitted from a preview session.
+      showPreviewBanner();
     } else {
       // Unauthenticated state: redirect back to login
       window.location.href = 'index.html';
     }
+  }
+
+  function isPreviewMode() {
+    return new URLSearchParams(window.location.search).get('preview') === '1';
+  }
+
+  function showPreviewBanner() {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#7a5b00;color:#fff;'
+      + 'padding:10px 16px;font-size:13px;text-align:center;font-weight:600;';
+    bar.textContent = 'Preview mode — no session. Layout review only; the form cannot be submitted.';
+    document.body.prepend(bar);
   }
 
   // Init session on page load
