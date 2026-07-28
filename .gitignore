@@ -20,6 +20,13 @@ node_modules/
 dist/
 build/
 
+# Local SQLite database — runtime artifact containing test merchant PII (names,
+# CNICs, NTN, emails) and seeded admin credentials. Rebuilt from migrations; never commit.
+Backend/data/*.db
+Backend/data/*.db-shm
+Backend/data/*.db-wal
+Backend/data/
+
 # Logs
 *.log
 npm-debug.log*
@@ -39,3 +46,11 @@ __pycache__/
 
 # Separate repo, not part of this project tree.
 swich/
+
+# Google service-account keys — never commit
+credentials/
+*service-account*.json
+*-gcp-key.json
+
+# Nested clone of the target repo (contains only its README) — not part of the project
+/KYC/

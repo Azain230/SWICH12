@@ -162,25 +162,34 @@ export function isSupportedBusinessType(businessType: string): boolean {
  * can be imported and tested without opening a database connection.
  */
 export function toMerchant(app: any) {
-  const address = app.Address || null;
+  // New onboarding columns take precedence; fall back to the legacy single Address for
+  // applications submitted before Phase 5.x.
+  const legacyAddress = app.Address || null;
+  const headOffice = app.HeadOfficeAddress || legacyAddress;
+  const outlet = app.OutletAddress || legacyAddress;
   return {
+    // short_name is the engine's merchant reference; kept as BusinessName (Swich's
+    // historical mapping) so the engine identifier is stable.
     short_name: app.BusinessName || '',
     company_name: app.BusinessName || null,
     business_type: BUSINESS_TYPE_MAP[app.BusinessType] || app.BusinessType,
     ntn: app.NTN || null,
-    headoffice_address: address,
-    outlet_address: address,
-    utility_address: address,
-    ntn_address: address,
-    city: app.City || null,
-    province: app.Province || null,
+    // Head office is verified against the NTN certificate; outlet against the utility bill.
+    headoffice_address: headOffice,
+    outlet_address: outlet,
+    utility_address: outlet,
+    ntn_address: headOffice,
+    city: null,
+    province: null,
     website: app.WebsiteUrl || null,
     date_of_incorporation: app.DateOfIncorporation || null,
-    // Swich does not collect these. Left null so the engine's blank-handling path
-    // applies rather than comparing against a fabricated value.
-    registration_number: null,
-    place_of_incorporation: null,
-    registration_authority: null,
+    // Phase 5.x onboarding columns. Previously hardcoded null, so verification could
+    // not compare them; now the engine compares merchant vs OCR (compare-only — the
+    // OCR write-back never overwrites a merchant-entered value).
+    registration_number: app.RegistrationNumber || null,
+    place_of_incorporation: app.PlaceOfIncorporation || null,
+    registration_authority: app.RegistrationAuthority || null,
+    nature_of_business: app.NatureOfBusiness || null,
   };
 }
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#070707"/>
-<title>Merchant KYC Application — Swich</title>
+<title>Merchant KYC Application - Swich</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='4' x2='28' y2='26' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2334D399'/%3E%3Cstop offset='.5' stop-color='%2322D3C9'/%3E%3Cstop offset='1' stop-color='%232F6FED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M21.5 7.5C19.8 5.4 17.2 4 14.3 4C9.2 4 5 8.1 5 13.2C5 16 6.3 18.5 8.3 20.1' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8.5 22.5C10.2 24.6 12.8 26 15.7 26C20.8 26 25 21.9 25 16.8C25 14 23.7 11.5 21.7 9.9' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -348,57 +348,10 @@
 
       <div class="field-row cols-2">
         <div class="field">
-          <label>Business category <span class="req-star">*</span></label>
-          <select id="business_category" onchange="onCategoryChange()">
-            <option value="">Select category…</option>
-            <option data-mcc="5331">Variety Store</option>
-            <option data-mcc="5331">Others</option>
-            <option data-mcc="5812">Eating Places And Restaurants</option>
-            <option data-mcc="5441">Candy, Nut, And Confectionery Stores</option>
-            <option data-mcc="5691">Men's And Women's Clothing Stores</option>
-            <option data-mcc="5661">Shoe Stores</option>
-            <option data-mcc="5977">Cosmetic Stores</option>
-            <option data-mcc="5944">Jewelry Stores, Watches, Clocks, And Silverware Stores</option>
-            <option data-mcc="5411">Grocery Stores And Supermarkets</option>
-            <option data-mcc="5814">Fast Food Restaurants</option>
-            <option data-mcc="5732">Electronics Stores</option>
-            <option data-mcc="5651">Family Clothing Stores</option>
-            <option data-mcc="5712">Furniture, Home Furnishings, And Equipment Stores, Except Appliances</option>
-            <option data-mcc="6513">Real Estate Agents And Managers</option>
-            <option data-mcc="7011">Lodging – Hotels, Motels, Resorts, Central Reservation Services (Not Elsewhere Classified)</option>
-            <option data-mcc="5399">General Store</option>
-            <option data-mcc="4131">Bus Lines</option>
-            <option data-mcc="4121">Taxicab &amp; Limousines</option>
-            <option data-mcc="4900">Utilities Gas, Water etc.</option>
-            <option data-mcc="5912">Drug Stores and Pharmacies</option>
-            <option data-mcc="8299">Education</option>
-            <option data-mcc="8398">Charitable Social Service Organizations</option>
-            <option data-mcc="4722">Travel</option>
-          </select>
-          <div class="field-error" id="err-business_category">Please select a category</div>
-          <input type="hidden" id="mcc_code" value=""/>
+          <label>NTN (National Tax Number) <span class="req-star">*</span></label>
+          <input type="text" id="ntn" placeholder="e.g. 1234567-8" oninput="this.value=this.value.toUpperCase()"/>
+          <div class="field-error" id="err-ntn">Please enter a valid NTN (7 digits, e.g. 1234567 or 1234567-8)</div>
         </div>
-        <div class="field">
-          <label>Expected monthly volume (PKR) <span class="req-star">*</span></label>
-          <select id="monthly_volume">
-            <option value="">Select range…</option>
-            <option>Under 500,000</option>
-            <option>500,000 – 2,000,000</option>
-            <option>2,000,000 – 10,000,000</option>
-            <option>10,000,000 – 50,000,000</option>
-            <option>Above 50,000,000</option>
-          </select>
-          <div class="field-error" id="err-monthly_volume">Please select expected volume</div>
-        </div>
-        <div class="field">
-          <label>NTN (National Tax Number)</label>
-          <input type="text" id="ntn" placeholder="e.g. 1234567-8"/>
-          <div class="field-hint">Optional — enter if your business is registered with FBR</div>
-          <div class="field-error" id="err-ntn">Please enter a valid NTN</div>
-        </div>
-      </div>
-
-      <div class="field-row cols-1">
         <div class="field">
           <label>Website or app URL <span class="req-star">*</span></label>
           <div style="display:flex; align-items:stretch; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--bg-elevated); transition: border-color 0.15s;" id="url-wrap">
@@ -411,10 +364,121 @@
           <div class="field-error" id="err-website_url">Please enter a valid website or app URL</div>
         </div>
       </div>
+
+      <style>
+        .combo-wrap{position:relative}
+        /* NB: use a small fixed radius here, NOT var(--radius) — that is 999px (the
+           input pill shape) and turns this tall list into an oval with see-through
+           corners. */
+        .combo-list{position:absolute;z-index:30;top:calc(100% + 2px);left:0;right:0;max-height:300px;overflow-y:auto;overflow-x:hidden;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+        .combo-opt{padding:9px 12px;cursor:pointer;font-size:13.5px;line-height:1.4;color:var(--text);white-space:normal;word-break:break-word}
+        .combo-opt:hover{background:var(--surface-2)}
+        /* Native date picker icon is dark and invisible on the dark field — invert it
+           to white so the little calendar shows in the right corner. */
+        input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85;cursor:pointer}
+        input[type="date"]::-webkit-calendar-picker-indicator:hover{opacity:1}
+        /* Company-age radio (Pvt/Public Ltd document section). */
+        .radio-group{display:flex;flex-direction:column;gap:10px}
+        .radio-opt{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text);padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elevated);transition:border-color .15s}
+        .radio-opt:hover{border-color:var(--brand-teal)}
+        .radio-opt input{width:16px;height:16px;accent-color:var(--brand-teal);margin:0}
+        /* Higher specificity than ".field input" (line ~134) so the segmented IBAN
+           layout wins over the global pill-input styling. */
+        .field .iban-wrap{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--bg-elevated)}
+        .field .iban-wrap input{border:none!important;border-radius:0!important;margin:0;background:transparent;padding:9px 12px;width:auto;height:auto}
+        .field .iban-wrap input:focus{outline:none;border:none!important}
+        .field .iban-wrap>*:not(:first-child){border-left:1px solid var(--border)}
+        .field .iban-wrap .iban-seg{display:flex;align-items:center;padding:0 12px;background:var(--surface-2);color:var(--text-faint);white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+        .field .iban-wrap input.iban-check{flex:0 0 60px;width:60px;text-align:center;font-family:ui-monospace,Menlo,monospace}
+        .field .iban-wrap input.iban-acct{flex:1 1 auto;min-width:0;font-family:ui-monospace,Menlo,monospace}
+        #iban-bank{font-size:14px;letter-spacing:1px}
+        /* Segmented phone control: fixed +92 prefix + a numeric input capped at
+           10 national digits (mirrors the IBAN builder above). */
+        .field .phone-wrap{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--bg-elevated)}
+        .field .phone-wrap.error{border-color:var(--red)}
+        .field .phone-wrap input{border:none!important;border-radius:0!important;margin:0;background:transparent;padding:9px 12px;width:auto;height:auto;flex:1 1 auto;min-width:0;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+        .field .phone-wrap input:focus{outline:none;border:none!important}
+        .field .phone-wrap .phone-seg{display:flex;align-items:center;padding:0 12px;background:var(--surface-2);color:var(--text);white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:14px;border-right:1px solid var(--border)}
+        /* Cross (✕) remove button for repeatable UBO / POC rows. */
+        .row-remove-x{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text-faint);cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;transition:color .15s,border-color .15s}
+        .row-remove-x:hover{color:var(--red);border-color:var(--red)}
+        /* Native dropdown options were near-white text on a transparent (system-white)
+           popup — invisible. Force a solid dark background + light text so every
+           <select>'s option list is readable when opened. */
+        select option, #settlement_bank_name option { background-color:#171a1f; color:#f5f6f8; }
+      </style>
+
+      <!-- Phase 5 additions -->
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Nature of business <span class="req-star">*</span></label>
+          <div class="combo-wrap">
+            <input type="text" id="nob-search" autocomplete="off" placeholder="Type to search your business category…"/>
+            <div class="combo-list" id="nob-list" style="display:none;"></div>
+          </div>
+          <input type="hidden" id="nature_of_business"/>
+          <div class="field-error" id="err-nature_of_business">Please choose your nature of business from the list</div>
+        </div>
+        <div class="field">
+          <label>Short name (merchant key) <span class="req-star">*</span></label>
+          <input type="text" id="short_name" placeholder="e.g. al-fatah-trading"/>
+          <div class="field-hint">A unique short identifier for your business</div>
+          <div class="field-error" id="err-short_name">Please enter a short name</div>
+        </div>
+      </div>
+      <div class="field-row cols-1" id="nob-other-wrap" style="display:none;">
+        <div class="field">
+          <label>Please specify your nature of business <span class="req-star">*</span></label>
+          <input type="text" id="nature_of_business_other" maxlength="300" placeholder="Describe your business"/>
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Annual sales (PKR) <span class="req-star">*</span></label>
+          <input type="number" id="annual_sales" min="0" step="any" placeholder="e.g. 12000000"/>
+          <div class="field-error" id="err-annual_sales">Please enter annual sales</div>
+        </div>
+        <div class="field">
+          <label>Average ticket size (PKR) <span class="req-star">*</span></label>
+          <input type="number" id="average_transaction" min="0" step="any" placeholder="e.g. 2500"/>
+          <div class="field-error" id="err-average_transaction">Please enter average ticket size</div>
+        </div>
+      </div>
+
+      <!-- Incorporation details — shown for Pvt / Public Ltd only -->
+      <div class="field-row cols-2 incorp-field" style="display:none;">
+        <div class="field">
+          <label>Registration authority</label>
+          <select id="registration_authority">
+            <option value="">Select…</option>
+            <option value="SECP">SECP</option>
+            <option value="FBR">FBR</option>
+            <option value="ROF">Registrar of Firms (ROF)</option>
+          </select>
+        </div>
+        <div class="field secp-field" style="display:none;">
+          <label>Registration number <span class="req-star">*</span></label>
+          <input type="text" id="registration_number" placeholder="SECP registration number"/>
+          <div class="field-error" id="err-registration_number">Please enter the SECP registration number</div>
+        </div>
+      </div>
+      <div class="field-row cols-2 incorp-field secp-field" style="display:none;">
+        <div class="field">
+          <label>Place of incorporation <span class="req-star">*</span></label>
+          <input type="text" id="place_of_incorporation" placeholder="e.g. Karachi"/>
+          <div class="field-error" id="err-place_of_incorporation">Please enter the place of incorporation</div>
+        </div>
+        <div class="field">
+          <label>Date of incorporation <span class="req-star">*</span></label>
+          <input type="date" id="date_of_incorporation"/>
+          <div class="field-error" id="err-date_of_incorporation">Please enter the date of incorporation</div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Contact information</div>
+      <div class="card-title">Point of contact</div>
 
       <div class="field-row cols-2">
         <div class="field">
@@ -437,8 +501,21 @@
         </div>
         <div class="field">
           <label>Phone number <span class="req-star">*</span></label>
-          <input type="tel" id="phone" placeholder="03XX-XXXXXXX"/>
-          <div class="field-error" id="err-phone">Please enter a valid Pakistani mobile number</div>
+          <div class="phone-wrap" id="phone-wrap">
+            <span class="phone-seg">+92</span>
+            <input type="tel" id="phone" inputmode="numeric" maxlength="11" placeholder="3XX-XXXXXXX"/>
+          </div>
+          <div class="field-error" id="err-phone">Enter your 10-digit mobile number after +92 (e.g. 300 1234567)</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-1" style="margin-top:6px;">
+        <div class="field">
+          <label>Additional points of contact</label>
+          <div class="field-hint" style="margin-top:-2px;margin-bottom:10px;">The primary contact above is included automatically. Add more contacts if needed.</div>
+          <div id="poc-list"></div>
+          <button type="button" class="btn-add-ubo" onclick="addPocRow()">+ Add POC</button>
+          <div class="field-error" id="err-poc" style="display:none;">A point of contact is required — enter the contact person's name, a valid email, and a valid mobile (+92 3XX-XXXXXXX).</div>
         </div>
       </div>
     </div>
@@ -448,33 +525,19 @@
 
       <div class="field-row cols-1">
         <div class="field">
-          <label>Street address <span class="req-star">*</span></label>
-          <input type="text" id="address" placeholder="Building, street, area"/>
-          <div class="field-error" id="err-address">Please enter your business address</div>
+          <label>Head office address (as per NTN) <span class="req-star">*</span></label>
+          <input type="text" id="head_office_address" placeholder="The address printed on your NTN certificate"/>
+          <div class="field-error" id="err-head_office_address">Please enter your head office address</div>
+        </div>
+      </div>
+      <div class="field-row cols-1">
+        <div class="field">
+          <label>Outlet address (as per utility bill) <span class="req-star">*</span></label>
+          <input type="text" id="outlet_address" placeholder="Where your business operates — as per your utility bill"/>
+          <div class="field-error" id="err-outlet_address">Please enter your outlet address</div>
         </div>
       </div>
 
-      <div class="field-row cols-2">
-        <div class="field">
-          <label>City <span class="req-star">*</span></label>
-          <input type="text" id="city" placeholder="e.g. Karachi"/>
-          <div class="field-error" id="err-city">Please enter your city</div>
-        </div>
-        <div class="field">
-          <label>Province <span class="req-star">*</span></label>
-          <select id="province">
-            <option value="">Select province…</option>
-            <option>Sindh</option>
-            <option>Punjab</option>
-            <option>KPK</option>
-            <option>Balochistan</option>
-            <option>Islamabad (Federal)</option>
-            <option>AJK</option>
-            <option>Gilgit-Baltistan</option>
-          </select>
-          <div class="field-error" id="err-province">Please select a province</div>
-        </div>
-      </div>
     </div>
 
     <div class="card">
@@ -490,43 +553,25 @@
         </div>
       </div>
 
+      <!-- Directors / Partners — Pvt/Public Ltd only (toggled with .incorp-field). -->
+      <div class="field-row cols-1 incorp-field" style="display:none;margin-top:14px;">
+        <div class="field">
+          <label>Directors / Partners</label>
+          <div class="field-hint" style="margin-top:-2px;margin-bottom:10px;">For Pvt / Public Ltd — add each director and partner. Their CNICs are cross-checked against the uploaded CNIC package during verification.</div>
+          <div id="directors-list"></div>
+          <button type="button" class="btn-add-ubo" onclick="addDirectorRow()">+ Add director / partner</button>
+          <div class="field-error" id="err-directors">Every director / partner needs a valid CNIC (e.g. 42101-1234567-1)</div>
+        </div>
+      </div>
+
+      <!-- Single banking section: bank dropdown (populated in JS from the coded bank
+           list) wired to IBAN validation via onBankSelect / onIbanInput. -->
       <div class="field-row cols-1" style="margin-top:18px;">
         <div class="field">
           <label>Settlement bank name <span class="req-star">*</span></label>
-          <select id="settlement_bank_name" onchange="toggleOtherBank()">
+          <select id="settlement_bank_name" onchange="onBankSelect()">
             <option value="">Select bank…</option>
-            <option>Allied Bank Limited</option>
-            <option>Askari Bank Limited</option>
-            <option>Bank Al Habib Limited</option>
-            <option>Bank Alfalah Limited</option>
-            <option>Bank Islami Pakistan Limited</option>
-            <option>Bank Makramah Limited</option>
-            <option>Bank of Khyber</option>
-            <option>Bank of Punjab</option>
-            <option>Deutsche Bank AG</option>
-            <option>Dubai Islamic Bank Pakistan Limited</option>
-            <option>Faysal Bank Limited</option>
-            <option>First Women Bank Limited</option>
-            <option>Habib Bank Limited</option>
-            <option>Habib Metropolitan Bank Limited</option>
-            <option>Industrial and Commercial Bank of China</option>
-            <option>JS Bank Limited</option>
-            <option>MCB Bank Limited</option>
-            <option>MCB Islamic Bank Limited</option>
-            <option>Meezan Bank Limited</option>
-            <option>National Bank of Pakistan</option>
-            <option>Samba Bank Limited</option>
-            <option>Silk Bank Limited</option>
-            <option>Sindh Bank Limited</option>
-            <option>Soneri Bank Limited</option>
-            <option>Standard Chartered Bank Pakistan</option>
-            <option>Summit Bank Limited</option>
-            <option>U Microfinance Bank Limited</option>
-            <option>United Bank Limited</option>
-            <option>Zarai Taraqiati Bank Limited</option>
-            <option>Other</option>
           </select>
-          <input type="text" id="settlement_bank_name_other" placeholder="Enter bank name" style="display:none;margin-top:8px;"/>
           <div class="field-error" id="err-settlement_bank_name">Please select your settlement bank</div>
         </div>
       </div>
@@ -538,9 +583,38 @@
           <div class="field-error" id="err-settlement_account_title">Please enter the account title</div>
         </div>
         <div class="field">
-          <label>Settlement account number / IBAN <span class="req-star">*</span></label>
-          <input type="text" id="settlement_account_number" placeholder="PKxxXXXX0000000000000000"/>
-          <div class="field-error" id="err-settlement_account_number">Please enter a valid account number or IBAN</div>
+          <label>IBAN <span class="req-star">*</span></label>
+          <div class="iban-wrap">
+            <span class="iban-seg">PK</span>
+            <input class="iban-check" id="iban-check" inputmode="numeric" maxlength="2" placeholder="__" title="The 2 check digits printed after PK" disabled/>
+            <span class="iban-seg" id="iban-bank">????</span>
+            <input class="iban-acct" id="iban-account" inputmode="numeric" maxlength="16" placeholder="16-digit account number" disabled/>
+          </div>
+          <div class="field-hint" id="iban-note">Select your bank, then enter the 2 check digits and 16-digit account number.</div>
+          <input type="hidden" id="settlement_account_number"/>
+          <div class="field-error" id="err-settlement_account_number">Please complete a valid IBAN for the selected bank</div>
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Branch name <span class="req-star">*</span></label>
+          <input type="text" id="branch_name" placeholder="e.g. Main Branch"/>
+          <div class="field-error" id="err-branch_name">Please enter the branch name</div>
+        </div>
+        <div class="field">
+          <label>Branch code <span class="req-star">*</span></label>
+          <input type="text" id="branch_code" placeholder="e.g. 0001"/>
+          <div class="field-error" id="err-branch_code">Please enter the branch code</div>
+        </div>
+      </div>
+      <div class="field-row cols-1">
+        <div class="field">
+          <label>Document contact emails <span class="req-star">*</span></label>
+          <div class="field-hint" style="margin-top:-2px;margin-bottom:8px;">Where we'll reach you for corrections, verification updates, and approval/decline notices. Add as many as you need.</div>
+          <div id="doc-email-list"></div>
+          <button type="button" class="btn-add-ubo" onclick="addDocEmailRow()">+ Add email</button>
+          <div class="field-error" id="err-document_contact_email">Enter at least one valid email — each must be a valid, unique address.</div>
         </div>
       </div>
 
@@ -744,28 +818,49 @@
 
         <div class="field-row cols-1">
           <div class="field">
-            <label>Date of incorporation <span class="req-star">*</span></label>
-            <input type="date" id="date_of_incorporation" onchange="updateCompanyForms()"/>
-            <div class="field-hint">Determines which SECP statutory forms are required below.</div>
-            <div class="field-error" id="err-date_of_incorporation">Please enter the date of incorporation</div>
+            <label>Company age <span class="req-star">*</span></label>
+            <div class="field-hint" style="margin-top:-2px;margin-bottom:10px;">Determines which SECP statutory forms are required below.</div>
+            <div class="radio-group" id="company_age_group">
+              <label class="radio-opt"><input type="radio" name="company_age" value="young" onchange="updateCompanyForms()"/> Less than 18 months</label>
+              <label class="radio-opt"><input type="radio" name="company_age" value="old" onchange="updateCompanyForms()"/> 18 months and more</label>
+            </div>
+            <div class="field-error" id="err-company_age">Please select the company age</div>
           </div>
         </div>
 
         <div class="field-row cols-1">
           <div class="field">
-            <label>Identity document of all UBOs/Directors <span class="req-star">*</span></label>
+            <label>Upload CNIC of all UBO's/Directors <span class="req-star">*</span></label>
             <div class="file-upload-wrap">
-              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="handleFile(this,'cnic_directors','Identity documents of UBOs/Directors')"/>
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="handleFile(this,'cnic_directors','CNIC of all UBOs/Directors')"/>
               <div class="file-upload-btn" id="btn-cnic_directors">
                 <div class="file-upload-icon">📎</div>
                 <div class="file-upload-text">
-                  <div class="primary">Click to upload identity documents</div>
+                  <div class="primary">Click to upload CNIC documents</div>
                   <div class="secondary">Upload multiple — one per UBO/director. PDF, JPG or PNG, max 5MB each</div>
                 </div>
                 <div class="file-upload-clear" onclick="clearFile(event,'cnic_directors')">Remove</div>
               </div>
             </div>
-            <div class="field-error" id="err-cnic_directors">Please upload identity documents for all UBOs/Directors</div>
+            <div class="field-error" id="err-cnic_directors">Please upload the CNIC of all UBOs/Directors</div>
+          </div>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label>Business Registration Certification (NTN Certificate) <span class="req-star">*</span></label>
+            <div class="file-upload-wrap">
+              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ntn_company','NTN certificate')"/>
+              <div class="file-upload-btn" id="btn-ntn_company">
+                <div class="file-upload-icon">📎</div>
+                <div class="file-upload-text">
+                  <div class="primary">Click to upload NTN certificate</div>
+                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
+                </div>
+                <div class="file-upload-clear" onclick="clearFile(event,'ntn_company')">Remove</div>
+              </div>
+            </div>
+            <div class="field-error" id="err-ntn_company">Please upload NTN certificate</div>
           </div>
         </div>
 
@@ -825,7 +920,7 @@
 
         <!-- Statutory forms. Which of these is required depends on company age:
              under 18 months -> Form 1 only; 18 months or older -> Form A + Form 29.
-             updateCompanyForms() toggles visibility off date_of_incorporation. -->
+             updateCompanyForms() toggles visibility off the Company-age radio above. -->
         <div class="field-row cols-1" id="wrap-form_1" style="display:none">
           <div class="field">
             <label>Form 1 — declaration of compliance <span class="req-star">*</span></label>
@@ -882,25 +977,7 @@
 
         <div class="field-row cols-1">
           <div class="field">
-            <label>Business registration document (NTN certificate) <span class="req-star">*</span></label>
-            <div class="file-upload-wrap">
-              <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'ntn_company','NTN certificate')"/>
-              <div class="file-upload-btn" id="btn-ntn_company">
-                <div class="file-upload-icon">📎</div>
-                <div class="file-upload-text">
-                  <div class="primary">Click to upload NTN certificate</div>
-                  <div class="secondary">PDF, JPG or PNG, max 5MB</div>
-                </div>
-                <div class="file-upload-clear" onclick="clearFile(event,'ntn_company')">Remove</div>
-              </div>
-            </div>
-            <div class="field-error" id="err-ntn_company">Please upload NTN certificate</div>
-          </div>
-        </div>
-
-        <div class="field-row cols-1">
-          <div class="field">
-            <label>Business address document (utility bill) <span class="req-star">*</span></label>
+            <label>Business Address Document (Utility Bill) <span class="req-star">*</span></label>
             <div class="file-upload-wrap">
               <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this,'utility_company','Utility bill')"/>
               <div class="file-upload-btn" id="btn-utility_company">
@@ -1114,8 +1191,281 @@
 <script src="config.js"></script>
 <script>
   // Resolve the backend URL from the current environment, with a local fallback.
-  // const BACKEND_URL = "http://localhost:8000";
-  const BACKEND_URL = "https://kyc-sandbox-api.swichnow.com";
+  // Local dev: talk to the local backend so the new-schema flow works end-to-end.
+  // Restore the sandbox URL below before deploying.
+  // const BACKEND_URL = "https://kyc-sandbox-api.swichnow.com";
+  const BACKEND_URL = "https://august-clinic-puzzle-bytes.trycloudflare.com";
+
+  // ===================================================================
+  // Phase 5 additions (additive): searchable nature-of-business combo,
+  // full PK IBAN builder, repeatable POC. All guarded so a missing element
+  // never throws and breaks the rest of the form script.
+  // ===================================================================
+  const SUPPLIED_BANKS = [
+    ['ABPA','ABL ISLAMIC BANKING'],['AGPR','Accountant General Pakistan Revenue'],['AIIN','AL BARAKA BANK (PAKISTAN) LTD'],
+    ['ABPA','ALLIED BANK LTD'],['NMIC','APNA MICROFINANCE BANK LTD'],['ASCM','ASKARI BANK LTD'],['ALFH','BANK AL FALAH LIMITED'],
+    ['BAHL','BANK AL HABIB LTD'],['ALFH','BANK ALFALAH ISLAMIC BANKING'],['BAHL','BANK AL-HABIB ISLAMIC BANKING-KARACHI'],
+    ['BKIP','BANK ISLAMI PAKISTAN LTD'],['BKCH','Bank of China'],['CDCP','CENTRAL DEPOSITORY CO. OF PAKSITAN'],
+    ['FGCD','Central Directorate of National Savings'],['CGAP','CGA 3'],['CGAP','CGA First'],['CGAP','CGA Second'],
+    ['CITI','CITI BANK N A'],['DEUT','DEUTSCHE BANK AG'],['DUIB','DUBAI ISLAMIC BANK PAK LTD'],['FAYS','FAYSAL BANK LIMITED'],
+    ['FINC','FINCA Microfinance Bank'],['FWOM','FIRST WOMEN BANK LIMITED'],['HABB','HABIB BANK LIMITED'],
+    ['MPBL','HABIB METROPOLITAN BANK LTD'],['FMFB','HBL MICRO FINANCE BANK LTD.'],['ICBK','Industrial and Commercial Bank Of China Ltd'],
+    ['JSBL','J.S.BANK LIMITED'],['KHBL','KHUSHALI BANK LIMITED'],['MUCB','MCB Bank Ltd.'],['MCIB','MCB ISLAMIC BANK'],
+    ['MEZN','MEEZAN BANK LIMITED'],['WMBL','Mobilink Micro Finance Bank Ltd'],['JCMA','Mobilink Micro Finance Bank Ltd'],
+    ['NBPB','NATIONAL BANK OF PAKISTAN'],['NRSP','NRSP Microfinance Bank'],['SAMB','SAMBA BANK LIMITED'],['SAUD','SILKBANK LIMITED'],
+    ['SIND','SINDH BANK LIMITED'],['SMES','SME BANK LIMITED'],['SONE','SONERI BANK LTD.'],['SCBL','ST. CHARTERED BANK PAKISTAN'],
+    ['SBPP','State Bank Of Pakistan'],['SUMB','SUMMIT BANK LIMITED'],['TMFB','TELENOR MICRO FINANCE BANK LIMITED'],
+    ['KHYB','THE BANK OF KHYBER LTD'],['BPUN','THE BANK OF PUNJAB'],['UMBL','U Microfinance Bank Ltd'],['UATP','UAT PArticipant'],
+    ['UNIL','UNITED BANK LIMITED'],['ZTBL','ZARAI TARAQIATI BANK LTD - KARACHI'],
+  ];
+  const PK_BANKS = SUPPLIED_BANKS.map(([code, name]) => ({ code, name }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  const NATURE_OTHERS = 'Others';
+  const NATURE_OF_BUSINESS = [...[...new Set([
+    'Charitable Social Service Organizations','Men’S And Boys’ Clothing And Accessories',
+    'Men’S, Women’S, And Children’S Uniforms And Commercial Clothing','Taxicabs And Limousines','Bus Lines',
+    'Travel Agencies And Tour Operators','Utilities – Electric, Gas, Water, And Sanitary','Variety Stores',
+    'Miscellaneous General Merchandise','Grocery Stores And Supermarkets','Candy, Nut, And Confectionery Stores',
+    'Family Clothing Stores','Shoe Stores','Men’S And Women’S Clothing Stores','Miscellaneous Apparel And Accessory Shops',
+    'Furniture, Home Furnishings, And Equipment Stores, Except Appliances','Electronics Stores','Eating Places And Restaurants',
+    'Fast Food Restaurants','Drug Stores And Pharmacies','Jewelry Stores, Watches, Clocks, And Silverware Stores',
+    'Cosmetic Stores','Real Estate Agents And Managers',
+    'Lodging – Hotels, Motels, Resorts, Central Reservation Services (Not Elsewhere Classified)',
+    'Ticket Agencies And Theatrical Producers (Except Motion Pictures)',
+    'Schools And Educational Services (Not Elsewhere Classified)','Wilderness Hotel And Resort','Insurance Rent-A-Car',
+    'Travelodge','Direct Marketing – Insurance Services','Direct Marketing – Travel-Related Arrangement Services',
+    'Non-Financial Institutions – Foreign Currency, Non-Fiat Currency (For Example: Cryptocurrency), Money Orders (Not Money Transfer), Account Funding (Not Stored Value Load), Travelers Cheques, And Debt Repayment',
+    'Insurance Sales, Underwriting, And Premiums',
+  ])].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })), NATURE_OTHERS];
+
+  // IBAN math (ISO 13616 / MOD 97-10), mirrors backend utils/iban.js
+  const IBAN_COUNTRY = 'PK';
+  function ibanToNumeric(s){let o='';for(const ch of s){const c=ch.charCodeAt(0);if(c>=65&&c<=90)o+=String(c-55);else if(c>=48&&c<=57)o+=ch;else return null;}return o;}
+  function ibanMod97(n){let r=0;for(let i=0;i<n.length;i+=7)r=Number(String(r)+n.slice(i,i+7))%97;return r;}
+  function ibanCheckDigits(code,acct){const num=ibanToNumeric(`${String(code||'').toUpperCase()}${String(acct||'').toUpperCase()}${IBAN_COUNTRY}00`);if(num==null)return null;return String(98-ibanMod97(num)).padStart(2,'0');}
+  function ibanValidate(iban,expectedCode){const v=String(iban||'').replace(/[\s-]/g,'').toUpperCase();if(v.length!==24)return false;if(v.slice(0,2)!==IBAN_COUNTRY)return false;if(!/^\d{2}$/.test(v.slice(2,4)))return false;if(!/^[A-Z]{4}$/.test(v.slice(4,8)))return false;if(expectedCode&&v.slice(4,8)!==String(expectedCode).toUpperCase())return false;const num=ibanToNumeric(`${v.slice(4)}${v.slice(0,4)}`);return num!=null&&ibanMod97(num)===1;}
+
+  // Searchable combo helper (works with the teal field markup).
+  function setupCombo(searchId, listId, hiddenId, items, onPick) {
+    const search = document.getElementById(searchId);
+    const list = document.getElementById(listId);
+    const hidden = document.getElementById(hiddenId);
+    if (!search || !list || !hidden) return;
+    function render(filter='') {
+      const f = filter.trim().toLowerCase();
+      const matches = items.filter(t => t.toLowerCase().includes(f)).slice(0, 60);
+      list.innerHTML = matches.map(t => `<div class="combo-opt">${esc(t)}</div>`).join('') || `<div class="combo-opt" style="color:var(--text-faint)">No match</div>`;
+      [...list.querySelectorAll('.combo-opt')].forEach((d, i) => d.onclick = () => {
+        if (!matches[i]) return;
+        hidden.value = matches[i]; search.value = matches[i]; list.style.display = 'none';
+        if (onPick) onPick(matches[i]);
+      });
+    }
+    search.addEventListener('focus', () => { render(search.value); list.style.display = 'block'; });
+    search.addEventListener('input', () => { hidden.value=''; render(search.value); list.style.display='block'; if (onPick) onPick(''); });
+    document.addEventListener('click', (e) => { if (!e.target.closest(`#${searchId}`) && !e.target.closest(`#${listId}`)) list.style.display='none'; });
+  }
+
+  // Bank dropdown wired to IBAN validation. The <select> option value is the bank's
+  // 4-letter IBAN code; picking a bank sets the code the IBAN is validated against.
+  let selectedBankCode = '';
+  function populateBankSelect() {
+    const sel = document.getElementById('settlement_bank_name');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Select bank…</option>' +
+      PK_BANKS.map(b => `<option value="${b.code}" data-name="${esc(b.name)}">${esc(b.name)}</option>`).join('');
+  }
+  function selectedBankName() {
+    const sel = document.getElementById('settlement_bank_name');
+    return sel?.selectedOptions?.[0]?.dataset?.name || '';
+  }
+  function onBankSelect() {
+    selectedBankCode = document.getElementById('settlement_bank_name')?.value || '';
+    const seg = document.getElementById('iban-bank'); if (seg) seg.textContent = selectedBankCode || '????';
+    const chk = document.getElementById('iban-check'), acct = document.getElementById('iban-account');
+    if (chk) chk.disabled = !selectedBankCode;
+    if (acct) acct.disabled = !selectedBankCode;
+    recomputeIban();
+  }
+  // Bank code (chars 5-8) comes from the dropdown; the merchant types the 2 check
+  // digits + 16-digit account, and the full IBAN is assembled and validated live.
+  function recomputeIban() {
+    const note = document.getElementById('iban-note'), hidden = document.getElementById('settlement_account_number');
+    const chk = document.getElementById('iban-check'), acct = document.getElementById('iban-account');
+    if (!hidden) return;
+    const check = (chk?.value || '').replace(/\D/g, ''), account = (acct?.value || '').replace(/\D/g, '');
+    const setNote = (t, c) => { if (note) { note.textContent = t; note.style.color = c; } };
+    if (!selectedBankCode) { hidden.value = ''; return setNote('Select your bank first.', 'var(--text-faint)'); }
+    if (check.length !== 2 || account.length !== 16) { hidden.value = ''; return setNote(`Enter the 2 check digits + 16-digit account (${account.length}/16).`, 'var(--text-faint)'); }
+    const iban = `PK${check}${selectedBankCode}${account}`;
+    if (ibanValidate(iban, selectedBankCode)) { hidden.value = iban; return setNote('✓ ' + iban, 'var(--green)'); }
+    hidden.value = ''; const exp = ibanCheckDigits(selectedBankCode, account);
+    setNote(exp ? `Checksum mismatch — the check digits for this account should be ${exp}.` : 'IBAN is not valid.', 'var(--red)');
+  }
+  function ibanIsValid() {
+    const v = document.getElementById('settlement_account_number')?.value.trim() || '';
+    return !!selectedBankCode && ibanValidate(v, selectedBankCode);
+  }
+
+  // Repeatable POC rows
+  let pocCounter = 0;
+  function addPocRow(prefill) {
+    pocCounter++; const id = pocCounter;
+    const wrap = document.getElementById('poc-list'); if (!wrap) return;
+    const row = document.createElement('div'); row.className='poc-row'; row.id=`poc-row-${id}`;
+    row.style.cssText='border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;position:relative;';
+    row.innerHTML = `
+      <div class="field-row cols-2">
+        <div class="field"><label>Name</label><input type="text" id="poc-name-${id}" placeholder="Full name" value="${prefill?.name?esc(prefill.name):''}"/></div>
+        <div class="field"><label>Designation</label><input type="text" id="poc-designation-${id}" placeholder="e.g. Finance Manager" value="${prefill?.designation?esc(prefill.designation):''}"/></div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field"><label>Email</label><input type="email" id="poc-email-${id}" placeholder="name@company.com" value="${prefill?.email?esc(prefill.email):''}"/></div>
+        <div class="field"><label>Phone</label>
+          <div class="phone-wrap"><span class="phone-seg">+92</span>
+            <input type="tel" id="poc-phone-${id}" inputmode="numeric" maxlength="11" placeholder="3XX-XXXXXXX" value="${prefill?.phone?esc(pkPhoneMask(prefill.phone)):''}"/></div></div>
+      </div>
+      <button type="button" class="row-remove-x" onclick="removePocRow(${id})" title="Remove" aria-label="Remove">&times;</button>`;
+    wrap.appendChild(row);
+  }
+  function removePocRow(id) { const r = document.getElementById(`poc-row-${id}`); if (r) r.remove(); }
+
+  // Directors / Partners (Pvt/Public Ltd): name, CNIC, position (director|partner).
+  function addDirectorRow(v) {
+    v = v || {};
+    const wrap = document.getElementById('directors-list'); if (!wrap) return;
+    const div = document.createElement('div'); div.className = 'director-row';
+    div.style.cssText = 'display:block;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;position:relative;';
+    div.innerHTML = `
+      <button type="button" class="row-remove-x" onclick="this.closest('.director-row').remove()" title="Remove" aria-label="Remove">&times;</button>
+      <div class="field-row cols-2">
+        <div class="field"><label>Name</label><input type="text" class="dir-name" placeholder="Full name" value="${v.name?esc(v.name):''}"/></div>
+        <div class="field"><label>CNIC</label><input type="text" class="dir-cnic" placeholder="42101-1234567-1" maxlength="15" oninput="formatCnic(this)" value="${v.cnic?esc(v.cnic):''}"/></div>
+      </div>
+      <div class="field-row cols-1">
+        <div class="field"><label>Position</label><input type="text" class="dir-position" placeholder="director / partner" value="${v.position?esc(v.position):''}"/></div>
+      </div>`;
+    wrap.appendChild(div);
+  }
+  function collectDirectorsList() {
+    return [...document.querySelectorAll('.director-row')].map(r => ({
+      name: (r.querySelector('.dir-name')?.value || '').trim(),
+      cnic: (r.querySelector('.dir-cnic')?.value || '').trim(),
+      position: (r.querySelector('.dir-position')?.value || '').trim() || 'director',
+    })).filter(d => d.name || d.cnic);
+  }
+
+  // Every populated director / partner row must carry a valid 13-digit CNIC — same
+  // rule as the UBO CNIC. Only enforced for Pvt / Public Ltd (the only type that
+  // shows this section). A blank row (no name + no CNIC) is ignored.
+  function validateDirectorsList() {
+    const isCo = document.getElementById('business_type')?.value === 'pvt_public_ltd';
+    const cnicPattern = /^\d{5}-\d{7}-\d{1}$/;
+    let ok = true;
+    document.querySelectorAll('.director-row').forEach(row => {
+      const cnicEl = row.querySelector('.dir-cnic');
+      const name = (row.querySelector('.dir-name')?.value || '').trim();
+      const cnic = (cnicEl?.value || '').trim();
+      const bad = isCo && (name || cnic) && !cnicPattern.test(cnic);
+      if (cnicEl) cnicEl.style.borderColor = bad ? 'var(--red)' : '';
+      if (bad) ok = false;
+    });
+    const err = document.getElementById('err-directors');
+    if (err) err.classList.toggle('show', !ok);
+    return ok;
+  }
+
+  function collectPocList() {
+    const list = [];
+    document.querySelectorAll('.poc-row').forEach(row => {
+      const id = row.id.replace('poc-row-','');
+      const g = (k) => (document.getElementById(`poc-${k}-${id}`)?.value || '').trim();
+      const o = { name:g('name'), designation:g('designation'), email:g('email'), phone:g('phone') };
+      if (o.name || o.email || o.phone) list.push(o);
+    });
+    return list;
+  }
+
+  // ── Document contact emails (dynamic, unlimited) ────────────────────────────
+  let docEmailCounter = 0;
+  function addDocEmailRow(value) {
+    const wrap = document.getElementById('doc-email-list'); if (!wrap) return;
+    const id = ++docEmailCounter;
+    const row = document.createElement('div');
+    row.className = 'doc-email-row';
+    row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px;';
+    row.innerHTML = `
+      <input type="email" class="doc-email-input" placeholder="you@company.com" style="flex:1;min-width:0;" value="${value ? esc(value) : ''}"/>
+      <button type="button" class="row-remove-x" style="position:static;flex-shrink:0;" title="Remove" aria-label="Remove"
+        onclick="this.closest('.doc-email-row').remove(); document.getElementById('err-document_contact_email').classList.remove('show');">&times;</button>`;
+    wrap.appendChild(row);
+    return id;
+  }
+  function collectDocEmails() {
+    return [...document.querySelectorAll('.doc-email-input')].map(i => i.value.trim()).filter(Boolean);
+  }
+  // Valid when: ≥1 email, every email is a valid address, and no duplicates (case-insensitive).
+  function validateDocEmails() {
+    const emails = collectDocEmails();
+    const lower = emails.map(e => e.toLowerCase());
+    const allValid = emails.length > 0 && emails.every(emailValidFmt);
+    const noDups = new Set(lower).size === lower.length;
+    const ok = allValid && noDups;
+    document.querySelectorAll('.doc-email-input').forEach(i => {
+      const v = i.value.trim();
+      const dup = v && lower.filter(e => e === v.toLowerCase()).length > 1;
+      i.style.borderColor = (v && !emailValidFmt(v)) || dup ? 'var(--red)' : '';
+    });
+    document.getElementById('err-document_contact_email')?.classList.toggle('show', !ok);
+    return ok;
+  }
+
+  // Show/hide the incorporation fields (registration authority/number/place) for
+  // incorporated company types only.
+  function toggleIncorpFields() {
+    const isCo = document.getElementById('business_type')?.value === 'pvt_public_ltd';
+    document.querySelectorAll('.incorp-field').forEach(el => { el.style.display = isCo ? '' : 'none'; });
+    const secp = document.getElementById('registration_authority')?.value === 'SECP';
+    document.querySelectorAll('.secp-field').forEach(el => { el.style.display = (isCo && secp) ? '' : 'none'; });
+  }
+
+  // Wire everything up once (DOM already parsed — this script is at end of body).
+  function initPhase5() {
+    setupCombo('nob-search','nob-list','nature_of_business', NATURE_OF_BUSINESS, (v) => {
+      const w = document.getElementById('nob-other-wrap'); if (w) w.style.display = (v === NATURE_OTHERS) ? '' : 'none';
+    });
+    populateBankSelect();
+    const ic = document.getElementById('iban-check'), ia = document.getElementById('iban-account');
+    if (ic) ic.addEventListener('input', () => { ic.value = ic.value.replace(/\D/g, ''); recomputeIban(); });
+    if (ia) ia.addEventListener('input', () => { ia.value = ia.value.replace(/\D/g, ''); recomputeIban(); });
+    const bt = document.getElementById('business_type'); if (bt) bt.addEventListener('change', toggleIncorpFields);
+    const ra = document.getElementById('registration_authority'); if (ra) ra.addEventListener('change', toggleIncorpFields);
+    if (document.getElementById('poc-list')) addPocRow(); // start with one POC row
+    if (document.getElementById('doc-email-list') && !document.querySelector('.doc-email-input')) addDocEmailRow(); // start with one email row
+    toggleIncorpFields();
+
+    // Live Pakistani-mobile handling for the primary phone + every repeatable
+    // POC / UBO phone (delegated, so dynamically-added rows are covered too).
+    // On input: keep it numeric (one optional leading + for +92) and cap the
+    // length so a merchant can't type a 20-digit number. On blur: red border if
+    // it isn't a valid PK mobile.
+    const isPhoneEl = (t) => t && t.matches && t.matches('#phone, [id^="poc-phone-"], [id^="ubo-phone-"]');
+    document.addEventListener('input', (e) => {
+      if (!isPhoneEl(e.target)) return;
+      const el = e.target;
+      el.value = pkPhoneMask(el.value); // +92 is the fixed segment; show 10 national digits as 3XX-XXXXXXX
+      el.closest('.phone-wrap')?.classList.remove('error');
+      if (el.id === 'phone') showError('phone', false);
+    });
+    document.addEventListener('focusout', (e) => {
+      if (!isPhoneEl(e.target)) return;
+      const el = e.target;
+      const bad = el.value.trim() !== '' && !pkPhoneValid(el.value); // requires exactly 10 digits starting with 3
+      el.closest('.phone-wrap')?.classList.toggle('error', bad);
+      if (el.id === 'phone') showError('phone', bad);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', initPhase5);
 
   let uploadedFiles = {};
   let merchantEmail = null;
@@ -1137,8 +1487,12 @@
     const urlParams = new URLSearchParams(window.location.search);
     const tokenParam = urlParams.get("token");
     
-    // Check if email already exists in session storage (from dashboard)
-    merchantEmail = sessionStorage.getItem('merchantEmail') || urlParams.get("email");
+    // Check if email already exists in session storage (from dashboard).
+    // URLSearchParams decodes "+" to a space, so a "user+tag@x.com" address arrives
+    // as "user tag@x.com". Emails never contain whitespace, so restore any space to
+    // "+" (the authoritative address from verify-token still overrides this below).
+    const emailParam = urlParams.get("email");
+    merchantEmail = sessionStorage.getItem('merchantEmail') || (emailParam ? emailParam.replace(/\s/g, '+') : null);
 
     if (tokenParam) {
       try {
@@ -1156,6 +1510,22 @@
       } catch (e) {
         console.error("Token verification failed", e);
       }
+    }
+
+    // No token and not preview: try to auto-create a merchant session so a clean
+    // link works without ?token=. Requires the backend DEV_AUTH_HELPERS flag; if it
+    // is off (e.g. production) the request 404s and we fall through to the normal
+    // login redirect. The 🧪 sample-filler is separate — it loads only with ?dev=1.
+    if (!merchantEmail && !isPreviewMode()) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/dev/merchant-token`);
+        if (res.ok) {
+          const data = await res.json();
+          merchantEmail = data.email;
+          sessionStorage.setItem('merchantEmail', merchantEmail);
+          sessionStorage.setItem('merchantToken', data.token);
+        }
+      } catch (e) { console.warn('[dev] auto-session unavailable', e); }
     }
 
     if (merchantEmail) {
@@ -1177,6 +1547,10 @@
 
   function isPreviewMode() {
     return new URLSearchParams(window.location.search).get('preview') === '1';
+  }
+
+  function isDevMode() {
+    return new URLSearchParams(window.location.search).get('dev') === '1';
   }
 
   function showPreviewBanner() {
@@ -1229,13 +1603,14 @@
     return !isNaN(d.getTime()) && d.getTime() <= Date.now();
   }
 
-  // Which statutory forms to show. Returns [] only when no usable date has been
-  // entered yet — that is a UI "cannot tell yet" state, not a rule. Once a date
-  // exists the answer always resolves to Form 1 or Form A + Form 29.
+  // Which statutory forms to show, driven by the explicit Company-age radio (kept
+  // independent of the date of incorporation). Returns [] only when nothing has
+  // been picked yet — a "cannot tell yet" UI state, not a rule. Once picked the
+  // answer resolves to Form 1 (< 18 months) or Form A + Form 29 (18 months+).
   function requiredStatutoryForms() {
-    const el = document.getElementById('date_of_incorporation');
-    if (!el || !isValidIncorporationDate(el.value)) return [];
-    return isYoungCompany(el.value) ? ['form_1'] : ['form_a', 'form_29'];
+    const sel = document.querySelector('input[name="company_age"]:checked');
+    if (!sel) return [];
+    return sel.value === 'young' ? ['form_1'] : ['form_a', 'form_29'];
   }
 
   // Show only the statutory forms this company actually has to file, and drop any
@@ -1371,13 +1746,6 @@
     if (select.value !== 'Other') other.value = '';
   }
 
-  function onCategoryChange() {
-    const select = document.getElementById('business_category');
-    const selectedOption = select.options[select.selectedIndex];
-    const mcc = selectedOption?.dataset.mcc || '';
-    document.getElementById('mcc_code').value = mcc;
-  }
-
   function formatCnic(input) {
     let digits = input.value.replace(/\D/g, '').slice(0, 13);
     let formatted = digits;
@@ -1400,15 +1768,23 @@
     const row = document.createElement('div');
     row.className = 'ubo-row';
     row.id = `ubo-row-${id}`;
+    row.style.cssText = 'display:block;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;position:relative;';
     row.innerHTML = `
-      <div class="ubo-field">
-        <input type="text" id="ubo-name-${id}" placeholder="UBO full name" value="${prefill?.name ? esc(prefill.name) : ''}"/>
+      <div class="field-row cols-2">
+        <div class="field"><label>UBO name</label>
+          <input type="text" id="ubo-name-${id}" placeholder="UBO full name" value="${prefill?.name ? esc(prefill.name) : ''}"/></div>
+        <div class="field"><label>CNIC</label>
+          <input type="text" id="ubo-cnic-${id}" placeholder="CNIC e.g. 42101-1234567-1" maxlength="15"
+            oninput="formatCnic(this)" value="${prefill?.cnic ? esc(prefill.cnic) : ''}"/></div>
       </div>
-      <div class="ubo-field">
-        <input type="text" id="ubo-cnic-${id}" placeholder="CNIC e.g. 42101-1234567-1" maxlength="15"
-          oninput="formatCnic(this)" value="${prefill?.cnic ? esc(prefill.cnic) : ''}"/>
+      <div class="field-row cols-2">
+        <div class="field"><label>Email</label>
+          <input type="email" id="ubo-email-${id}" placeholder="owner@company.com" value="${prefill?.email ? esc(prefill.email) : ''}"/></div>
+        <div class="field"><label>Phone</label>
+          <div class="phone-wrap"><span class="phone-seg">+92</span>
+            <input type="tel" id="ubo-phone-${id}" inputmode="numeric" maxlength="11" placeholder="3XX-XXXXXXX" value="${prefill?.phone ? esc(pkPhoneMask(prefill.phone)) : ''}"/></div></div>
       </div>
-      <button type="button" class="ubo-remove-btn" onclick="removeUboRow(${id})">Remove</button>
+      <button type="button" class="row-remove-x" onclick="removeUboRow(${id})" title="Remove" aria-label="Remove">&times;</button>
     `;
     wrap.appendChild(row);
   }
@@ -1426,7 +1802,9 @@
       const id = row.id.replace('ubo-row-', '');
       const name = document.getElementById(`ubo-name-${id}`)?.value.trim();
       const cnic = document.getElementById(`ubo-cnic-${id}`)?.value.trim();
-      if (name || cnic) list.push({ name, cnic });
+      const email = document.getElementById(`ubo-email-${id}`)?.value.trim();
+      const phone = document.getElementById(`ubo-phone-${id}`)?.value.trim();
+      if (name || cnic) list.push({ name, cnic, email, phone });
     });
     return list;
   }
@@ -1443,9 +1821,32 @@
   // Add the first UBO row on page load
   addUboRow();
 
+  // Pakistani mobile validation — same rule as the reference form: strip +92 / 0092 / 0
+  // country-code forms, then require exactly 10 national digits starting with 3
+  // (e.g. +92 300-1234567). Landlines / wrong lengths are rejected.
+  function pkPhoneNsn(v) {
+    let d = String(v ?? '').replace(/^\s*\+\s*92[\s-]*/, '').replace(/\D/g, '');
+    if (d.startsWith('0092')) d = d.slice(4);
+    else if (d.length > 10 && d.startsWith('92')) d = d.slice(2);
+    if (d.startsWith('0')) d = d.slice(1);
+    return d;
+  }
+  function pkPhoneValid(v) { const d = pkPhoneNsn(v); return d.length === 10 && d.startsWith('3'); }
+  // Display mask for the national number: 10 digits rendered as 3XX-XXXXXXX (dash auto-
+  // inserted after the first 3 digits). The +92 lives in a fixed, non-editable segment.
+  function pkPhoneMask(v) {
+    const d = String(v ?? '').replace(/\D/g, '').slice(0, 10);
+    return d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+  }
+  // Canonical stored form: +92 followed by the 10 national digits. Idempotent, and
+  // leaves anything not a valid PK mobile untouched (so validation still flags it).
+  function pkPhoneOut(v) { return pkPhoneValid(v) ? '+92' + pkPhoneNsn(v) : String(v ?? '').trim(); }
+  function emailValidFmt(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()); }
+
   function validatePage1() {
-    const fields = ['business_name','business_type','business_category','monthly_volume','contact_name','email','phone','address','city','province',
-      'settlement_bank_name','settlement_account_title','settlement_account_number','filer_status','goods_or_services'];
+    const fields = ['business_name','business_type','contact_name','email','phone',
+      'settlement_bank_name','settlement_account_title','filer_status','goods_or_services',
+      'short_name','head_office_address','outlet_address','annual_sales','average_transaction','branch_name','branch_code'];
     let valid = true;
     fields.forEach(f => {
       const el = document.getElementById(f);
@@ -1453,6 +1854,8 @@
       showError(f, empty);
       if (empty) valid = false;
     });
+    // Document contact emails: ≥1, each valid, no duplicates.
+    if (!validateDocEmails()) valid = false;
     const url = getFullUrl();
     const urlValid = url.length > 8 && document.getElementById('website_url').value.trim().length > 0;
     showError('website_url', !urlValid);
@@ -1462,11 +1865,13 @@
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     if (email && !emailValid) { showError('email', true); valid = false; }
     
-    const phone = document.getElementById('phone').value.trim();
-    const phoneValid = /^(\+92|0092|0)?[3][0-9]{9}$/.test(phone.replace(/[-\s]/g,''));
-    if (phone && !phoneValid) { showError('phone', true); valid = false; }
+    // Primary contact phone: required + must be a valid Pakistani mobile.
+    const phoneValid = pkPhoneValid(document.getElementById('phone').value);
+    showError('phone', !phoneValid);
+    if (!phoneValid) valid = false;
     
     if (!validateUboList()) valid = false;
+    if (!validateDirectorsList()) valid = false;
     
     if (document.getElementById('settlement_bank_name').value === 'Other') {
       const otherBank = document.getElementById('settlement_bank_name_other').value.trim();
@@ -1477,6 +1882,71 @@
         document.getElementById('settlement_bank_name_other').style.borderColor = '';
       }
     }
+
+    // Phase 5: nature of business must be picked from the list (typed text alone won't do).
+    const nob = document.getElementById('nature_of_business')?.value.trim();
+    showError('nature_of_business', !nob);
+    if (!nob) valid = false;
+    const nobOther = document.getElementById('nature_of_business_other');
+    if (nob === 'Others' && nobOther && !nobOther.value.trim()) valid = false;
+    // Phase 5: the IBAN must be valid for the selected bank (bank picked + checksum + code match).
+    const ibanValid = ibanIsValid();
+    showError('settlement_account_number', !ibanValid);
+    if (!ibanValid) valid = false;
+
+    // NTN — REQUIRED for every business type. Format mirrors the old form's NTN model
+    // (FieldExtractionService NTN_RE / labelledNtn): 6-7 digits, an optional leading
+    // letter for alphanumeric NTNs, and an optional -check digit. Accepts e.g.
+    // 1234567, 1234567-8, A596791. Input is upper-cased on the field itself.
+    const ntnVal = (document.getElementById('ntn')?.value || '').trim();
+    const ntnFmtOk = /^[A-Z]?\d{6,7}(-\d)?$/i.test(ntnVal);
+    const ntnBad = !ntnVal || !ntnFmtOk;
+    showError('ntn', ntnBad);
+    if (ntnBad) valid = false;
+
+    // SECP incorporation details — only shown, and only required, when a Pvt / Public
+    // Ltd company registered with SECP. FBR / ROF / no authority => fields hidden and
+    // skipped entirely. (Independent of the Company-age radio on page 2.)
+    const isCo = document.getElementById('business_type')?.value === 'pvt_public_ltd';
+    const isSecp = document.getElementById('registration_authority')?.value === 'SECP';
+    if (isCo && isSecp) {
+      const regBad = !document.getElementById('registration_number')?.value.trim();
+      showError('registration_number', regBad);
+      if (regBad) valid = false;
+
+      const placeBad = !document.getElementById('place_of_incorporation')?.value.trim();
+      showError('place_of_incorporation', placeBad);
+      if (placeBad) valid = false;
+
+      const dEl = document.getElementById('date_of_incorporation');
+      const dInvalid = !dEl || !isValidIncorporationDate(dEl.value);
+      showError('date_of_incorporation', dInvalid);
+      if (dInvalid) valid = false;
+    } else {
+      // Not applicable — clear any stale errors so a hidden field can't block submit.
+      ['registration_number','place_of_incorporation','date_of_incorporation'].forEach(id => showError(id, false));
+    }
+
+    // Pakistani-mobile format on every repeatable UBO / POC phone.
+    document.querySelectorAll('[id^="ubo-phone-"], [id^="poc-phone-"]').forEach(inp => {
+      const bad = inp.value.trim() && !pkPhoneValid(inp.value);
+      inp.style.borderColor = bad ? 'var(--red)' : '';
+      if (bad) valid = false;
+    });
+
+    // POC is MANDATORY: at least one complete point of contact (name + valid email +
+    // valid mobile). The primary contact counts as POC #1; additional POCs also count.
+    const additionalPocs = (function () { try { return collectPocList(); } catch (e) { return []; } })();
+    const allPocs = [{
+      name: (document.getElementById('contact_name')?.value || '').trim(),
+      email: (document.getElementById('email')?.value || '').trim(),
+      phone: (document.getElementById('phone')?.value || '').trim(),
+    }, ...additionalPocs];
+    const hasValidPoc = allPocs.some(p => p.name && emailValidFmt(p.email) && pkPhoneValid(p.phone));
+    const pocErr = document.getElementById('err-poc');
+    if (pocErr) pocErr.style.display = hasValidPoc ? '' : 'block';
+    if (!hasValidPoc) valid = false;
+
     return valid;
   }
 
@@ -1490,14 +1960,14 @@
     };
     let valid = true;
 
-    // A company's statutory forms depend on its age, so the date must come first —
-    // without it we cannot say whether Form 1 or Form A + Form 29 is required.
+    // A company's statutory forms depend on its age, so the Company-age radio must
+    // be picked first — without it we cannot say whether Form 1 or Form A + Form 29
+    // is required. (The date of incorporation is a separate field, validated on page 1.)
     const fields = [...(requiredFields[type] || [])];
     if (type === 'pvt_public_ltd') {
-      const dateEl = document.getElementById('date_of_incorporation');
-      const dateInvalid = !dateEl || !isValidIncorporationDate(dateEl.value);
-      showError('date_of_incorporation', dateInvalid);
-      if (dateInvalid) valid = false;
+      const ageMissing = !document.querySelector('input[name="company_age"]:checked');
+      showError('company_age', ageMissing);
+      if (ageMissing) valid = false;
       else fields.push(...requiredStatutoryForms());
     }
 
@@ -1569,29 +2039,59 @@
       const payload = new FormData();
       payload.append('business_name', document.getElementById('business_name').value.trim());
       payload.append('business_type', document.getElementById('business_type').value);
-      payload.append('business_category', document.getElementById('business_category').value);
-      payload.append('mcc_code', document.getElementById('mcc_code').value || '');
-      payload.append('monthly_volume', document.getElementById('monthly_volume').value);
+      payload.append('mcc_code', '');
       payload.append('ntn', document.getElementById('ntn').value.trim());
       payload.append('website_url', getFullUrl());
       payload.append('contact_name', document.getElementById('contact_name').value.trim());
       payload.append('designation', document.getElementById('designation').value.trim());
       payload.append('email', document.getElementById('email').value.trim());
-      payload.append('phone', document.getElementById('phone').value.trim());
-      payload.append('address', document.getElementById('address').value.trim());
-      payload.append('city', document.getElementById('city').value.trim());
-      payload.append('province', document.getElementById('province').value);
-      
-      // Send complex data as JSON string inside the form data
-      payload.append('ubo_list', JSON.stringify(collectUboList()));
+      payload.append('phone', pkPhoneOut(document.getElementById('phone').value));
 
-      const bankSelect = document.getElementById('settlement_bank_name').value;
-      const finalBank = bankSelect === 'Other' ? document.getElementById('settlement_bank_name_other').value.trim() : bankSelect;
-      payload.append('settlement_bank_name', finalBank);
+      // Send complex data as JSON string inside the form data. UBO/POC phones are
+      // normalized to the canonical +92 form so storage matches the visible prefix.
+      const uboListOut = collectUboList().map(u => ({ ...u, phone: pkPhoneOut(u.phone) }));
+      payload.append('ubo_list', JSON.stringify(uboListOut));
+
+      // One banking section: settlement_* keys come straight from the bank dropdown +
+      // account title + validated IBAN.
+      payload.append('settlement_bank_name', selectedBankName());
       payload.append('settlement_account_title', document.getElementById('settlement_account_title').value.trim());
       payload.append('settlement_account_number', document.getElementById('settlement_account_number').value.trim());
       payload.append('filer_status', document.getElementById('filer_status').value);
       payload.append('goods_or_services', document.getElementById('goods_or_services').value);
+
+      // Phase 5 new fields (additive — backend accepts these alongside every legacy key).
+      const val5 = (id) => (document.getElementById(id)?.value || '').trim();
+      payload.append('short_name', val5('short_name'));
+      payload.append('nature_of_business', val5('nature_of_business'));
+      payload.append('nature_of_business_other', val5('nature_of_business_other'));
+      payload.append('head_office_address', val5('head_office_address'));
+      payload.append('outlet_address', val5('outlet_address'));
+      payload.append('annual_sales', val5('annual_sales'));
+      // Monthly sales is DERIVED, not merchant-entered: annual sales / 12.
+      const _annual = Number(val5('annual_sales'));
+      payload.append('monthly_sales', Number.isFinite(_annual) && _annual > 0 ? String(Math.round(_annual / 12)) : '');
+      payload.append('average_transaction', val5('average_transaction'));
+      payload.append('registration_authority', val5('registration_authority'));
+      payload.append('registration_number', val5('registration_number'));
+      payload.append('place_of_incorporation', val5('place_of_incorporation'));
+      payload.append('bank_name', selectedBankName());
+      payload.append('iban', document.getElementById('settlement_account_number').value.trim());
+      payload.append('account_title', document.getElementById('settlement_account_title').value.trim());
+      payload.append('branch_name', val5('branch_name'));
+      payload.append('branch_code', val5('branch_code'));
+      // All document contact emails, comma-separated (backward compatible: a single
+      // email is just a one-element list). Used for corrections + approval/decline notices.
+      payload.append('document_contact_email', collectDocEmails().join(','));
+      // Repeatable UBO (now carries email/phone) + POC arrays. The primary contact
+      // above is included as the first POC so it is never lost.
+      const pocPrimary = { name: val5('contact_name'), designation: val5('designation'), email: val5('email'), phone: val5('phone') };
+      const pocList = [pocPrimary, ...collectPocList()]
+        .filter(p => p.name || p.email || p.phone)
+        .map(p => ({ ...p, phone: pkPhoneOut(p.phone) }));
+      payload.append('poc', JSON.stringify(pocList));
+      payload.append('ubo', JSON.stringify(uboListOut));
+      payload.append('directors', JSON.stringify(collectDirectorsList()));
 
       // Incorporated types only — a sole proprietor or partnership has no
       // incorporation date, and the pipeline never validates the field for them.
@@ -1606,19 +2106,29 @@
         }
       }
 
-      // 3. Send via POST directly to our independent Node.js server
-      const res = await fetch(`${BACKEND_URL}/api/submit-kyc`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: payload
+      // 3. Send via POST using XMLHttpRequest — NOT fetch.
+      // Some browser extensions monkey-patch window.fetch and inject a request
+      // header containing a non-ISO-8859-1 character; that makes fetch() throw
+      // "String contains non ISO-8859-1 code point" before the request is even
+      // sent. XHR is not wrapped by those extensions, so the submit goes through.
+      // Auth: the token also rides in the query string (the server reads
+      // ?token= before parsing the upload), so no custom header is required.
+      const token = getAuthToken();
+      const submitUrl = `${BACKEND_URL}/api/submit-kyc` + (token ? `?token=${encodeURIComponent(token)}` : '');
+      const data = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', submitUrl);
+        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        xhr.onload = () => {
+          let body = {};
+          try { body = JSON.parse(xhr.responseText || '{}'); } catch (e) {}
+          if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+          else if (xhr.status === 401) reject(new Error('Your sign-in link has expired or is incomplete. Please open a fresh link and try again.'));
+          else reject(new Error(body.error || `Failed to submit application (HTTP ${xhr.status}).`));
+        };
+        xhr.onerror = () => reject(new Error('Network error — could not reach the server. Please try again.'));
+        xhr.send(payload);
       });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to submit application to server.');
-      }
-
-      const data = await res.json();
 
       // 4. Show success screen and redirect to dashboard
       document.getElementById('ref-number').textContent = data.applicationId ? String(data.applicationId).split('-')[0].toUpperCase() : 'SUCCESS';
@@ -1637,5 +2147,8 @@
   // Init
   document.getElementById('docs-none').style.display = 'block';
 </script>
+<!-- DEV/TEST ONLY: sample-merchant auto-filler. Loads only with ?dev=1 on the URL.
+     Remove this line + Frontend/dev-sample-fill.js before production. -->
+<script>if (new URLSearchParams(location.search).get('dev') === '1') { var s = document.createElement('script'); s.src = 'dev-sample-fill.js'; document.body.appendChild(s); }</script>
 </body>
 </html>

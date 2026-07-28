@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#070707"/>
-<title>KYC Admin Panel — Swich</title>
+<title>KYC Admin Panel - Swich</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='4' x2='28' y2='26' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2334D399'/%3E%3Cstop offset='.5' stop-color='%2322D3C9'/%3E%3Cstop offset='1' stop-color='%232F6FED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M21.5 7.5C19.8 5.4 17.2 4 14.3 4C9.2 4 5 8.1 5 13.2C5 16 6.3 18.5 8.3 20.1' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8.5 22.5C10.2 24.6 12.8 26 15.7 26C20.8 26 25 21.9 25 16.8C25 14 23.7 11.5 21.7 9.9' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,11 +93,11 @@
   /* Header */
   .app-header { background: var(--sidebar-bg); border-bottom: 1px solid var(--border); height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; gap: 12px; overflow: hidden; }
   .header-logo-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .header-stage-tabs { display: flex; gap: 4px; flex: 1; justify-content: center; min-width: 0; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
-  .header-stage-tabs::-webkit-scrollbar { display: none; }
-  .header-stage-tab { padding: 7px 12px; font-size: 12px; font-weight: 500; border-radius: 999px; cursor: pointer; color: rgba(255,255,255,0.65); transition: all 0.15s; white-space: nowrap; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-  .header-stage-tab:hover { background: rgba(255,255,255,0.06); color: #fff; }
-  .header-stage-tab.active { background: rgba(34,211,201,0.12); color: #fff; font-weight: 700; }
+  /* Single navigation dropdown (replaces the stage tabs). Matches the header pill style. */
+  .stage-select { font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,0.08) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 12px center; border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 34px 6px 14px; cursor: pointer; font-family: inherit; appearance: none; -webkit-appearance: none; transition: background-color 0.15s, border-color 0.15s; }
+  .stage-select:hover { background-color: rgba(255,255,255,0.14); }
+  .stage-select:focus { outline: none; border-color: var(--brand-teal); }
+  .stage-select option { background-color: #171a1f; color: #f5f6f8; font-weight: 500; }
   .header-logo { display: flex; align-items: center; }
   .header-logo svg { display: block; height: 22px; width: 22px; }
   .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
@@ -166,6 +166,45 @@
   .stat-card.accent-red .num { color: var(--red); }
   .reports-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 20px; }
   .reports-section-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  /* Phase 3 dashboard: department panels + donut chart */
+  .dash-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px; align-items: start; }
+  .dash-2col .reports-section { margin-bottom: 0; }
+  .dash-substats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .dash-substat { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .dash-substat .num { font-size: 22px; font-weight: 700; color: #fff; line-height: 1.1; }
+  .dash-substat .lbl { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+  .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .donut-total { fill: #fff; font-size: 22px; font-weight: 700; }
+  .donut-sub { fill: var(--text-faint); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .donut-leg { font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 8px; }
+  .donut-leg span { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+  .donut-leg b { color: #fff; margin-left: 2px; }
+  /* Phase 3 #3 notifications bell + panel */
+  .bell-wrap { position: relative; }
+  .bell-btn { position: relative; background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 999px; cursor: pointer; font-size: 15px; line-height: 1; }
+  .bell-btn:hover { background: rgba(255,255,255,0.2); }
+  .bell-badge { position: absolute; top: -4px; right: -4px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .notif-panel { position: absolute; top: 44px; right: 0; width: 360px; max-height: 460px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 200; }
+  .notif-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); }
+  .notif-head b { font-size: 13px; color: #fff; }
+  .notif-mark { font-size: 11px; color: var(--accent); background: none; border: none; cursor: pointer; font-family: inherit; }
+  .notif-item { display: flex; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .notif-item.unread { background: rgba(47,111,237,0.08); }
+  .notif-item .n-ic { flex-shrink: 0; font-size: 15px; }
+  .notif-item .n-body { flex: 1; min-width: 0; }
+  .notif-item .n-title { color: var(--text); font-weight: 600; }
+  .notif-item .n-sub { color: var(--text-dim); margin-top: 2px; }
+  .notif-item .n-time { color: var(--text-faint); font-size: 11px; margin-top: 2px; }
+  .notif-empty { padding: 26px 14px; text-align: center; color: var(--text-faint); font-size: 13px; }
+  /* Activity table */
+  .act-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .act-table th { text-align: left; color: var(--text-faint); font-weight: 600; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); }
+  .act-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text-dim); vertical-align: top; }
+  .act-actor { color: var(--text); font-weight: 500; }
+  .act-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-dim); }
+  .act-badge.system { background: rgba(224,72,60,0.16); color: #E0483C; }
+  .act-search { width: 100%; max-width: 340px; border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-family: inherit; background: var(--bg-elevated); color: var(--text); }
   .stage-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
   .stage-bar-label { font-size: 13px; color: var(--text-dim); width: 170px; flex-shrink: 0; }
   .stage-bar-track { flex: 1; height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
@@ -183,6 +222,34 @@
   .search-input { width: 100%; border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-family: inherit; margin-bottom: 10px; background: var(--bg-elevated); color: var(--text); }
   .search-input:focus { outline: none; border-color: var(--brand-teal); }
   .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px 4px; }
+  /* Phase 2 #2/#3 list controls */
+  .list-controls { display: flex; gap: 6px; margin-top: 8px; }
+  .list-ctrl { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-dim); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+  .list-ctrl:hover { border-color: var(--brand-teal); }
+  #sort-select.list-ctrl { flex: 1; }
+  .filter-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding: 10px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; }
+  .filter-panel select, .filter-panel input { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 8px; font-size: 12px; font-family: inherit; width: 100%; }
+  .filter-panel .filter-date { font-size: 11px; color: var(--text-faint); display: flex; flex-direction: column; gap: 3px; }
+  .filter-panel .list-ctrl { grid-column: 1 / -1; }
+  /* Phase 2 #4/#5: stage tracker + standardized status colors */
+  .stage-tracker { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; overflow-x: auto; }
+  .stage-node { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 62px; flex-shrink: 0; }
+  .stage-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border-strong); color: var(--text-faint); background: var(--bg-elevated); }
+  .stage-label { font-size: 10px; color: var(--text-faint); text-align: center; line-height: 1.2; }
+  .stage-sep { flex: 1; height: 1.5px; background: var(--border); min-width: 8px; margin-top: -16px; }
+  .stage-done .stage-dot { background: var(--green, #00B86B); border-color: var(--green, #00B86B); color: #04140f; }
+  .stage-done .stage-label { color: var(--text-dim); }
+  .stage-current .stage-dot { background: var(--accent, #2F6FED); border-color: var(--accent, #2F6FED); color: #fff; animation: stagePulse 1.6s ease-in-out infinite; }
+  .stage-current .stage-label { color: var(--text); font-weight: 600; }
+  .stage-failed .stage-dot { background: var(--red, #E0483C); border-color: var(--red, #E0483C); color: #fff; }
+  .stage-failed .stage-label { color: var(--red, #E0483C); }
+  @keyframes stagePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(47,111,237,0.4); } 50% { box-shadow: 0 0 0 5px rgba(47,111,237,0); } }
+  /* Phase 2 #6: skeleton loaders */
+  .skel { background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--surface-2) 37%, var(--bg-elevated) 63%); background-size: 400% 100%; animation: skel 1.4s ease infinite; border-radius: 8px; }
+  @keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  .skel-line { height: 12px; margin-bottom: 8px; }
+  .skel-card { padding: 16px 20px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 14px; }
+  .skel-item { padding: 14px 16px; border-bottom: 1px solid var(--border); }
   .filter-tab { flex: 1 1 auto; padding: 5px 10px; font-size: 11px; font-weight: 500; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; text-align: center; transition: all 0.15s; white-space: nowrap; }
   .filter-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .filter-count { display: inline-block; background: rgba(255,255,255,0.1); color: inherit; font-size: 10px; font-weight: 700; border-radius: 8px; padding: 0px 5px; margin-left: 3px; }
@@ -201,50 +268,6 @@
   .empty-list div:first-child { font-size: 28px; margin-bottom: 8px; }
 
   /* Detail pane */
-  /* --- OCR / KYC verification panel --- */
-  .v-box { background: var(--card, #16161d); border: 1px solid var(--border, #2a2a35); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px; }
-  .v-head { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-  .v-rerun { margin-left: auto; background: transparent; border: 1px solid var(--border, #2a2a35); color: var(--text-faint, #8a8a99); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-  .v-rerun:hover { color: #fff; border-color: #4a4a5a; }
-  .v-empty { font-size: 13px; color: var(--text-faint, #8a8a99); padding: 8px 0; }
-  .v-dim { color: var(--text-faint, #8a8a99); font-weight: 400; }
-
-  .v-verdict { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; border: 1px solid; }
-  .v-verdict-icon { font-size: 22px; line-height: 1; }
-  .v-verdict-text { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 2px; }
-  .v-verdict-conf { margin-left: auto; text-align: right; font-size: 12px; }
-  .v-verdict-conf strong { display: block; font-size: 18px; color: #fff; }
-  .v-verdict-conf span { color: var(--text-faint, #8a8a99); }
-  /* Colour carries meaning here, but the icon and text carry it too — the panel
-     must stay readable for anyone who cannot distinguish the hues. */
-  .v-pass    { background: rgba(13,110,79,0.14);  border-color: #1c6b50; }
-  .v-review  { background: rgba(180,130,0,0.14);  border-color: #7a5b00; }
-  .v-reject  { background: rgba(192,57,43,0.14);  border-color: #8c3a32; }
-  .v-running { background: rgba(60,90,160,0.14);  border-color: #3a5a9a; }
-  .v-none    { background: rgba(120,120,140,0.10); border-color: #3a3a45; }
-
-  .v-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-faint, #8a8a99); margin-bottom: 12px; }
-  .v-meta strong { color: #c8c8d4; font-weight: 600; }
-
-  .v-tech { margin-bottom: 12px; }
-  .v-tech summary { font-size: 12px; color: var(--text-faint, #8a8a99); cursor: pointer; }
-  .v-tech pre { margin-top: 8px; padding: 10px; background: rgba(0,0,0,0.28); border-radius: 6px; font-size: 11px; color: #b8b8c8; white-space: pre-wrap; word-break: break-word; }
-
-  .v-sub { font-size: 12px; font-weight: 600; color: #c8c8d4; margin: 14px 0 6px; }
-  /* Tables scroll inside their own container so a long OCR value cannot make the
-     whole detail pane scroll sideways. */
-  .v-table { width: 100%; border-collapse: collapse; font-size: 12px; display: block; overflow-x: auto; }
-  .v-table th { text-align: left; font-weight: 600; color: var(--text-faint, #8a8a99); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border, #2a2a35); white-space: nowrap; }
-  .v-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: #d0d0dc; vertical-align: top; }
-  .v-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .v-low { color: #e8a33d; font-weight: 600; }
-
-  .v-chip { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-  .v-ocr-done    { background: rgba(13,110,79,0.22);  color: #5fd3a6; }
-  .v-ocr-failed  { background: rgba(192,57,43,0.22);  color: #f09a90; }
-  .v-ocr-pending { background: rgba(120,120,140,0.18); color: #a0a0b0; }
-  .v-ocr-running { background: rgba(60,90,160,0.22);  color: #8fb4f5; }
-  .v-ocr-skipped { background: rgba(120,120,140,0.18); color: #a0a0b0; }
 
   .detail-pane { flex: 1; overflow-y: auto; padding: 24px; background: var(--bg); }
   .detail-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-faint); text-align: center; }
@@ -259,6 +282,8 @@
   .badge-pending { background: var(--amber-light); color: var(--amber); border: 1px solid rgba(250,204,21,0.25); }
   .badge-approved { background: var(--green-light); color: var(--green); border: 1px solid rgba(74,222,128,0.25); }
   .badge-declined { background: var(--red-light); color: var(--red); border: 1px solid rgba(248,113,113,0.25); }
+  .badge-rejected { background: rgba(153,27,27,0.25); color: #f87171; border: 1px solid rgba(153,27,27,0.5); }
+  .dot-rejected { background: #991b1b; }
 
   /* Action buttons */
   .action-row { display: flex; gap: 10px; margin-bottom: 20px; }
@@ -266,6 +291,8 @@
   .btn-approve:hover { opacity: 0.9; }
   .btn-decline { background: transparent; color: var(--red); border: 1px solid rgba(248,113,113,0.35); border-radius: 999px; padding: 9px 20px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
   .btn-decline:hover { background: var(--red-light); }
+  .btn-discrepancy { background: transparent; color: var(--amber); border: 1px solid var(--amber-border); border-radius: 999px; padding: 9px 20px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .btn-discrepancy:hover { background: var(--amber-light); }
   .btn-external { background: var(--accent-light); color: #60a5fa; border: 1px solid rgba(47,111,237,0.35); border-radius: 999px; padding: 9px 20px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
   .btn-external:hover { background: rgba(47,111,237,0.2); }
   .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -304,6 +331,45 @@
   .btn-add-ubo:hover { background: rgba(47,111,237,0.22); }
   .btn-submit-sales { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 9px 20px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
   .btn-submit-sales:hover { opacity: 0.9; }
+  /* Sales Head decision buttons — consistent with the app's button system. */
+  .sh-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn-sh { flex: 1 1 auto; min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 10px 18px; font-size: 13px; font-weight: 700; font-family: inherit; line-height: 1;
+            border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+            transition: background 0.15s, opacity 0.15s, box-shadow 0.15s, border-color 0.15s; }
+  .btn-sh:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+  .btn-sh-approve { background: var(--green); color: #04240f; }
+  .btn-sh-approve:hover:not(:disabled) { background: #22c55e; box-shadow: 0 2px 10px rgba(34,197,94,0.28); }
+  .btn-sh-reject { background: transparent; color: var(--red); border-color: rgba(248,113,113,0.4); }
+  .btn-sh-reject:hover:not(:disabled) { background: var(--red-light); border-color: var(--red); }
+  @media (max-width: 520px) { .btn-sh { flex: 1 1 100%; } }
+  /* Phase 2 #13: responsive — laptop → large monitor. Cap content width on very wide
+     screens and let the sidebar shrink on smaller laptops so nothing clips/overflows. */
+  @media (min-width: 1800px) { .detail-pane, #reports-scroll, #activity-scroll { max-width: 1500px; margin-left: auto; margin-right: auto; } }
+  @media (max-width: 1100px) { .sidebar { width: 240px; } }
+  @media (max-width: 900px) { .sidebar { width: 210px; } .info-grid { grid-template-columns: 1fr !important; } .stage-tracker { gap: 0; } }
+  .detail-pane { overflow-x: hidden; }
+  table.act-table { min-width: 640px; }
+  /* Website compliance accordion — collapsible, collapsed by default. */
+  details.website-acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  details.website-acc > summary::-webkit-details-marker { display: none; }
+  details.website-acc > summary .caret { display: inline-block; transition: transform 0.15s; color: var(--gray-500); }
+  details.website-acc[open] > summary .caret { transform: rotate(180deg); }
+
+  /* Collapsible detail sections — same UX as the Website compliance accordion.
+     enhanceAccordions() turns every .info-card into one of these. Collapsed by
+     default; multiple may be open; open/closed state persists across re-renders
+     (including the real-time refresh) so live updates never snap a section shut. */
+  .acc-section > .acc-header { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0; user-select: none; }
+  .acc-section > .acc-header .acc-title-text { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .acc-section > .acc-header .acc-count { color: var(--gray-500); font-weight: 600; }
+  .acc-section:not(.acc-open) > .acc-header { padding-bottom: 0; border-bottom: none; }
+  .acc-section > .acc-header .acc-chevron { display: inline-block; transition: transform 0.22s ease; color: var(--gray-500); font-size: 11px; flex-shrink: 0; }
+  .acc-section.acc-open > .acc-header .acc-chevron { transform: rotate(90deg); }
+  .acc-section > .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.25s ease; }
+  .acc-section.acc-open > .acc-body { grid-template-rows: 1fr; }
+  .acc-section > .acc-body > .acc-body-inner { overflow: hidden; min-height: 0; }
+  .acc-section.acc-open > .acc-body > .acc-body-inner { padding-top: 14px; }
   .ubo-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
   .ubo-field { flex: 1; }
   .ubo-remove-btn { flex-shrink: 0; background: var(--red-light); color: var(--red); border: 1px solid rgba(248,113,113,0.35); border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
@@ -374,17 +440,24 @@
       <div class="header-logo">
         <img src="swich-logo-full-white.png" alt="Swich" style="height: 22px; display: block;"/>
       </div>
-      <span style="font-size:13px;font-weight:400;color:rgba(255,255,255,0.5);">KYC Admin</span>
-    </div>
-    <div class="header-stage-tabs" id="stage-tabs">
-      <div class="header-stage-tab active" data-stage="kyc" onclick="setStage('kyc',this)">📋 KYC Review</div>
-      <div class="header-stage-tab" data-stage="legal" onclick="setStage('legal',this)">⚖️ Legal</div>
-      <div class="header-stage-tab" data-stage="account" onclick="setStage('account',this)">🚀 Account Creation</div>
-      <div class="header-stage-tab" data-stage="sales" onclick="setStage('sales',this)">💼 Sales</div>
-      <div class="header-stage-tab" data-stage="reports" onclick="setStage('reports',this)">📊 Reports</div>
-      <div class="header-stage-tab" data-stage="users" onclick="setStage('users',this)">👥 Users</div>
+      <!-- Dynamic portal title: reflects the active module (KYC REVIEW / SALES / …). -->
+      <span id="portal-title" style="font-size:14px;font-weight:800;letter-spacing:0.08em;color:#fff;text-transform:uppercase;padding-left:14px;margin-left:14px;border-left:1px solid rgba(255,255,255,0.22);"></span>
     </div>
     <div class="header-right">
+      <!-- Single navigation dropdown, immediately before the role (Admin) badge. -->
+      <select id="stage-select" class="stage-select" aria-label="Navigation" onchange="setStage(this.value)">
+        <option value="kyc">📋 KYC Review</option>
+        <option value="sales">💼 Sales</option>
+        <option value="legal">⚖️ Legal</option>
+        <option value="account">🚀 Account Creation</option>
+        <option value="reports">📊 Dashboard</option>
+        <option value="activity">🗂️ Activity</option>
+        <option value="users">👥 Users</option>
+      </select>
+      <div class="bell-wrap">
+        <button class="bell-btn" id="bell-btn" onclick="toggleNotifications(event)" aria-label="Notifications" title="Notifications">🔔<span class="bell-badge" id="bell-badge" style="display:none;">0</span></button>
+        <div class="notif-panel" id="notif-panel" style="display:none;"></div>
+      </div>
       <span id="role-tag" style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.12);color:#fff;padding:3px 10px;border-radius:999px;"></span>
       <div class="header-user" id="header-user"></div>
       <button class="logout-btn" onclick="doLogout()">Sign out</button>
@@ -395,8 +468,48 @@
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
       <div class="sidebar-head">
-        <input type="text" id="search-input" class="search-input" placeholder="Search by business, contact, or email…" oninput="renderList()"/>
+        <input type="text" id="search-input" class="search-input" placeholder="Search name, company, ID, NTN, reg #, UBO, email…" oninput="renderList()"/>
         <div class="filter-tabs" id="filter-tabs"></div>
+        <div class="list-controls">
+          <select id="sort-select" class="list-ctrl" onchange="setSort(this.value)" title="Sort" aria-label="Sort applications">
+            <option value="created_desc">Newest first</option>
+            <option value="created_asc">Oldest first</option>
+            <option value="updated_desc">Last updated</option>
+            <option value="short_asc">Short name (A–Z)</option>
+            <option value="company_asc">Company (A–Z)</option>
+            <option value="status_asc">Status</option>
+          </select>
+          <button class="list-ctrl" onclick="toggleFilterPanel()" aria-label="Toggle filters">⚙ Filters</button>
+        </div>
+        <div class="filter-panel" id="filter-panel" style="display:none;">
+          <select onchange="setAdvFilter('business_type', this.value)" aria-label="Business type">
+            <option value="">Any business type</option>
+            <option value="sole_proprietor">Sole Proprietor</option>
+            <option value="partnership">Partnership</option>
+            <option value="pvt_public_ltd">Pvt / Public Ltd</option>
+            <option value="ngo_trust">NGO / Trust</option>
+          </select>
+          <select onchange="setAdvFilter('verification', this.value)" aria-label="Verification status">
+            <option value="">Any verification</option>
+            <option value="verifying">Verifying</option>
+            <option value="pass">Pass</option>
+            <option value="manual_review">Manual review</option>
+            <option value="reject">Reject</option>
+            <option value="error">Error</option>
+          </select>
+          <select onchange="setAdvFilter('agreement', this.value)" aria-label="Agreement status">
+            <option value="">Any agreement</option>
+            <option value="not_started">Not started</option>
+            <option value="draft_generated">Draft generated</option>
+            <option value="approved_by_merchant">Approved by merchant</option>
+            <option value="dispatched">Dispatched</option>
+            <option value="signed_uploaded">Signed</option>
+            <option value="live">Live</option>
+          </select>
+          <label class="filter-date">From <input type="date" onchange="setAdvFilter('date_from', this.value)"/></label>
+          <label class="filter-date">To <input type="date" onchange="setAdvFilter('date_to', this.value)"/></label>
+          <button class="list-ctrl" onclick="clearAdvFilters()">Clear filters</button>
+        </div>
       </div>
       <div class="sidebar-list" id="sidebar-list">
         <div class="loading-wrap"><div class="spinner"></div> Loading…</div>
@@ -425,6 +538,13 @@
       <div class="loading-wrap"><div class="spinner"></div> Loading users…</div>
     </div>
   </div>
+
+  <!-- Activity / logs view (Phase 3 #4 + #14) -->
+  <div class="reports-view" id="activity-view" style="display:none;">
+    <div class="reports-scroll" id="activity-scroll">
+      <div class="loading-wrap"><div class="spinner"></div> Loading activity…</div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -433,9 +553,16 @@
 
 <script>
   // ── Config ───────────────────────────────────────────────────
-  const BACKEND_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.BACKEND_URL)
+  const BACKEND_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG?.BACKEND_URL)
     ? APP_CONFIG.BACKEND_URL
-    : 'https://kyc-sandbox-api.swichnow.com';
+    : (typeof window.APP_CONFIG !== 'undefined' && window.APP_CONFIG?.BACKEND_URL)
+      ? window.APP_CONFIG.BACKEND_URL
+      : "http://localhost:8000";
+  const FRONTEND_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG?.FRONTEND_URL)
+    ? APP_CONFIG.FRONTEND_URL
+    : (typeof window.APP_CONFIG !== 'undefined' && window.APP_CONFIG?.FRONTEND_URL)
+      ? window.APP_CONFIG.FRONTEND_URL
+      : window.location.origin;
 
   // ── Audit log helper ─────────────────────────────────────────
   async function logEvent(applicationId, eventType, actor, actorRole, details) {
@@ -459,6 +586,16 @@
 
   function isReadOnly() { return USER_ROLE === 'manager'; }
 
+  // ── Admin super-user: view switching ────────────────────────────────────────
+  // Admin always stays Admin (full access) but INHERITS the selected department's
+  // actions based on the department view (currentStage) they've selected. A real
+  // Sales/Sales Head/Legal user only ever acts as their own fixed role.
+  function isAdmin() { return USER_ROLE === 'admin'; }
+  function canActSales()     { return USER_ROLE === 'sales'      || (isAdmin() && currentStage === 'sales'); }
+  function canActSalesHead() { return USER_ROLE === 'sales_head' || (isAdmin() && currentStage === 'sales'); }
+  function canActLegal()     { return USER_ROLE === 'legal'      || (isAdmin() && currentStage === 'legal'); }
+  function canActKyc()       { return isAdmin() && currentStage === 'kyc'; }
+
   let SESSION = null;
   let USER_ROLE = 'admin';
   let currentStage = 'kyc';
@@ -466,6 +603,8 @@
   let salesSubmissionsByApp = {}; // application_id -> array of submissions, sorted newest first
   let currentFilter = 'all';
   let currentApp = null;
+  let lastFileListError = null;
+  let lastFileListDebug = null;
 
   // ── Auth helpers ─────────────────────────────────────────────
   function authHeaders(extra) {
@@ -490,13 +629,120 @@
     } catch(e) { return 'admin'; }
   }
 
+  // Wipe all role-specific UI/session state so one user's view never leaks into the
+  // next login (e.g. Admin's open merchant appearing after logging in as Sales).
+  function resetUiState() {
+    currentApp = null;
+    currentFilter = 'all';
+    allApps = [];
+    salesSubmissionsByApp = {};
+    window.__agrDownloaded = {};
+    const search = document.getElementById('search-input');
+    if (search) search.value = '';
+    const detail = document.getElementById('detail-pane');
+    if (detail) detail.innerHTML = `<div class="detail-empty"><div>📋</div><p>Select an application<br>from the list to review it</p></div>`;
+    const list = document.getElementById('sidebar-list');
+    if (list) list.innerHTML = '';
+    // Hide the reports/users views so a role never opens on another role's last view.
+    ['reports-view', 'users-view'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    const sidebar = document.getElementById('sidebar'); if (sidebar) sidebar.style.display = '';
+    if (detail) detail.style.display = '';
+  }
+
   async function enterApp() {
+    resetUiState();                 // always start clean — no carried-over merchant/view
     document.getElementById('header-user').textContent = SESSION.user.email;
     USER_ROLE = SESSION.user.role || await fetchRole(SESSION.access_token, SESSION.user.id);
-    applyRoleUI();
+    applyRoleUI();                  // sets the role's landing stage + filter + title
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').classList.add('visible');
     loadApplications();
+    startLiveRefresh();
+  }
+
+  // Keep the list live without a manual refresh: quietly re-fetch every 12s and
+  // re-render the sidebar (no spinner, selection preserved). New submissions and
+  // status changes appear on their own; the open application's verification panel
+  // polls itself separately.
+  let liveRefreshTimer = null;
+  let notifTimer = null;
+  let lastOpenSig = { id: null, sig: null };
+  function startLiveRefresh() {
+    if (liveRefreshTimer) clearInterval(liveRefreshTimer);
+    liveRefreshTimer = setInterval(refreshApplicationsQuietly, 5000); // ~5s: list + open merchant
+    // Notifications poll on a slower cadence (Phase 3 #3).
+    loadNotifications();
+    if (notifTimer) clearInterval(notifTimer);
+    notifTimer = setInterval(loadNotifications, 20000);
+  }
+
+  // Signature of the fields whose change should re-render the open detail pane.
+  function openAppSignature(a) {
+    return JSON.stringify({
+      s: a.status, v: a.verification_status, vc: a.verification_confidence, va: a.verified_at,
+      ag: a.agreement_status, av: a.agreement_version,
+      rn: a.reviewer_notes, tl: a.tracking_link, df: a.declined_fields, it: a.integration_type,
+      // OCR write-back fields — verify() fills these a moment AFTER flipping the status,
+      // so include them or the OCR-populated Company Details wouldn't re-render.
+      reg: a.registration_number, ntn: a.ntn, poi: a.place_of_incorporation, doi: a.date_of_incorporation,
+      sales: getLatestSalesStatus(a.id),
+    });
+  }
+  // True while the pipeline may still be advancing (OCR/website/AI) — worth refreshing
+  // the progress panels even when the row's headline fields haven't changed yet.
+  function openAppIsActive(a) {
+    const v = String(a.verification_status || '').toLowerCase();
+    return v === '' || v === 'verifying';
+  }
+  // Don't blow away a field the reviewer is currently typing in.
+  function isEditingDetail() {
+    const el = document.activeElement;
+    const pane = document.getElementById('detail-pane');
+    return !!(el && pane && pane.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  }
+
+  async function refreshApplicationsQuietly() {
+    // Skip while the reviewer is on another tab/section to avoid needless calls.
+    if (document.hidden || !SESSION) return;
+    try {
+      const fresh = await apiGet('kyc_applications?select=*&order=created_at.desc');
+      allApps = fresh;
+      await loadSalesSubmissions();
+      renderFilterTabs();
+      renderList(); // preserves the active highlight via currentApp
+
+      // Live-update the OPEN merchant: OCR status/log, website, audit log, status,
+      // verification progress, sales/legal/agreement — no manual refresh needed.
+      if (currentApp) {
+        const updated = allApps.find(a => a.id === currentApp.id);
+        if (updated) {
+          const sig = openAppSignature(updated);
+          const editing = isEditingDetail();
+          if (lastOpenSig.id !== updated.id) {
+            lastOpenSig = { id: updated.id, sig };            // just opened — sync baseline
+          } else if (sig !== lastOpenSig.sig && !editing) {
+            // A headline / verification / OCR field changed → full re-render. Advance the
+            // baseline ONLY after a successful render so a change that lands while the
+            // reviewer is typing is not silently consumed (it re-renders once they stop).
+            currentApp = updated;
+            const files = await listFiles(updated.id).catch(() => []);
+            renderDetail(updated, files);
+            lastOpenSig.sig = sig;
+          }
+          // Always keep the audit timeline fresh for the open merchant (append-only, cheap)
+          // so a SECOND reviewer watching a settled application sees new events (e.g. a
+          // Sales-Head edit) without needing a signature-changing transition.
+          if (!editing) loadAuditLog(updated.id);
+          // Keep the OCR/website panels fresh while the pipeline is still advancing.
+          if (openAppIsActive(updated)) {
+            currentApp = updated;
+            loadOcrLog(updated.id);
+          }
+        }
+      }
+    } catch (e) {
+      // Transient network/backend blips must not disturb the open view.
+    }
   }
 
   async function tryRestoreSession() {
@@ -542,8 +788,16 @@
   }
 
   async function doLogout() {
+    // Secure logout: tell the server (records the activity) before discarding the token.
+    try { await fetch(`${BACKEND_URL}/api/admin/logout`, { method: 'POST', headers: authHeaders() }); } catch (e) {}
+    if (liveRefreshTimer) { clearInterval(liveRefreshTimer); liveRefreshTimer = null; }
+    if (notifTimer) { clearInterval(notifTimer); notifTimer = null; }
     SESSION = null;
+    USER_ROLE = 'admin';
+    currentStage = 'kyc';           // reset the department view — next login starts on KYC
     localStorage.removeItem('swich_admin_session');
+    try { sessionStorage.removeItem('admin_view'); } catch (e) {}   // don't persist selected dept across sessions
+    resetUiState();                 // clear the opened merchant + cached role state
     document.getElementById('app').classList.remove('visible');
     document.getElementById('login-screen').style.display = 'flex';
     document.getElementById('login-password').value = '';
@@ -590,18 +844,37 @@
   }
 
   function getSignedUrl(path) {
-    return `${BACKEND_URL}/uploads/${path}`;
+    const safePath = path.split('/').map(encodeURIComponent).join('/');
+    return `${BACKEND_URL}/uploads/${safePath}`;
   }
 
   async function listFiles(applicationId) {
-    const res = await fetch(`${BACKEND_URL}/api/admin/files/${applicationId}`, {
-      headers: authHeaders()
-    });
-    if (!res.ok) {
-      console.error('Storage list error:', res.status);
+    lastFileListError = null;
+    lastFileListDebug = null;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/files/${applicationId}?debug=1`, {
+        headers: authHeaders()
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        lastFileListError = json?.error || `HTTP ${res.status}`;
+        console.error('Storage list error:', res.status, lastFileListError);
+        return [];
+      }
+      const json = await res.json();
+      if (json && Array.isArray(json.files)) {
+        lastFileListDebug = json;
+        console.debug('Storage list success (debug):', applicationId, json);
+        return json.files;
+      }
+      lastFileListDebug = json;
+      console.debug('Storage list success:', applicationId, json);
+      return Array.isArray(json) ? json : [];
+    } catch (err) {
+      lastFileListError = err?.message || 'Failed to connect to file service';
+      console.error('Storage list error:', lastFileListError);
       return [];
     }
-    return res.json();
   }
 
   function sendNotification(payload) {
@@ -615,7 +888,7 @@
   // ── Load applications ────────────────────────────────────────
   async function loadApplications() {
     const list = document.getElementById('sidebar-list');
-    list.innerHTML = '<div class="loading-wrap"><div class="spinner"></div> Loading…</div>';
+    list.innerHTML = skeletonList();
     try {
       allApps = await apiGet('kyc_applications?select=*&order=created_at.desc');
       await loadSalesSubmissions();
@@ -652,7 +925,8 @@
         { key: 'all', label: 'All' },
         { key: 'pending', label: 'Pending' },
         { key: 'approved', label: 'Approved' },
-        { key: 'declined', label: 'Declined' },
+        { key: 'declined', label: 'Discrepancy' },
+        { key: 'rejected', label: 'Declined' },
       ],
       matches: (a, filter) => filter === 'all' ? true : a.status === filter,
       statusOf: (a) => a.status,
@@ -666,12 +940,14 @@
         { key: 'dispatched', label: 'Dispatched' },
         { key: 'signed', label: 'Signed' },
       ],
-      // Only KYC-approved merchants show up in Legal stage at all
-      base: (a) => a.status === 'approved',
+      // Legal receives an application only AFTER Sales Head has approved the Sales
+      // submission (which itself requires KYC approval first). Applications still in
+      // KYC, Sales, or Sales Head review must not appear in the Legal queue.
+      base: (a) => a.status === 'approved' && getLatestSalesStatus(a.id) === 'approved',
       matches: (a, filter) => {
         const s = a.agreement_status || 'not_started';
         if (filter === 'all') return true;
-        if (filter === 'pending') return ['not_started','draft_sent','feedback_given','legal_responded'].includes(s);
+        if (filter === 'pending') return ['not_started','draft_sent','feedback_given','legal_responded','draft_generated'].includes(s);
         if (filter === 'approved') return s === 'approved_by_merchant';
         if (filter === 'dispatched') return s === 'dispatched';
         if (filter === 'signed') return ['signed_uploaded','live_requested','live'].includes(s);
@@ -704,8 +980,11 @@
         { key: 'approved', label: 'Approved' },
         { key: 'rejected', label: 'Rejected' },
       ],
-      // Sales sees every submitted KYC application regardless of its KYC/agreement status
-      base: (a) => true,
+      // An application enters the Sales pipeline only after KYC approval. Sales works
+      // the {not_started, rejected} states; Sales Head works {pending}; once
+      // {approved} it moves on to Legal. All these sub-states live in this one module,
+      // separated by the filter tabs (and each role lands on its own default filter).
+      base: (a) => a.status === 'approved',
       matches: (a, filter) => {
         const s = getLatestSalesStatus(a.id);
         if (filter === 'all') return true;
@@ -719,34 +998,71 @@
     }
   };
 
-  function setStage(stage, el) {
+  // Clean page transition: unmount the current page's state, then fully mount and
+  // load the selected one. `stage` comes from the nav dropdown (or a programmatic
+  // call). Async so Sales can refresh its data before rendering.
+  // Portal title shown in the header, driven by the active module.
+  const STAGE_TITLES = {
+    kyc: 'KYC Review', sales: 'Sales', legal: 'Legal',
+    account: 'Account Creation', reports: 'Reports', users: 'Users',
+  };
+
+  async function setStage(stage) {
     currentStage = stage;
     currentFilter = 'all';
-    document.querySelectorAll('.header-stage-tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
+
+    // Remember the Admin's selected department for THIS session only (reset on logout).
+    if (isAdmin()) { try { sessionStorage.setItem('admin_view', stage); } catch (e) {} }
+
+    // Keep the dropdown in sync (covers programmatic navigation).
+    const sel = document.getElementById('stage-select');
+    if (sel && sel.value !== stage) sel.value = stage;
+
+    // Dynamic portal title + "Admin · Viewing: <Dept>" badge reflect the selected view.
+    const titleEl = document.getElementById('portal-title');
+    if (titleEl) titleEl.textContent = STAGE_TITLES[stage] || '';
+    updateRoleBadge();
 
     const sidebar = document.getElementById('sidebar');
     const detailPane = document.getElementById('detail-pane');
     const reportsView = document.getElementById('reports-view');
     const usersView = document.getElementById('users-view');
+    const activityView = document.getElementById('activity-view');
 
-    // Reset all full-screen views first
+    // Reset every view, and clear any application detail left over from the previous
+    // page so no stale state carries across a transition.
     reportsView.style.display = 'none';
     usersView.style.display = 'none';
+    if (activityView) activityView.style.display = 'none';
     sidebar.style.display = '';
     detailPane.style.display = '';
+    currentApp = null;
+    detailPane.innerHTML = `<div class="detail-empty"><div>📋</div><p>Select an application<br>from the list to review it</p></div>`;
 
     if (stage === 'reports') {
       sidebar.style.display = 'none';
       detailPane.style.display = 'none';
       reportsView.style.display = 'block';
+      reportsView.querySelector('#reports-scroll').innerHTML = '<div class="loading-wrap"><div class="spinner"></div> Loading reports…</div>';
       loadReports();
     } else if (stage === 'users') {
       sidebar.style.display = 'none';
       detailPane.style.display = 'none';
       usersView.style.display = 'block';
+      usersView.querySelector('#users-scroll').innerHTML = '<div class="loading-wrap"><div class="spinner"></div> Loading users…</div>';
       loadUsersView();
+    } else if (stage === 'activity') {
+      sidebar.style.display = 'none';
+      detailPane.style.display = 'none';
+      activityView.style.display = 'block';
+      activityView.querySelector('#activity-scroll').innerHTML = '<div class="loading-wrap"><div class="spinner"></div> Loading activity…</div>';
+      loadActivityView();
     } else {
+      // Sales reads salesSubmissionsByApp — refresh it first so the list is correct
+      // on the FIRST click, not only after a later interaction.
+      const list = document.getElementById('sidebar-list');
+      if (list) list.innerHTML = skeletonList();
+      if (stage === 'sales') { await loadSalesSubmissions(); }
       renderFilterTabs();
       renderList();
     }
@@ -766,6 +1082,8 @@
       const isActive = currentFilter === f.key;
       return `<div class="filter-tab ${isActive?'active':''}" onclick="setFilter('${f.key}',this)">${f.label}${count > 0 ? ` <span class="filter-count">${count}</span>` : ''}</div>`;
     }).join('');
+    // Reflect the remembered sort choice in the dropdown.
+    const ss = document.getElementById('sort-select'); if (ss) ss.value = currentSort;
   }
 
   function setFilter(filter, el) {
@@ -775,26 +1093,78 @@
     renderList();
   }
 
+  // ── Phase 2 #2/#3: advanced filters + sorting (session-remembered) ────────────
+  let currentSort = (() => { try { return sessionStorage.getItem('admin_sort') || 'created_desc'; } catch (e) { return 'created_desc'; } })();
+  let advFilters = { business_type: '', verification: '', agreement: '', date_from: '', date_to: '' };
+
+  function applyAdvancedFilters(apps) {
+    return apps.filter(a => {
+      if (advFilters.business_type && a.business_type !== advFilters.business_type) return false;
+      if (advFilters.verification && String(a.verification_status || '') !== advFilters.verification) return false;
+      if (advFilters.agreement && String(a.agreement_status || 'not_started') !== advFilters.agreement) return false;
+      if (advFilters.date_from && new Date(a.created_at) < new Date(advFilters.date_from)) return false;
+      if (advFilters.date_to && new Date(a.created_at) > new Date(advFilters.date_to + 'T23:59:59')) return false;
+      return true;
+    });
+  }
+  function sortApps(apps) {
+    const s = (x) => String(x || '').toLowerCase();
+    const t = (x) => new Date(x || 0).getTime();
+    const cmp = {
+      created_desc: (a, b) => t(b.created_at) - t(a.created_at),
+      created_asc:  (a, b) => t(a.created_at) - t(b.created_at),
+      updated_desc: (a, b) => t(b.verified_at || b.reviewed_at || b.created_at) - t(a.verified_at || a.reviewed_at || a.created_at),
+      short_asc:    (a, b) => s(a.short_name || a.business_name).localeCompare(s(b.short_name || b.business_name)),
+      company_asc:  (a, b) => s(a.business_name).localeCompare(s(b.business_name)),
+      status_asc:   (a, b) => s(a.status).localeCompare(s(b.status)),
+    };
+    return apps.slice().sort(cmp[currentSort] || cmp.created_desc);
+  }
+  function setSort(v) { currentSort = v; try { sessionStorage.setItem('admin_sort', v); } catch (e) {} renderList(); }
+  function setAdvFilter(key, v) { advFilters[key] = v; renderList(); }
+  function clearAdvFilters() {
+    advFilters = { business_type: '', verification: '', agreement: '', date_from: '', date_to: '' };
+    document.querySelectorAll('#filter-panel select, #filter-panel input').forEach(el => { el.value = ''; });
+    renderList();
+  }
+  function toggleFilterPanel() {
+    const p = document.getElementById('filter-panel');
+    if (p) p.style.display = p.style.display === 'none' ? 'grid' : 'none';
+  }
+  function renderEmptyState(kind) {
+    if (kind === 'search') return `<div class="empty-list"><div style="font-size:34px;">🔍</div><div style="font-weight:600;margin-top:8px;color:var(--text);">No matches found</div><div style="font-size:12px;color:var(--text-faint);margin-top:4px;">Try a different search or clear filters.</div></div>`;
+    return `<div class="empty-list"><div style="font-size:34px;">📭</div><div style="font-weight:600;margin-top:8px;color:var(--text);">No applications here</div><div style="font-size:12px;color:var(--text-faint);margin-top:4px;">Nothing matches this view yet.</div></div>`;
+  }
+
   function renderList() {
     const list = document.getElementById('sidebar-list');
     const cfg = STAGE_CONFIG[currentStage];
+    // Dashboard / Users / Activity views have no list config and hide the sidebar — the
+    // ~5s live-refresh still calls renderList(), so no-op instead of dereferencing cfg.
+    if (!list || !cfg) return;
 
     let pool = allApps;
     if (cfg.base) pool = pool.filter(cfg.base);
     let filtered = pool.filter(a => cfg.matches(a, currentFilter));
 
+    // Global search (Phase 2 #1): Short Name, Company, App ID, NTN, Reg Number, UBO, Email.
     const query = document.getElementById('search-input')?.value.trim().toLowerCase();
     if (query) {
-      filtered = filtered.filter(a =>
-        (a.business_name || '').toLowerCase().includes(query) ||
-        (a.contact_name || '').toLowerCase().includes(query) ||
-        (a.email || '').toLowerCase().includes(query) ||
-        (a.phone || '').toLowerCase().includes(query)
-      );
+      filtered = filtered.filter(a => {
+        const uboNames = (a.ubos || []).map(u => (u.name || '')).join(' ');
+        return [a.short_name, a.business_name, a.id, a.ntn, a.registration_number,
+                a.contact_name, a.email, a.phone, uboNames]
+          .some(v => String(v || '').toLowerCase().includes(query));
+      });
     }
 
+    // Advanced combinable filters (Phase 2 #2).
+    filtered = applyAdvancedFilters(filtered);
+    // Sorting (Phase 2 #3), remembered for the session.
+    filtered = sortApps(filtered);
+
     if (!filtered.length) {
-      list.innerHTML = `<div class="empty-list"><div>📭</div>${query ? 'No matches found' : 'No applications in this view'}</div>`;
+      list.innerHTML = renderEmptyState(query ? 'search' : 'list');
       return;
     }
     list.innerHTML = filtered.map(a => {
@@ -806,7 +1176,7 @@
       }
       return `
       <div class="app-item ${currentApp?.id === a.id ? 'active' : ''}" onclick="openApp('${a.id}')">
-        <div class="app-item-name">${esc(a.business_name)}</div>
+        <div class="app-item-name">${esc(a.short_name || a.business_name)}</div>
         <div class="app-item-meta">
           <span><span class="status-dot ${dotClass}"></span>${cfg.statusOf(a)}</span>
           <span>${formatDate(a.created_at)}</span>
@@ -823,7 +1193,8 @@
     renderList(); // re-render to highlight active
 
     const pane = document.getElementById('detail-pane');
-    pane.innerHTML = '<div class="loading-wrap"><div class="spinner"></div> Loading application…</div>';
+    pane.innerHTML = skeletonDetail();
+    console.debug('openApp', { applicationId: id });
 
     // Always fetch fresh data from DB so resubmissions are reflected
     try {
@@ -840,124 +1211,302 @@
     // Load files
     let files = [];
     try { files = await listFiles(id); } catch(e) { files = []; }
+    console.debug('openApp file list', { applicationId: id, fileCount: files.length, lastFileListError });
 
     renderDetail(currentApp, files);
-
-    // Verification loads separately and after the fact: it is an enhancement to
-    // the review screen, so a backend without the OCR pipeline deployed should
-    // still render a fully usable application detail rather than an error.
-    loadVerification(id);
   }
 
-  // ---------------------------------------------------------------------------
-  // OCR / KYC verification
-  // ---------------------------------------------------------------------------
+  // Render an OCR-sourced field with a clear "OCR" badge. Blank => shown as pending, so
+  // a reviewer always knows which values came from the merchant vs from OCR.
+  function ocrField(label, value, isDate) {
+    const badge = '<span style="font-size:10px;color:#60a5fa;background:var(--accent-light);padding:1px 6px;border-radius:6px;margin-left:4px;">OCR</span>';
+    if (value == null || value === '') {
+      return `<div class="info-item"><label>${label} ${badge}</label><span class="val" style="color:var(--gray-500);font-style:italic;">not read</span></div>`;
+    }
+    const v = isDate ? formatDateFull(value) : value;
+    return `<div class="info-item"><label>${label} ${badge}</label><span class="val">${esc(String(v))}</span></div>`;
+  }
 
-  const VERIFY_LABELS = {
-    pass:          { icon: '✓', text: 'Passed automated checks', cls: 'v-pass' },
-    manual_review: { icon: '⚠', text: 'Needs manual review',     cls: 'v-review' },
-    reject:        { icon: '✗', text: 'Failed automated checks', cls: 'v-reject' },
-    verifying:     { icon: '⏳', text: 'Verification running…',   cls: 'v-running' },
-    error:         { icon: '!',  text: 'Verification errored',    cls: 'v-reject' },
-    not_run:       { icon: '–', text: 'Not verified yet',        cls: 'v-none' },
-  };
-
-  async function loadVerification(id) {
-    const slot = document.getElementById('verification-slot');
+  // OCR extraction log — per-document status/confidence/time/type + every extracted
+  // field with its per-field confidence. Loaded on its own from the verification
+  // endpoint so the review page renders even if the OCR pipeline is unavailable.
+  async function loadOcrLog(id) {
+    const slot = document.getElementById('ocr-log-slot');
     if (!slot) return;
-    slot.innerHTML = '<div class="v-box"><div class="v-head">🔍 Document verification</div><div class="v-empty">Loading…</div></div>';
     try {
       const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/verification`, { headers: authHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      renderVerification(await res.json(), id);
+      const data = await res.json();
+      renderOcrLog(data);
+      renderWebsiteReview(data);
+      // The OCR/website slots were just replaced — re-collapse them into accordions,
+      // reapplying any state the reviewer had set (so a live refresh never reopens them).
+      enhanceAccordions(document.getElementById('detail-pane'));
+      const ocrCount = Array.isArray(data?.results) ? data.results.length
+        : (Array.isArray(data?.run?.result?.validation?.findings) ? data.run.result.validation.findings.length : null);
+      setAccordionCount('ocr_log', ocrCount);
     } catch (e) {
-      // Most likely the OCR pipeline is not deployed on this backend. Say so
-      // plainly instead of showing a broken panel.
-      slot.innerHTML = `<div class="v-box"><div class="v-head">🔍 Document verification</div>
-        <div class="v-empty">Unavailable on this server.<br><span class="v-dim">${esc(e.message)}</span></div></div>`;
+      slot.innerHTML = `<div class="info-card"><div class="info-card-title">🔎 OCR log</div>
+        <div style="font-size:13px;color:var(--gray-500);">Unavailable on this server.<br><span style="color:var(--gray-500)">${esc(e.message)}</span></div></div>`;
+      const ws = document.getElementById('website-log-slot'); if (ws) ws.innerHTML = '';
+      enhanceAccordions(document.getElementById('detail-pane'));
     }
   }
 
-  function renderVerification(data, id) {
-    const slot = document.getElementById('verification-slot');
-    const meta = VERIFY_LABELS[data.status] || VERIFY_LABELS.not_run;
-    const run = data.run;
+  // Website crawling review — restores the rich old-project presentation in a
+  // collapsible card (collapsed by default). Reads run.result.website.
+  const WEB_POLICIES = [
+    ['Terms & Conditions', 'terms_conditions'], ['Privacy Policy', 'privacy_policy'],
+    ['Refund / Return', 'refund_policy'], ['Shipping / Delivery', 'shipping_policy'],
+    ['Cancellation', 'cancellation_policy'],
+  ];
+  const WEB_MISSING_LABELS = {
+    terms_conditions: 'Terms & Conditions', privacy_policy: 'Privacy Policy',
+    refund_policy: 'Refund / Return', shipping_policy: 'Shipping / Delivery',
+    cancellation_policy: 'Cancellation', business_address_found: 'Business address',
+  };
+  const WEB_HOW = { content: 'found in page content', dedicated_page: 'dedicated page', link: 'linked from site' };
 
-    const rerun = `<button class="v-rerun" onclick="rerunVerification('${id}')">↻ Re-run</button>`;
+  function renderWebsiteReview(data) {
+    const slot = document.getElementById('website-log-slot');
+    if (!slot) return;
+    const w = data?.run?.result?.website;
+    if (!w) { slot.innerHTML = ''; return; }   // no website check on record (e.g. no URL)
 
-    if (!run) {
-      slot.innerHTML = `<div class="v-box"><div class="v-head">🔍 Document verification ${rerun}</div>
-        <div class="v-empty">This application has not been verified yet.</div></div>`;
-      return;
+    const yn = (v) => v
+      ? '<span style="font-size:11px;color:var(--green);border:1px solid currentColor;border-radius:6px;padding:1px 7px;">✓ found</span>'
+      : '<span style="font-size:11px;color:var(--gray-500);border:1px solid currentColor;border-radius:6px;padding:1px 7px;">— missing</span>';
+    const overall = w.overall_result || 'manual_review';
+    const oColor = overall === 'pass' ? 'var(--green)' : overall === 'fail' ? 'var(--red)' : 'var(--amber)';
+    const overallBadge = `<span style="font-size:11px;font-weight:700;color:${oColor};border:1px solid currentColor;border-radius:999px;padding:2px 10px;text-transform:uppercase;">${esc(overall.replace('_',' '))}</span>`;
+
+    const evidenceOf = (k) => {
+      const e = w.policy_evidence && w.policy_evidence[k];
+      if (!e) return '';
+      const short = String(e.source_page || '').replace(/^https?:\/\/[^/]+/, '') || '/';
+      return `<div style="border-left:2px solid var(--border);padding:3px 0 3px 9px;margin-top:5px;">
+        <div style="font-size:11px;color:var(--gray-500);">${esc(WEB_HOW[e.detected_by] || e.detected_by || '')}${e.source_page ? ` · <a href="${esc(e.source_page)}" target="_blank" rel="noopener" style="color:var(--accent);">${esc(short)}</a>` : ''}${e.confidence != null ? ` · <b>${esc(e.confidence)}%</b>` : ''}</div>
+        ${e.detected_by === 'content' && e.evidence ? `<div style="font-size:11.5px;font-style:italic;margin-top:3px;color:var(--gray-600);">"${esc(String(e.evidence).slice(0, 280))}"</div>` : ''}
+      </div>`;
+    };
+
+    // Status / warnings / errors surfaced from the crawl.
+    let statusHtml = '';
+    if (w.reachable === false) {
+      statusHtml = `<div style="font-size:12.5px;color:var(--red);background:var(--red-light);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:8px 12px;margin-bottom:12px;">
+        ⚠ Site could not be opened — ${esc(w.failure_detail || w.failure_category || 'unreachable')}${w.http_status ? ` (HTTP ${esc(w.http_status)})` : ''}</div>`;
+    } else if (w.content_not_readable) {
+      statusHtml = `<div style="font-size:12.5px;color:var(--amber);background:var(--amber-light,rgba(250,204,21,0.12));border:1px solid rgba(250,204,21,0.35);border-radius:8px;padding:8px 12px;margin-bottom:12px;">
+        ⚠ ${esc(w.note || 'The website content could not be read (JavaScript-rendered site) — routed to manual review.')}</div>`;
+    } else if (w.note) {
+      statusHtml = `<div style="font-size:12.5px;color:var(--gray-600);background:var(--gray-50);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px;">ℹ ${esc(w.note)}</div>`;
     }
 
-    const conf = run.confidence != null ? `${Math.round(run.confidence)}%` : '—';
-    const secs = run.duration_ms != null ? `${(run.duration_ms / 1000).toFixed(1)}s` : '—';
+    const kv = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--gray-100);">
+      <span style="font-size:12px;color:var(--gray-500);">${k}</span><span style="font-size:13px;text-align:right;">${v}</span></div>`;
 
-    const docs = (data.documents || []).map(d => `
-      <tr>
-        <td>${esc(d.Slot)}</td>
-        <td class="v-dim">${esc(d.DocumentType)}</td>
-        <td><span class="v-chip v-ocr-${esc(d.OcrStatus)}">${esc(d.OcrStatus)}</span></td>
-        <td class="v-num">${d.OcrConfidence != null ? Math.round(d.OcrConfidence) + '%' : '—'}</td>
-      </tr>`).join('');
+    const policiesHtml = WEB_POLICIES.map(([label, key]) =>
+      `<div style="padding:9px 0;border-bottom:1px solid var(--gray-100);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <span style="font-size:13px;font-weight:500;">${label}</span>${yn(w[key])}
+        </div>${w[key] ? evidenceOf(key) : ''}
+      </div>`).join('');
 
-    // Sorted low-confidence first: those are the values a reviewer must actually
-    // check, and burying them under the confident ones defeats the point.
-    const fields = (data.fields || []).slice()
-      .sort((a, b) => (a.Confidence ?? 0) - (b.Confidence ?? 0))
-      .map(f => `
-        <tr>
-          <td>${esc(f.FieldName)}</td>
-          <td>${esc(f.OcrValue || '—')}</td>
-          <td class="v-num ${f.Confidence != null && f.Confidence < 60 ? 'v-low' : ''}">${f.Confidence != null ? Math.round(f.Confidence) + '%' : '—'}</td>
-          <td class="v-dim">${esc(f.ExtractionMethod || '—')}</td>
-        </tr>`).join('');
+    const missing = (w.missing || []).map(m => WEB_MISSING_LABELS[m] || m);
 
     slot.innerHTML = `
-      <div class="v-box">
-        <div class="v-head">🔍 Document verification ${rerun}</div>
-
-        <div class="v-verdict ${meta.cls}">
-          <div class="v-verdict-icon">${meta.icon}</div>
-          <div>
-            <div class="v-verdict-text">${meta.text}</div>
-            <div class="v-dim">${esc(run.reason || '')}</div>
-          </div>
-          <div class="v-verdict-conf"><strong>${conf}</strong><span>confidence</span></div>
+      <details class="website-acc info-card">
+        <summary>
+          <span class="info-card-title" style="margin:0;padding:0;border:none;">🌐 Website compliance</span>
+          <span style="display:flex;align-items:center;gap:10px;">${overallBadge}<span class="caret">▾</span></span>
+        </summary>
+        <div style="margin-top:14px;">
+          ${statusHtml}
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--gray-500);margin-bottom:6px;">Required policies</div>
+          ${policiesHtml}
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--gray-500);margin:16px 0 6px;">Detected details</div>
+          ${kv('Business address', `${yn(w.business_address_found)} ${w.business_address ? esc(w.business_address) : ''}`)}
+          ${kv('Phone', w.contact_number ? esc(w.contact_number) : '<span style="color:var(--gray-500)">—</span>')}
+          ${kv('Email', w.contact_email ? esc(w.contact_email) : '<span style="color:var(--gray-500)">—</span>')}
+          ${kv('Business name on site', w.business_name ? esc(w.business_name) : '<span style="color:var(--gray-500)">—</span>')}
+          ${kv('Checked URL', w.checked_url ? `<a href="${esc(w.checked_url)}" target="_blank" rel="noopener" style="color:var(--accent);">${esc(w.checked_url)}</a>` : '—')}
+          ${kv('Pages crawled', esc(w.pages_crawled != null ? w.pages_crawled : (w.pages ? w.pages.length : 1)))}
+          ${kv('Overall result', `${overallBadge}${w.confidence != null ? ` <span style="color:var(--gray-500);font-size:12px;">${esc(w.confidence)}%</span>` : ''}`)}
+          ${missing.length ? `<div style="margin-top:12px;font-size:12.5px;color:var(--red);"><b>Missing:</b> ${missing.map(esc).join(', ')}</div>` : '<div style="margin-top:12px;font-size:12.5px;color:var(--green);">✓ All required policies present</div>'}
         </div>
-
-        <div class="v-meta">
-          <span>Engine <strong>${esc(run.ocr_engine || '—')}</strong></span>
-          <span>Decided by <strong>${esc(run.ai_model || '—')}</strong></span>
-          <span>Took <strong>${secs}</strong></span>
-        </div>
-
-        ${run.technical_reason ? `<details class="v-tech"><summary>Technical detail</summary><pre>${esc(run.technical_reason)}</pre></details>` : ''}
-
-        ${docs ? `<div class="v-sub">Documents read</div>
-          <table class="v-table"><thead><tr><th>Slot</th><th>Detected as</th><th>OCR</th><th>Conf.</th></tr></thead>
-          <tbody>${docs}</tbody></table>` : ''}
-
-        ${fields ? `<div class="v-sub">Extracted fields <span class="v-dim">(least confident first)</span></div>
-          <table class="v-table"><thead><tr><th>Field</th><th>Value read</th><th>Conf.</th><th>Method</th></tr></thead>
-          <tbody>${fields}</tbody></table>` : ''}
-      </div>`;
+      </details>`;
   }
 
-  async function rerunVerification(id) {
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/verify`, {
-        method: 'POST', headers: authHeaders(),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const slot = document.getElementById('verification-slot');
-      slot.innerHTML = '<div class="v-box"><div class="v-head">🔍 Document verification</div><div class="v-empty">Verification queued — this can take a few minutes. Re-open the application to refresh.</div></div>';
-    } catch (e) {
-      alert('Could not start verification: ' + e.message);
+  function renderOcrLog(data) {
+    const slot = document.getElementById('ocr-log-slot');
+    if (!slot) return;
+    const docs = data.documents || [];
+    const fields = data.fields || [];
+    const TAG = 'style="display:inline-block;font-size:11px;background:var(--gray-50);border:1px solid var(--border);border-radius:6px;padding:2px 7px;"';
+    const pct = (c) => c == null ? '' : (Number(c) <= 1 ? Math.round(Number(c) * 100) : Math.round(Number(c))) + '%';
+    if (!docs.length && !fields.length) {
+      slot.innerHTML = `<div class="info-card"><div class="info-card-title">🔎 OCR log</div>
+        <div style="font-size:13px;color:var(--gray-500);">No OCR results yet — run verification to populate.</div></div>`;
+      return;
     }
+    const byDoc = {};
+    for (const f of fields) (byDoc[f.DocumentName] = byDoc[f.DocumentName] || []).push(f);
+    const ocrConfs = docs.map(d => d.OcrConfidence).filter(c => c != null).map(Number);
+    const meanOcr = ocrConfs.length ? Math.round(ocrConfs.reduce((a, b) => a + b, 0) / ocrConfs.length) : null;
+    const fieldTags = (arr) => arr.length
+      ? arr.map(f => `<span ${TAG}>${esc(f.FieldName)}: <b>${esc(f.OcrValue == null || f.OcrValue === '' ? '—' : String(f.OcrValue))}</b>${f.Confidence != null ? ` <span style="color:var(--gray-500)">(${pct(f.Confidence)})</span>` : ''}</span>`).join(' ')
+      : '<span style="font-size:12px;color:var(--gray-500)">no extracted fields</span>';
+    const docHtml = docs.map(d => {
+      const color = d.OcrStatus === 'done' ? 'var(--brand-teal)' : d.OcrStatus === 'failed' ? 'var(--red)' : 'var(--gray-500)';
+      return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-weight:600;font-size:13px;">📄 ${esc(d.FileName || d.Slot)}</span>
+          <span style="font-size:11px;color:${color};border:1px solid currentColor;border-radius:6px;padding:1px 6px;">${esc(d.OcrStatus || '—')}</span>
+          ${d.OcrConfidence != null ? `<span ${TAG}>conf ${pct(d.OcrConfidence)}</span>` : ''}
+          ${d.OcrMs != null ? `<span ${TAG}>${esc(d.OcrMs)}ms</span>` : ''}
+          <span style="font-size:11px;color:var(--gray-500);">${esc(d.DocumentType || '')}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${fieldTags(byDoc[d.FileName] || [])}</div>
+      </div>`;
+    }).join('');
+    const shown = new Set(docs.map(d => d.FileName));
+    const orphans = fields.filter(f => !shown.has(f.DocumentName));
+    const orphanHtml = orphans.length ? `<div style="border:1px dashed var(--border);border-radius:10px;padding:10px 12px;">
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px;">🧾 Other extracted fields (e.g. CNIC package)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${fieldTags(orphans)}</div></div>` : '';
+    slot.innerHTML = `<div class="info-card">
+      <div class="info-card-title">🔎 OCR log
+        <span style="font-size:12px;font-weight:400;color:var(--gray-500);">— ${fields.length} field(s) across ${docs.length} document(s)${meanOcr != null ? ` · mean OCR confidence ${meanOcr}%` : ''}</span>
+      </div>
+      ${docHtml}${orphanHtml}</div>`;
   }
-  window.rerunVerification = rerunVerification;
+
+  // ── Collapsible section accordions ────────────────────────────────────────
+  // Turns every .info-card in the detail pane into a collapsible section (same UX
+  // as the Website compliance accordion): collapsed by default, any number may be
+  // open at once. Open/closed state lives in accordionState — keyed by a stable
+  // section id — so it SURVIVES re-renders, including the ~5s real-time refresh and
+  // the async OCR/website/audit fills, instead of snapping shut on every update.
+  const accordionState = {};   // sectionKey -> true (open)
+
+  function accKeyOf(titleText) {
+    return (titleText || '').replace(/\s*\(\d+\)\s*$/, '').replace(/[^\w]+/g, ' ')
+      .trim().toLowerCase().replace(/\s+/g, '_') || 'section';
+  }
+
+  function enhanceAccordions(root) {
+    if (!root) return;
+    // The native Website-compliance <details>: just persist its state across renders.
+    root.querySelectorAll('details.website-acc:not([data-acc-ready])').forEach(d => {
+      d.setAttribute('data-acc-ready', '1');
+      d.open = accordionState['website_compliance'] === true;
+      d.addEventListener('toggle', () => { accordionState['website_compliance'] = d.open; });
+    });
+    // Every .info-card with a direct title → a collapsible section.
+    root.querySelectorAll('.info-card:not([data-acc-ready])').forEach(card => {
+      const title = card.querySelector(':scope > .info-card-title');
+      if (!title) return;                                  // e.g. website-acc (title in <summary>)
+      card.setAttribute('data-acc-ready', '1');
+      card.classList.add('acc-section');
+      const key = card.getAttribute('data-acc') || accKeyOf(title.textContent);
+      card.setAttribute('data-acc', key);
+      title.classList.add('acc-header');
+      // wrap existing title content so the chevron sits opposite it
+      const tText = document.createElement('span'); tText.className = 'acc-title-text';
+      while (title.firstChild) tText.appendChild(title.firstChild);
+      title.appendChild(tText);
+      const chev = document.createElement('span'); chev.className = 'acc-chevron'; chev.textContent = '▸';
+      title.appendChild(chev);
+      // move everything after the title into an animatable body
+      const body = document.createElement('div'); body.className = 'acc-body';
+      const inner = document.createElement('div'); inner.className = 'acc-body-inner';
+      let n = title.nextSibling;
+      while (n) { const nx = n.nextSibling; inner.appendChild(n); n = nx; }
+      body.appendChild(inner); card.appendChild(body);
+      // collapsed by default; restore any remembered state; wire the toggle
+      card.classList.toggle('acc-open', accordionState[key] === true);
+      title.addEventListener('click', () => {
+        const open = !card.classList.contains('acc-open');
+        card.classList.toggle('acc-open', open);
+        accordionState[key] = open;
+      });
+    });
+  }
+
+  // Update a section's header record count (e.g. "OCR log (19)") without disturbing
+  // its expanded/collapsed state. Safe to call after an async fill.
+  function setAccordionCount(key, count) {
+    const card = document.querySelector(`#detail-pane .acc-section[data-acc="${key}"]`);
+    const tText = card?.querySelector(':scope > .acc-header > .acc-title-text');
+    if (!tText) return;
+    let badge = tText.querySelector('.acc-count');
+    if (count == null) { if (badge) badge.remove(); return; }
+    if (!badge) { badge = document.createElement('span'); badge.className = 'acc-count'; tText.appendChild(badge); }
+    badge.textContent = `(${count})`;
+  }
+
+  // ── Phase 2 #4: categorized stage timeline (Waiting/Running/Completed/Failed) ──
+  function computeStages(a) {
+    const vs = a.verification_status || '';
+    const sales = getLatestSalesStatus(a.id);
+    const ag = a.agreement_status || 'not_started';
+    const kycApproved = a.status === 'approved';
+    const verifDone = ['pass', 'manual_review', 'reject'].includes(vs);
+    const verifying = vs === 'verifying';
+    const legalStates = ['not_started', 'draft_sent', 'feedback_given', 'legal_responded', 'draft_generated'];
+    const postApproval = ['approved_by_merchant', 'dispatched', 'signed_uploaded', 'live_requested', 'live'];
+    const s = (state) => state;
+    return [
+      { key: 'Application', state: 'done' },
+      { key: 'OCR', state: verifying ? 'current' : (vs === 'error' ? 'failed' : verifDone ? 'done' : 'waiting') },
+      { key: 'Website', state: verifying ? 'current' : (verifDone ? 'done' : 'waiting') },
+      { key: 'AI Verification', state: verifying ? 'current' : (vs === 'pass' ? 'done' : (vs === 'reject' || vs === 'error') ? 'failed' : vs === 'manual_review' ? (a.status === 'declined' ? 'failed' : 'done') : 'waiting') },
+      { key: 'Sales', state: !kycApproved ? 'waiting' : (sales === 'not_started' ? 'current' : sales === 'rejected' ? 'failed' : 'done') },
+      { key: 'Sales Head', state: !kycApproved ? 'waiting' : (sales === 'pending' ? 'current' : sales === 'approved' ? 'done' : sales === 'rejected' ? 'failed' : 'waiting') },
+      { key: 'Legal', state: !(kycApproved && sales === 'approved') ? 'waiting' : (postApproval.includes(ag) ? 'done' : legalStates.includes(ag) ? 'current' : 'waiting') },
+      { key: 'Agreement', state: ['dispatched', 'signed_uploaded', 'live_requested', 'live'].includes(ag) ? 'done' : ['draft_generated', 'approved_by_merchant'].includes(ag) ? 'current' : 'waiting' },
+      { key: 'Completed', state: ag === 'live' ? 'done' : ag === 'live_requested' ? 'current' : 'waiting' },
+    ];
+  }
+  const STAGE_ICON = { done: '✓', current: '●', failed: '✕', waiting: '○' };
+  function renderStageTracker(a) {
+    const stages = computeStages(a);
+    return `<div class="stage-tracker">${stages.map(s => `
+      <div class="stage-node stage-${s.state}" title="${s.key}: ${s.state}">
+        <span class="stage-dot">${STAGE_ICON[s.state]}</span>
+        <span class="stage-label">${s.key}</span>
+      </div>`).join('<span class="stage-sep"></span>')}</div>`;
+  }
+
+  // Phase 2 #6: skeleton placeholders (replace bare spinners).
+  function skeletonList(n = 6) {
+    return Array.from({ length: n }).map(() => `<div class="skel-item"><div class="skel skel-line" style="width:60%"></div><div class="skel skel-line" style="width:40%;height:10px;margin-bottom:0"></div></div>`).join('');
+  }
+  function skeletonDetail() {
+    return `<div class="skel skel-line" style="width:45%;height:22px;margin:4px 0 16px"></div>` +
+      Array.from({ length: 4 }).map(() => `<div class="skel-card"><div class="skel skel-line" style="width:30%"></div><div class="skel skel-line" style="width:80%"></div><div class="skel skel-line" style="width:65%;margin-bottom:0"></div></div>`).join('');
+  }
+
+  // Phase 2 #10: generic confirmation dialog for destructive actions. Returns a Promise<boolean>.
+  function confirmAction({ title = 'Are you sure?', message = '', confirmLabel = 'Confirm', danger = true } = {}) {
+    return new Promise((resolve) => {
+      const ov = document.createElement('div');
+      ov.className = 'modal-overlay';
+      ov.innerHTML = `<div class="modal" style="max-width:420px;">
+        <h3>${esc(title)}</h3>
+        <div class="modal-sub">${esc(message)}</div>
+        <div class="modal-actions">
+          <button class="modal-cancel" data-act="cancel">Cancel</button>
+          <button class="${danger ? 'modal-confirm' : 'btn-approve'}" data-act="ok">${esc(confirmLabel)}</button>
+        </div></div>`;
+      const done = (v) => { ov.remove(); resolve(v); };
+      ov.addEventListener('click', (e) => {
+        if (e.target === ov || e.target.dataset.act === 'cancel') done(false);
+        else if (e.target.dataset.act === 'ok') done(true);
+      });
+      document.body.appendChild(ov);
+    });
+  }
 
   function renderDetail(a, files) {
     const pane = document.getElementById('detail-pane');
@@ -967,10 +1516,12 @@
       <div class="detail-header">
         <div class="detail-header-left">
           <h2>${esc(a.business_name)}</h2>
-          <p>Submitted ${formatDateFull(a.created_at)} · ${formatType(a.business_type)}</p>
+          <p>${a.id ? `App ID: ${esc(a.id)} · ` : ''}Submitted ${formatDateFull(a.created_at)} · ${formatType(a.business_type)}</p>
         </div>
-        <div class="status-badge badge-${a.status}">${statusIcon(a.status)} ${capitalize(a.status)}</div>
+        <div class="status-badge badge-${a.status}">${statusIcon(a.status)} ${statusLabel(a.status)}</div>
       </div>
+
+      ${renderStageTracker(a)}
 
       ${a.reviewed_at ? `
         <div class="reviewed-box">
@@ -978,87 +1529,141 @@
           ${a.reviewer_notes ? ` · "${esc(a.reviewer_notes)}"` : ''}
         </div>` : ''}
 
-      ${USER_ROLE === 'admin' && a.status !== 'approved' ? (isPending ? `
+      ${canActKyc() && a.status !== 'approved' ? (isPending ? `
         <div class="action-row">
-          <button class="btn-approve" onclick="updateStatus('${a.id}','approved')">✓ Approve KYC</button>
-          <button class="btn-decline" onclick="openDeclineModal('${a.id}')">✗ Decline</button>
+          <button class="btn-approve" onclick="updateStatus('${a.id}','approved')">✓ Approve</button>
+          <button class="btn-discrepancy" onclick="openDeclineModal('${a.id}')">⚠ Discrepancy</button>
+          <button class="btn-decline" onclick="openRejectModal('${a.id}')">✗ Decline</button>
           <button class="btn-external" onclick="openExternalModal('${a.id}')">📤 Sent to External</button>
         </div>` : `
         <div class="action-row">
           <button class="btn-approve" onclick="updateStatus('${a.id}','approved')">✓ Approve</button>
-          <button class="btn-decline" onclick="openDeclineModal('${a.id}')">✗ Decline again</button>
+          <button class="btn-discrepancy" onclick="openDeclineModal('${a.id}')">⚠ Discrepancy again</button>
+          <button class="btn-decline" onclick="openRejectModal('${a.id}')">✗ Decline</button>
         </div>`) : ''}
-
-      <!-- Filled asynchronously by loadVerification(); sits directly above the
-           documents so a reviewer sees the automated read before the raw files. -->
-      <div id="verification-slot"></div>
 
       ${a.status === 'approved' ? renderAgreementCard(a) : ''}
 
-      ${(USER_ROLE === 'sales' || USER_ROLE === 'sales_head' || USER_ROLE === 'admin' || USER_ROLE === 'manager') ? renderSalesCard(a) : ''}
+      ${renderSalesCard(a)}
 
+      <!-- Company Details — the complete merchant onboarding record (primary section). -->
       <div class="info-card">
-        <div class="info-card-title">Business information</div>
+        <div class="info-card-title">Company details</div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 8px;">Company</div>
         <div class="info-grid">
-          <div class="info-item"><label>Business name</label><span class="val">${esc(a.business_name)}</span></div>
+          <div class="info-item"><label>Company / legal name</label><span class="val">${esc(a.business_name || '—')}</span></div>
+          <div class="info-item"><label>Short name</label><span class="val">${esc(a.short_name || '—')}</span></div>
           <div class="info-item"><label>Business type</label><span class="val">${formatType(a.business_type)}</span></div>
-          <div class="info-item"><label>Category</label><span class="val">${esc(a.business_category)}${a.mcc_code ? ` <span style="color:var(--gray-500);font-weight:400;">(MCC: ${esc(a.mcc_code)})</span>` : ''}</span></div>
-          <div class="info-item"><label>Monthly volume</label><span class="val">${esc(a.monthly_volume)}</span></div>
+          <div class="info-item"><label>Nature</label><span class="val">${esc(a.nature_of_business || a.nature_of_business_other || '—')}</span></div>
+          <div class="info-item"><label>Registration number</label><span class="val">${esc(a.registration_number || '—')}</span></div>
+          <div class="info-item"><label>Registration authority</label><span class="val">${esc(a.registration_authority || '—')}</span></div>
+          <div class="info-item"><label>Place of incorporation</label><span class="val">${esc(a.place_of_incorporation || '—')}</span></div>
+          <div class="info-item"><label>Date of incorporation</label><span class="val">${a.date_of_incorporation ? formatDateFull(a.date_of_incorporation) : '—'}</span></div>
+          <div class="info-item"><label>Website / App URL</label><span class="val">${a.website_url ? `<a href="${esc(a.website_url)}" target="_blank">${esc(a.website_url)}</a>` : '—'}</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:16px 0 8px;border-top:1px solid var(--gray-200);padding-top:14px;">Tax</div>
+        <div class="info-grid">
           <div class="info-item"><label>NTN</label><span class="val">${esc(a.ntn || '—')}</span></div>
-          <div class="info-item"><label>Website / App URL</label><span class="val"><a href="${esc(a.website_url)}" target="_blank">${esc(a.website_url)}</a></span></div>
+          <div class="info-item"><label>Filer status</label><span class="val">${a.filer_status === 'filer' ? 'Filer' : a.filer_status === 'non_filer' ? 'Non-Filer' : '—'}</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:16px 0 8px;border-top:1px solid var(--gray-200);padding-top:14px;">Addresses</div>
+        <div class="info-grid">
+          <div class="info-item"><label>Registered address (per NTN)</label><span class="val">${esc(a.head_office_address || '—')}</span></div>
+          <div class="info-item"><label>Outlet address</label><span class="val">${esc(a.outlet_address || '—')}</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:16px 0 8px;border-top:1px solid var(--gray-200);padding-top:14px;">Sales</div>
+        <div class="info-grid">
+          <div class="info-item"><label>Annual sales</label><span class="val">${a.annual_sales != null && a.annual_sales !== '' ? esc(String(a.annual_sales)) : '—'}</span></div>
+          <div class="info-item"><label>Monthly sales</label><span class="val">${a.monthly_sales != null && a.monthly_sales !== '' ? esc(String(a.monthly_sales)) : '—'}</span></div>
+          <div class="info-item"><label>Average ticket size</label><span class="val">${a.average_transaction != null && a.average_transaction !== '' ? esc(String(a.average_transaction)) : '—'}</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:16px 0 8px;border-top:1px solid var(--gray-200);padding-top:14px;">Banking</div>
+        <div class="info-grid">
+          <div class="info-item"><label>Settlement bank</label><span class="val">${esc(a.settlement_bank_name || a.bank_name || '—')}</span></div>
+          <div class="info-item"><label>Account title</label><span class="val">${esc(a.account_title || a.settlement_account_title || '—')}</span></div>
+          <div class="info-item"><label>IBAN / account number</label><span class="val">${esc(a.iban || a.settlement_account_number || '—')}</span></div>
+          <div class="info-item"><label>Branch</label><span class="val">${esc(a.branch_name || '—')}${a.branch_code ? ' (' + esc(a.branch_code) + ')' : ''}</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:16px 0 8px;border-top:1px solid var(--gray-200);padding-top:14px;">Business</div>
+        <div class="info-grid">
+          <div class="info-item"><label>Goods or services</label><span class="val">${capitalize(a.goods_or_services || '—')}</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:16px 0 8px;border-top:1px solid var(--gray-200);padding-top:14px;">Contact</div>
+        <div class="info-grid">
+          <div class="info-item"><label>Document contact email</label><span class="val">${esc(a.document_contact_email || '—')}</span></div>
         </div>
       </div>
+
+      <div class="info-card">
+        <div class="info-card-title">Ultimate Beneficial Owners (${(a.ubos||[]).length})</div>
+        <div style="font-size:12px;color:var(--gray-500);margin-bottom:10px;">Merchant-entered: Name, CNIC, Email, Phone. OCR-populated identity fields are badged.</div>
+        ${(a.ubos||[]).length ? (a.ubos||[]).map((u,i) => `
+          <div style="border:1px solid var(--gray-200);border-radius:10px;padding:12px;margin-bottom:10px;">
+            <div style="font-weight:700;margin-bottom:8px;">👤 UBO ${i+1}: ${esc(u.Name || u.name || '—')}${u._source ? ' <span style="font-size:11px;color:var(--gray-500);font-weight:500;">(from legacy list)</span>' : ''}</div>
+            <div class="info-grid">
+              <div class="info-item"><label>CNIC</label><span class="val">${esc(u.Cnic || u.cnic || '—')}</span></div>
+              <div class="info-item"><label>Email</label><span class="val">${esc(u.Email || u.email || '—')}</span></div>
+              <div class="info-item"><label>Phone</label><span class="val">${esc(u.Phone || u.phone || '—')}</span></div>
+              ${ocrField('Father name', u.FatherName)}
+              ${ocrField('Gender', u.Gender)}
+              ${ocrField('Date of birth', u.DateOfBirth, true)}
+              ${ocrField('CNIC issue', u.IssueDate, true)}
+              ${ocrField('CNIC expiry', u.ExpiryDate, true)}
+              ${ocrField('Nationality', u.Nationality)}
+              ${ocrField('Residential address', u.ResidentialAddress)}
+              ${ocrField('Place of stay', u.PlaceOfStay)}
+            </div>
+          </div>`).join('') : '<div style="font-size:13px;color:var(--gray-500);">No UBOs recorded.</div>'}
+      </div>
+
+      ${(() => {
+        const roster = a.directors || [];
+        const isPartner = (d) => String(d.position || '').toLowerCase().startsWith('part');
+        const dirs = roster.filter(d => !isPartner(d));
+        const parts = roster.filter(isPartner);
+        if (!roster.length) return '';
+        const rows = (list) => list.map(p => `<div class="info-item"><label>${esc(p.name || '—')}</label><span class="val">${esc(p.cnic || '')}${p.position ? ` · ${esc(p.position)}` : ''}</span></div>`).join('');
+        return `<div class="info-card">
+          <div class="info-card-title">Directors &amp; Partners (${roster.length})</div>
+          ${dirs.length ? `<div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 8px;">Directors</div><div class="info-grid">${rows(dirs)}</div>` : ''}
+          ${parts.length ? `<div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin:14px 0 8px;">Partners</div><div class="info-grid">${rows(parts)}</div>` : ''}
+        </div>`;
+      })()}
 
       <div class="info-card">
         <div class="info-card-title">Contact information</div>
-        <div class="info-grid">
-          <div class="info-item"><label>Contact person</label><span class="val">${esc(a.contact_name)}</span></div>
-          <div class="info-item"><label>Designation</label><span class="val">${esc(a.designation || '—')}</span></div>
-          <div class="info-item"><label>Email</label><span class="val"><a href="mailto:${esc(a.email)}">${esc(a.email)}</a></span></div>
-          <div class="info-item"><label>Phone</label><span class="val">${esc(a.phone)}</span></div>
-        </div>
+        ${((a.pocs && a.pocs.length) ? a.pocs : ((a.contact_name || a.email || a.phone) ? [{name:a.contact_name,designation:a.designation,email:a.email,phone:a.phone}] : [])).map((c,i) => `
+          <div style="${i>0 ? 'border-top:1px solid var(--gray-200);padding-top:12px;margin-top:12px;' : ''}">
+            <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">${i===0 ? 'Primary contact' : 'Contact ' + (i+1)}</div>
+            <div class="info-grid">
+              <div class="info-item"><label>Name</label><span class="val">${esc(c.Name||c.name||'—')}</span></div>
+              <div class="info-item"><label>Role</label><span class="val">${esc(c.Designation||c.designation||'—')}</span></div>
+              <div class="info-item"><label>Email</label><span class="val">${(c.Email||c.email) ? `<a href="mailto:${esc(c.Email||c.email)}">${esc(c.Email||c.email)}</a>` : '—'}</span></div>
+              <div class="info-item"><label>Phone</label><span class="val">${esc(c.Phone||c.phone||'—')}</span></div>
+            </div>
+          </div>`).join('') || '<div style="font-size:13px;color:var(--gray-500);">No contacts recorded.</div>'}
       </div>
 
-      <div class="info-card">
-        <div class="info-card-title">Business address</div>
-        <div class="info-grid">
-          <div class="info-item"><label>Street address</label><span class="val">${esc(a.address)}</span></div>
-          <div class="info-item"><label>City</label><span class="val">${esc(a.city)}</span></div>
-          <div class="info-item"><label>Province</label><span class="val">${esc(a.province)}</span></div>
-        </div>
-      </div>
-
-      <div class="info-card">
-        <div class="info-card-title">Ownership & settlement details</div>
-        <div class="info-grid" style="margin-bottom: ${ (a.ubo_list||[]).length ? '12px' : '0'};">
-          <div class="info-item"><label>Settlement bank</label><span class="val">${esc(a.settlement_bank_name || '—')}</span></div>
-          <div class="info-item"><label>Account title</label><span class="val">${esc(a.settlement_account_title || '—')}</span></div>
-          <div class="info-item"><label>Account number / IBAN</label><span class="val">${esc(a.settlement_account_number || '—')}</span></div>
-          <div class="info-item"><label>Filer status</label><span class="val">${a.filer_status === 'filer' ? 'Filer' : a.filer_status === 'non_filer' ? 'Non-Filer' : '—'}</span></div>
-          <div class="info-item"><label>Goods or services</label><span class="val">${capitalize(a.goods_or_services || '—')}</span></div>
-        </div>
-        ${(a.ubo_list||[]).length ? `
-        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;border-top:1px solid var(--gray-200);padding-top:12px;">Ultimate Beneficial Owners (${a.ubo_list.length})</div>
-        <div class="doc-list">
-          ${a.ubo_list.map(u => `
-            <div class="doc-item">
-              <div class="doc-item-left">
-                <div class="doc-icon">👤</div>
-                <div>
-                  <div class="doc-name">${esc(u.name)}</div>
-                  <div class="doc-type">CNIC: ${esc(u.cnic)}</div>
-                </div>
-              </div>
-            </div>`).join('')}
-        </div>` : '<div style="font-size:13px;color:var(--gray-500);">No UBOs recorded.</div>'}
-      </div>
 
       <div class="info-card">
         <div class="info-card-title">Uploaded documents (${files.length})</div>
         ${files.length === 0
-          ? '<div style="font-size:13px;color:var(--gray-500);">No documents uploaded or folder not found.</div>'
+          ? `<div style="font-size:13px;color:${lastFileListError ? 'var(--red)' : 'var(--gray-500)'};">
+              ${lastFileListError ? `Document list unavailable: ${esc(lastFileListError)}` : 'No documents uploaded or folder not found.'}
+            </div>`
           : `<div class="doc-list">${renderDocuments(files, a)}</div>`}
-        ${files.length > 0 && (USER_ROLE === 'admin' || USER_ROLE === 'legal') ? `
+        <div style="font-size:12px;color:var(--gray-500);margin-top:10px;">
+          Requested app: <strong>${esc(a.id || '')}</strong> · Files loaded: ${files.length} · Error: ${esc(lastFileListError || 'none')}
+        </div>
+        ${lastFileListDebug ? `<div style="font-size:12px;color:var(--gray-500);margin-top:4px;">Upload folder exists: <strong>${lastFileListDebug.appDirExists ? 'yes' : 'no'}</strong> · Path: ${esc(lastFileListDebug.appDir || '')}</div>` : ''}
+        ${files.length > 0 ? `
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
           <button class="save-notes-btn" onclick="downloadDocList('${a.id}')">⬇ Download document list (CSV)</button>
           <button class="save-notes-btn" id="zip-download-btn" onclick="downloadAllAsZip('${a.id}','${esc(a.business_name)}')">📦 Download all files (ZIP)</button>
@@ -1066,20 +1671,32 @@
         <div id="zip-download-status" style="font-size:12px;color:var(--gray-500);margin-top:6px;"></div>` : ''}
       </div>
 
-      ${USER_ROLE === 'admin' ? `
+      <!-- OCR extraction log — filled asynchronously by loadOcrLog(). -->
+      <div id="ocr-log-slot"><div class="info-card"><div class="info-card-title">🔎 OCR log</div><div class="loading-wrap"><div class="spinner"></div> Loading OCR results…</div></div></div>
+
+      <!-- Website crawling review — collapsible, filled by loadOcrLog() → renderWebsiteReview(). -->
+      <div id="website-log-slot"></div>
+
+      <!-- Reviewer notes: visible to all roles; only admin (KYC reviewer) can edit/save. -->
       <div class="info-card">
         <div class="info-card-title">Reviewer notes</div>
-        <textarea class="notes-area" id="notes-area" placeholder="Add internal notes about this application…">${esc(a.reviewer_notes || '')}</textarea>
+        ${USER_ROLE === 'admin' ? `
+        <textarea class="notes-area" id="notes-area" placeholder="Add internal notes about this application…" oninput="autosaveNotes('${a.id}')">${esc(a.reviewer_notes || '')}</textarea>
         <button class="save-notes-btn" onclick="saveNotes('${a.id}')">Save notes</button>
-      </div>` : ''}
+        <span id="notes-autosave" style="font-size:11px;color:var(--text-faint);margin-left:8px;"></span>`
+        : `<div style="font-size:13px;color:var(--gray-700);white-space:pre-wrap;">${a.reviewer_notes ? esc(a.reviewer_notes) : '<span style="color:var(--gray-500);">No reviewer notes.</span>'}</div>`}
+      </div>
 
       <div class="info-card">
         <div class="info-card-title">📜 Audit log</div>
         <div id="audit-log-container"><div class="loading-wrap"><div class="spinner"></div> Loading history…</div></div>
       </div>
     `;
+    enhanceAccordions(pane);            // collapse every section (state preserved across re-renders)
     loadAuditLog(a.id);
+    loadOcrLog(a.id);
     initSalesFormRows(a.id);
+    loadAgreementVersions(a.id);
   }
 
   function initSalesFormRows(applicationId) {
@@ -1104,30 +1721,52 @@
       const events = await res.json();
       if (!events.length) {
         container.innerHTML = '<div style="font-size:13px;color:var(--gray-500);">No audit events recorded yet.</div>';
+        setAccordionCount('audit_log', 0);
         return;
       }
       container.innerHTML = renderAuditTimeline(events);
+      setAccordionCount('audit_log', container.querySelectorAll('.feedback-msg').length);
     } catch(e) {
       container.innerHTML = '<div style="font-size:13px;color:var(--red);">Failed to load audit log.</div>';
     }
   }
 
+  // The audit timeline shows ONLY the high-level pipeline milestones. Everything
+  // else (lifecycle/admin events, internal processing) is filtered out so reviewers
+  // see a concise submission → OCR → website story. Add a type here to surface it.
   const AUDIT_EVENT_LABELS = {
-    kyc_submitted: { icon: '📝', label: 'KYC application submitted' },
-    kyc_approved: { icon: '✅', label: 'KYC approved' },
-    kyc_declined: { icon: '❌', label: 'KYC declined' },
-    documents_resubmitted: { icon: '🔄', label: 'Documents resubmitted' },
-    agreement_approved_by_merchant: { icon: '📝', label: 'Draft agreement approved by merchant' },
-    agreement_feedback_submitted: { icon: '💬', label: 'Merchant submitted feedback on agreement' },
-    legal_responded_to_feedback: { icon: '💬', label: 'Legal responded to feedback' },
-    agreement_dispatched: { icon: '📦', label: 'Agreement dispatched for signing' },
-    signed_agreement_uploaded: { icon: '✍️', label: 'Signed agreement uploaded' },
-    golive_requested: { icon: '🚀', label: 'Go-live requested by merchant' },
-    merchant_marked_live: { icon: '🎉', label: 'Merchant marked live' },
-    sent_to_external: { icon: '📤', label: 'KYC sent to external partner' },
-    sales_submission_created: { icon: '💼', label: 'Sales submission created' },
-    sales_submission_approved: { icon: '✅', label: 'Sales submission approved' },
-    sales_submission_rejected: { icon: '❌', label: 'Sales submission rejected' },
+    kyc_submitted:          { icon: '📝', label: 'KYC application submitted' },
+    ocr_started:            { icon: '🔍', label: 'OCR started' },
+    ocr_completed:          { icon: '✅', label: 'OCR completed' },
+    ocr_failed:             { icon: '❌', label: 'OCR failed' },
+    website_started:        { icon: '🌐', label: 'Website crawling started' },
+    website_completed:      { icon: '✅', label: 'Website crawling completed' },
+    website_failed:         { icon: '❌', label: 'Website crawling failed' },
+    // Correction cycle + decision (append-only — every cycle stays in history).
+    kyc_declined:           { icon: '📩', label: 'Discrepancy raised' },
+    kyc_rejected:           { icon: '⛔', label: 'Application declined (rejected)' },
+    documents_resubmitted:  { icon: '🔄', label: 'Merchant uploaded corrections' },
+    new_ocr_cycle:          { icon: '🔁', label: 'New OCR cycle' },
+    kyc_approved:           { icon: '🎉', label: 'KYC approved' },
+    integration_submitted:  { icon: '🔌', label: 'Integration details submitted' },
+    // Sales → Sales Head → Legal workflow transitions (append-only).
+    assigned_to_sales:      { icon: '➡️', label: 'Assigned to Sales' },
+    sales_submitted:        { icon: '💼', label: 'Sales submitted to Sales Head' },
+    sales_resubmitted:      { icon: '🔁', label: 'Sales resubmitted to Sales Head' },
+    sales_head_edited:      { icon: '✏️', label: 'Sales Head edited sales data' },
+    sales_head_approved:    { icon: '✅', label: 'Sales Head approved' },
+    sales_head_rejected:    { icon: '↩️', label: 'Sales Head rejected' },
+    returned_to_sales:      { icon: '↩️', label: 'Returned to Sales' },
+    assigned_to_legal:      { icon: '⚖️', label: 'Assigned to Legal' },
+    // Legal / agreement + go-live milestones (previously written but not surfaced).
+    agreement_generated:        { icon: '📄', label: 'Agreement draft generated' },
+    agreement_approved_by_merchant: { icon: '✅', label: 'Merchant approved the draft' },
+    agreement_feedback_submitted:   { icon: '💬', label: 'Merchant submitted feedback' },
+    legal_responded_to_feedback:    { icon: '⚖️', label: 'Legal responded to feedback' },
+    agreement_dispatched:       { icon: '📦', label: 'Agreement dispatched' },
+    signed_agreement_uploaded:  { icon: '📤', label: 'Signed agreement uploaded' },
+    merchant_marked_live:       { icon: '🚀', label: 'Merchant marked Live' },
+    sent_to_external:           { icon: '📤', label: 'Sent to external review' },
   };
 
   function actorRoleBadge(role) {
@@ -1135,17 +1774,23 @@
       merchant: '<span class="doc-badge" style="background:#E8F0FE;color:#0C447C;">Merchant</span>',
       admin: '<span class="doc-badge" style="background:#EEEDFE;color:#3C3489;">Admin</span>',
       legal: '<span class="doc-badge" style="background:#FAEEDA;color:#633806;">Legal</span>',
+      sales: '<span class="doc-badge" style="background:#E6F4EA;color:#1E4620;">Sales</span>',
+      sales_head: '<span class="doc-badge" style="background:#DCF0E4;color:#0B3D1E;">Sales Head</span>',
+      manager: '<span class="doc-badge" style="background:#F1F3F5;color:#343A40;">Manager</span>',
       system: '<span class="doc-badge" style="background:#F1F3F5;color:#495057;">System</span>',
     };
     return map[role] || '';
   }
 
   function renderAuditTimeline(events) {
-    return `<div class="feedback-thread" style="margin-top:0;">` + events.map((e, i) => {
-      const meta = AUDIT_EVENT_LABELS[e.event_type] || { icon: '•', label: e.event_type };
+    // Milestones only — drop every event type not in AUDIT_EVENT_LABELS.
+    const shown = events.filter(e => AUDIT_EVENT_LABELS[e.event_type]);
+    if (!shown.length) return '<div style="font-size:13px;color:var(--gray-500);">No milestones recorded yet.</div>';
+    return `<div class="feedback-thread" style="margin-top:0;">` + shown.map((e, i) => {
+      const meta = AUDIT_EVENT_LABELS[e.event_type];
       let timeSincePrev = '';
       if (i > 0) {
-        const diffMs = new Date(e.created_at) - new Date(events[i-1].created_at);
+        const diffMs = parseUTC(e.created_at) - parseUTC(shown[i-1].created_at);
         timeSincePrev = `<span style="color:var(--gray-400);font-size:11px;margin-left:8px;">(+${formatDuration(diffMs)})</span>`;
       }
       let detailLine = '';
@@ -1180,7 +1825,6 @@
   function renderAgreementCard(a) {
     const agStatus = a.agreement_status || 'not_started';
     const feedback = a.agreement_feedback || [];
-    const isLegal = USER_ROLE === 'legal';
 
     const feedbackThread = feedback.length > 0 ? `
       <div class="feedback-thread" style="margin-bottom:14px;">
@@ -1191,42 +1835,68 @@
           </div>`).join('')}
       </div>` : '';
 
+    // Phase-1 automated flow: Generate → Download → Dispatch → Upload signed.
+    // Legal — or Admin viewing the Legal department — can act; everyone else sees
+    // a read-only status + history.
+    const canAct = canActLegal();
+    const hasAgreement = !!a.agreement_version;
+    window.__agrDownloaded = window.__agrDownloaded || {};
+    const downloaded = !!window.__agrDownloaded[a.id];
     let actionBlock = '';
 
-    if (isLegal) {
-      if (agStatus === 'feedback_given') {
-        actionBlock = `
-          <textarea class="notes-area" id="legal-reply-text" placeholder="Respond to merchant's feedback…" style="margin-bottom:8px;"></textarea>
-          <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">Optionally attach a revised draft agreement reflecting the requested changes:</div>
-          <input type="file" id="revised-draft-input" accept=".pdf" style="font-size:13px;margin-bottom:10px;"/>
-          <br/>
-          <button class="btn-approve" onclick="respondToFeedback('${a.id}')">Send response</button>
-        `;
-      } else if (agStatus === 'legal_responded') {
-        actionBlock = `<div style="font-size:13px;color:var(--gray-500);">Response sent. Waiting for merchant to review and approve the draft before account creation can proceed.</div>`;
-      } else if (agStatus === 'approved_by_merchant') {
-        actionBlock = `
-          <div style="font-size:13px;color:var(--green);font-weight:600;margin-bottom:6px;">✓ Merchant approved the draft agreement</div>
-          <div style="font-size:13px;color:var(--gray-600);margin-bottom:10px;">Prepare the final agreement and send it for signing. Mark it dispatched once sent (courier/in-person).</div>
-          <input type="text" id="tracking-link-input" placeholder="Tracking link (optional)" style="width:100%;border:1px solid var(--gray-300);border-radius:var(--radius);padding:9px 12px;font-size:13px;font-family:inherit;margin-bottom:10px;"/>
-          <button class="btn-approve" onclick="markDispatched('${a.id}')">📦 Mark as dispatched</button>
-        `;
-      } else if (agStatus === 'dispatched') {
-        actionBlock = `
-          <div style="font-size:13px;color:var(--green);font-weight:600;margin-bottom:6px;">✓ Agreement dispatched${a.tracking_link ? ` — <a href="${esc(a.tracking_link)}" target="_blank" style="color:var(--accent);">tracking link</a>` : ''}</div>
-          <div style="font-size:13px;color:var(--gray-600);margin-bottom:10px;">Once the signed copy is received back, upload it here.</div>
-          <div class="file-upload-wrap" id="signed-upload-wrap">
-            <input type="file" id="signed-agreement-input" accept=".pdf" style="display:none;" onchange="handleSignedUpload(this,'${a.id}')"/>
-            <button class="btn-approve" onclick="document.getElementById('signed-agreement-input').click()">📤 Upload signed agreement (PDF)</button>
-          </div>
-          <div id="signed-upload-status" style="font-size:12px;color:var(--gray-500);margin-top:8px;"></div>
-        `;
-      } else if (agStatus === 'signed_uploaded' || agStatus === 'live_requested') {
-        actionBlock = `<div style="font-size:13px;color:var(--green);">✓ Signed agreement uploaded. Merchant has been notified.</div>`;
-      } else {
-        actionBlock = `<div style="font-size:13px;color:var(--gray-500);">Waiting for merchant to review the draft agreement.</div>`;
+    if (canAct) {
+      // Step 1 — one-click generate / regenerate (each is a new preserved version).
+      actionBlock += `
+        <div style="font-size:13px;color:var(--gray-600);margin-bottom:8px;">Auto-generated from onboarding + sales data. Each generation is a new version; previous versions are preserved.</div>
+        <button class="btn-approve" onclick="generateAgreement('${a.id}')">📝 ${hasAgreement ? 'Regenerate agreement' : 'Generate agreement'}</button>
+        <span id="gen-status" style="font-size:12px;color:var(--gray-500);margin-left:8px;"></span>`;
+
+      // HARD GATE: Legal cannot download / dispatch / add a tracking link until the
+      // MERCHANT approves the draft. Until then, show a waiting notice.
+      const merchantApproved = ['approved_by_merchant','dispatched','signed_uploaded','live_requested','live'].includes(agStatus);
+      if (hasAgreement && !merchantApproved) {
+        actionBlock += `<div style="margin-top:12px;padding:12px 14px;border:1px solid var(--amber-border);background:var(--amber-light);border-radius:10px;font-size:13px;color:var(--amber);font-weight:600;">⏳ Waiting for Merchant Draft Approval</div>
+          <div style="font-size:12px;color:var(--gray-500);margin-top:6px;">Download, dispatch and tracking unlock once the merchant approves the draft. You can still regenerate the draft above (e.g. after feedback).</div>`;
       }
+      if (hasAgreement && merchantApproved) {
+        // Step 2 — download the .docx (enabled once merchant-approved).
+        actionBlock += `
+          <div style="margin-top:10px;">
+            <button class="save-notes-btn" onclick="downloadAgreement('${a.id}')">⬇ Download agreement — v${a.agreement_version} (.docx)</button>
+          </div>`;
+
+        // Step 3 — dispatch (revealed after download).
+        if (agStatus !== 'dispatched' && agStatus !== 'signed_uploaded') {
+          actionBlock += downloaded ? `
+            <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px;">
+              <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Courier / Tracking Link</div>
+              <input type="text" id="courier-input" placeholder="Courier name (optional)" style="width:100%;border:1px solid var(--gray-300);border-radius:var(--radius);padding:9px 12px;font-size:13px;font-family:inherit;margin-bottom:8px;"/>
+              <input type="text" id="tracking-link-input" placeholder="Tracking URL / number" style="width:100%;border:1px solid var(--gray-300);border-radius:var(--radius);padding:9px 12px;font-size:13px;font-family:inherit;margin-bottom:10px;"/>
+              <button class="btn-approve" onclick="dispatchAgreement('${a.id}')">📦 Mark as Dispatched</button>
+            </div>`
+            : `<div style="font-size:12px;color:var(--gray-500);margin-top:8px;">Download the agreement to enable dispatch.</div>`;
+        }
+
+        // Step 4 — after dispatch, reveal signed-agreement upload.
+        if (agStatus === 'dispatched') {
+          actionBlock += `
+            <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px;">
+              <div style="font-size:13px;color:var(--green);font-weight:600;margin-bottom:6px;">✓ Dispatched${a.tracking_link ? ` — <a href="${esc(a.tracking_link)}" target="_blank" style="color:var(--accent);">tracking</a>` : ''}</div>
+              <div style="font-size:13px;color:var(--gray-600);margin-bottom:8px;">Upload the signed agreement when it is returned.</div>
+              <input type="file" id="signed-agreement-input" style="display:none;" onchange="handleSignedUpload(this,'${a.id}')"/>
+              <button class="btn-approve" onclick="document.getElementById('signed-agreement-input').click()">📤 Upload Signed Agreement</button>
+              <div id="signed-upload-status" style="font-size:12px;color:var(--gray-500);margin-top:8px;"></div>
+            </div>`;
+        }
+        if (agStatus === 'signed_uploaded') {
+          actionBlock += `<div style="margin-top:12px;font-size:13px;color:var(--green);font-weight:600;">✓ Signed agreement uploaded — merchant status updated.</div>`;
+        }
+      }
+    } else {
+      actionBlock = `<div style="font-size:13px;color:var(--gray-500);">${hasAgreement ? `Agreement v${a.agreement_version} generated (${formatAgreementStatus(agStatus)}).` : 'No agreement generated yet.'}</div>`;
     }
+    // Version history (loaded asynchronously into this container).
+    actionBlock += `<div id="agr-versions-${a.id}" style="margin-top:14px;"></div>`;
 
     // Go-live details shown to admin once requested
     let goLiveBlock = '';
@@ -1236,10 +1906,19 @@
           <div class="info-card-title" style="color:var(--amber);">🚀 Go-live request</div>
           <div class="info-grid">
             <div class="info-item"><label>Integration type</label><span class="val">${formatIntegration(a.integration_type)}</span></div>
-            ${a.success_redirect_url ? `<div class="info-item"><label>Success URL</label><span class="val">${esc(a.success_redirect_url)}</span></div>` : ''}
-            ${a.failure_redirect_url ? `<div class="info-item"><label>Failure URL</label><span class="val">${esc(a.failure_redirect_url)}</span></div>` : ''}
-            ${a.callback_url ? `<div class="info-item"><label>Callback URL</label><span class="val">${esc(a.callback_url)}</span></div>` : ''}
-            ${a.whitelist_ip ? `<div class="info-item"><label>Whitelist IP</label><span class="val">${esc(a.whitelist_ip)}</span></div>` : ''}
+            ${(() => {
+              const d = a.integration_details || {};
+              if (a.integration_type === 'api' || a.integration_type === 'pwa') {
+                const ips = d.allowed_ips || (a.whitelist_ip ? String(a.whitelist_ip).split(',').map(s=>s.trim()).filter(Boolean) : []);
+                return `${(d.callback_url || a.callback_url) ? `<div class="info-item"><label>Callback URL</label><span class="val">${esc(d.callback_url || a.callback_url)}</span></div>` : ''}
+                  ${ips.length ? `<div class="info-item"><label>Allowed IPs</label><span class="val">${ips.map(esc).join('<br>')}</span></div>` : ''}`;
+              }
+              if (a.integration_type && a.integration_type !== 'pwa') {
+                const live = d.live_website_url || a.live_website_url;
+                return live ? `<div class="info-item"><label>Live website</label><span class="val">${esc(live)}</span></div>` : '';
+              }
+              return '';
+            })()}
           </div>
           ${USER_ROLE === 'admin' && agStatus === 'live_requested' ? `<button class="btn-approve" style="margin-top:10px;" onclick="markLive('${a.id}')">Mark as Live (credentials shared)</button>` : ''}
           ${agStatus === 'live' ? `<div style="font-size:13px;color:var(--green);margin-top:8px;">✓ Marked live</div>` : ''}
@@ -1263,45 +1942,37 @@
   function renderSalesCard(a) {
     const subs = salesSubmissionsByApp[a.id] || [];
     const latest = subs[0]; // newest first
-    const isSales = USER_ROLE === 'sales';
-    const isSalesHead = USER_ROLE === 'sales_head';
-    const isReadOnlyViewer = USER_ROLE === 'admin' || USER_ROLE === 'manager';
+    // Capabilities: a real Sales / Sales Head user, OR an Admin viewing the Sales
+    // department (who inherits BOTH the Sales and Sales Head actions).
+    const canSales = canActSales();
+    const canSH = canActSalesHead();
 
     let body = '';
 
-    if (isSales) {
-      // Sales can submit fresh, or edit if their last submission was rejected
-      if (!latest || latest.status === 'rejected') {
-        if (latest && latest.status === 'rejected' && latest.rejection_comment) {
-          body += `<div class="flag" style="margin-bottom:14px;"><div class="flag-name">✗ Rejected by Sales Head</div><div class="flag-reason">${esc(latest.rejection_comment)}</div></div>`;
-        }
-        body += renderSalesForm(a.id, latest);
-      } else if (latest.status === 'pending') {
-        body += `<div style="font-size:13px;color:var(--amber);">⏳ Submitted — awaiting Sales Head approval.</div>`;
-        body += renderSalesSummary(latest, false);
-      } else if (latest.status === 'approved') {
-        body += `<div style="font-size:13px;color:var(--green);margin-bottom:10px;">✓ Approved by ${esc(latest.reviewed_by || 'Sales Head')} on ${formatDateFull(latest.reviewed_at)}</div>`;
-        body += renderSalesSummary(latest, false);
-        body += `<button class="btn-agree-feedback" style="margin-top:10px;" onclick="startNewSalesSubmission('${a.id}')">+ Add another submission</button>`;
+    if (!latest || latest.status === 'rejected') {
+      // Awaiting a (new/re-)submission — a Sales action.
+      if (latest && latest.status === 'rejected' && latest.rejection_comment) {
+        body += `<div class="flag" style="margin-bottom:14px;"><div class="flag-name">✗ Rejected by Sales Head</div><div class="flag-reason">${esc(latest.rejection_comment)}</div></div>`;
       }
-    } else if (isSalesHead) {
-      if (!latest) {
-        body = `<div style="font-size:13px;color:var(--gray-500);">No sales submission yet for this merchant.</div>`;
-      } else if (latest.status === 'pending') {
-        body += `<div style="font-size:12px;color:var(--gray-500);margin-bottom:10px;">Submitted by ${esc(latest.submitted_by || 'Sales')} on ${formatDateFull(latest.submitted_at)}. You can edit any field below before approving.</div>`;
-        body += renderSalesForm(a.id, latest, true);
-      } else if (latest.status === 'approved') {
-        body = `<div style="font-size:13px;color:var(--green);margin-bottom:10px;">✓ Approved on ${formatDateFull(latest.reviewed_at)}</div>` + renderSalesSummary(latest, false);
-      } else if (latest.status === 'rejected') {
-        body = `<div style="font-size:13px;color:var(--red);margin-bottom:10px;">✗ Rejected — awaiting Sales to resubmit</div>` + renderSalesSummary(latest, false);
-      }
-    } else if (isReadOnlyViewer) {
-      if (!latest) {
-        body = `<div style="font-size:13px;color:var(--gray-500);">No sales submission yet.</div>`;
+      if (canSales) body += renderSalesForm(a.id, latest);
+      else body += `<div style="font-size:13px;color:var(--gray-500);">${latest ? '✗ Rejected — awaiting Sales to resubmit.' : 'No sales submission yet.'}</div>`;
+    } else if (latest.status === 'pending') {
+      // Awaiting Sales Head — a Sales Head action (approve/reject, read-only details).
+      if (canSH) {
+        // Phase 5.1 #2: Sales Head inherits every Sales permission — the fields are now
+        // fully EDITABLE (settlement, POC, services/MDR/rates). Edit + Save, edit + Approve,
+        // or Reject to return to Sales. Every edit is audited server-side.
+        body += `<div style="font-size:12px;color:var(--gray-500);margin-bottom:12px;">Submitted by ${esc(latest.submitted_by || 'Sales')} on ${formatDateFull(latest.submitted_at)}. As Sales Head you can edit any field, then Approve to send to Legal — or Reject to return it to Sales.</div>`;
+        body += renderSalesForm(a.id, latest, latest.id);
+      } else if (canSales) {
+        body += `<div style="font-size:13px;color:var(--amber);">⏳ Submitted — awaiting Sales Head approval.</div>` + renderSalesSummary(latest, false);
       } else {
-        const statusLabel = { pending: '⏳ Pending approval', approved: '✓ Approved', rejected: '✗ Rejected' }[latest.status];
-        body = `<div style="font-size:13px;margin-bottom:10px;">${statusLabel}</div>` + renderSalesSummary(latest, false);
+        body += `<div style="font-size:13px;margin-bottom:10px;">⏳ Pending approval</div>` + renderSalesSummary(latest, false);
       }
+    } else if (latest.status === 'approved') {
+      body += `<div style="font-size:13px;color:var(--green);margin-bottom:10px;">✓ Approved by ${esc(latest.reviewed_by || 'Sales Head')} on ${formatDateFull(latest.reviewed_at)}</div>`;
+      body += renderSalesSummary(latest, false);
+      if (canSales) body += `<button class="btn-agree-feedback" style="margin-top:10px;" onclick="startNewSalesSubmission('${a.id}')">+ Add another submission</button>`;
     }
 
     return `
@@ -1363,18 +2034,43 @@
         <div style="font-size:13px;font-weight:500;color:var(--gray-700);margin-bottom:8px;">Services & MDR</div>
         <div id="sales-channel-rows"></div>
         <button type="button" class="btn-add-ubo" onclick="addSalesChannelRow()">+ Add service</button>
+        <div class="field" style="margin-top:14px;">
+          <label style="font-size:13px;font-weight:500;color:var(--gray-700);display:block;margin-bottom:5px;">Notes (optional)</label>
+          <textarea class="notes-area" id="sales-notes" placeholder="Any notes about this merchant / pricing…">${esc(prefillSub?.notes || '')}</textarea>
+        </div>
         <div class="submit-error" id="sales-form-error" style="margin-top:10px;"></div>
         ${forApproval ? `
-        <textarea class="notes-area" id="sales-reject-comment-${prefillSub.id}" placeholder="Rejection comment (required if rejecting)…" style="margin-top:14px;"></textarea>
-        <div class="agreement-actions" style="margin-top:8px;">
-          <button class="btn-agree-approve" onclick="approveSalesSubmission('${prefillSub.id}','${applicationId}', true)">✓ Save & Approve</button>
-          <button class="btn-agree-feedback" onclick="rejectSalesSubmission('${prefillSub.id}','${applicationId}')">✗ Reject</button>
+        <textarea class="notes-area" id="sales-reject-comment-${forApproval}" placeholder="Rejection comment (required if rejecting)…" style="margin-top:14px;"></textarea>
+        <div class="sh-actions" style="margin-top:12px;">
+          <button class="btn-sh" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);" onclick="saveSalesHeadEdits('${forApproval}','${applicationId}')">💾 Save changes</button>
+          <button class="btn-sh btn-sh-approve" id="sh-approve-${forApproval}" onclick="approveSalesSubmission('${forApproval}','${applicationId}', true)">✓ Approve</button>
+          <button class="btn-sh btn-sh-reject" id="sh-reject-${forApproval}" onclick="rejectSalesSubmission('${forApproval}','${applicationId}')">✗ Reject &amp; return to Sales</button>
         </div>` : `
         <div style="margin-top:14px;">
-          <button class="btn-submit-sales" onclick="submitSalesForm('${applicationId}')">Submit for approval</button>
+          <button class="btn-submit-sales" onclick="submitSalesForm('${applicationId}')">Submit to Sales Head</button>
         </div>`}
       </div>
     `;
+  }
+
+  // Phase 5.1 #2: Sales Head saves edits to the Sales-entered data (settlement, POC,
+  // services/MDR/rates) without approving. Server audits + syncs the sheet.
+  async function saveSalesHeadEdits(submissionId, applicationId) {
+    if (!canActSalesHead()) return;
+    const settlement_time = document.getElementById('sales-settlement-time')?.value.trim() || '';
+    const sales_poc = document.getElementById('sales-poc')?.value.trim() || '';
+    const channels = collectSalesChannels();
+    if (!channels.length) { showToast('Keep at least one service with its MDR.', 'error'); return; }
+    try {
+      await fetch(`${BACKEND_URL}/api/admin/sales_submissions/${submissionId}`, {
+        method: 'PATCH', headers: authHeaders(),
+        body: JSON.stringify({ settlement_time, sales_poc, channels, notes: document.getElementById('sales-notes')?.value.trim() || '' })
+      });
+      await loadSalesSubmissions();
+      const idx = allApps.findIndex(a => a.id === applicationId);
+      if (idx > -1) { currentApp = allApps[idx]; openApp(applicationId); }
+      showToast('Sales data updated', 'success');
+    } catch (e) { showToast('Could not save changes. Please try again.', 'error'); }
   }
 
   let salesChannelCounter = 0;
@@ -1520,24 +2216,32 @@
         settlement_time: settlementTime,
         sales_poc: salesPoc,
         channels,
+        notes: document.getElementById('sales-notes')?.value.trim() || '',
         status: 'pending',
         submitted_by: SESSION?.user?.email || 'Sales',
         submitted_at: new Date().toISOString(),
       };
+      // A prior rejected submission means this is a resubmission after a Sales Head
+      // rejection; otherwise it's the first submission for this application.
+      const isResubmit = (salesSubmissionsByApp[applicationId] || []).some(s => s.status === 'rejected');
+
       await fetch(`${BACKEND_URL}/api/admin/sales_submissions`, {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify(payload)
       });
 
-      logEvent(applicationId, 'sales_submission_created', SESSION?.user?.email || 'Sales', 'sales', { channels: channels.map(c=>c.channel), sales_poc: salesPoc });
+      const actor = SESSION?.user?.email || 'Sales';
+      logEvent(applicationId, isResubmit ? 'sales_resubmitted' : 'sales_submitted', actor, 'sales', { channels: channels.map(c=>c.channel), sales_poc: salesPoc });
 
       await loadSalesSubmissions();
+      renderFilterTabs();
       renderList();
       const app = allApps.find(a => a.id === applicationId);
       const files = await listFiles(applicationId).catch(() => []);
       renderDetail(app, files);
-      showToast('✓ Submitted for Sales Head approval', 'success');
+      if (currentApp && currentApp.id === applicationId) loadAuditLog(applicationId);
+      showToast('✓ Submitted to Sales Head', 'success');
     } catch(e) {
       errEl.textContent = 'Failed to submit: ' + e.message;
       errEl.classList.add('show');
@@ -1545,8 +2249,12 @@
   }
 
   async function approveSalesSubmission(submissionId, applicationId, withEdits) {
-    if (USER_ROLE !== 'sales_head') return;
+    if (!canActSalesHead()) return;
     const errEl = document.getElementById('sales-form-error');
+    const aBtn = document.getElementById(`sh-approve-${submissionId}`);
+    const rBtn = document.getElementById(`sh-reject-${submissionId}`);
+    if (aBtn) { aBtn.disabled = true; aBtn.textContent = 'Approving…'; }
+    if (rBtn) rBtn.disabled = true;
 
     try {
       const payload = {
@@ -1567,6 +2275,7 @@
         payload.settlement_time = settlementTime;
         payload.sales_poc = salesPoc;
         payload.channels = channels;
+        payload.notes = document.getElementById('sales-notes')?.value.trim() || '';
       }
 
       await fetch(`${BACKEND_URL}/api/admin/sales_submissions/${submissionId}`, {
@@ -1574,39 +2283,61 @@
         headers: authHeaders(),
         body: JSON.stringify(payload)
       });
-      logEvent(applicationId, 'sales_submission_approved', SESSION?.user?.email || 'Sales Head', 'sales_head', withEdits ? { edited_before_approval: true } : {});
+      const actor = SESSION?.user?.email || 'Sales Head';
+      logEvent(applicationId, 'sales_head_approved', actor, 'sales_head', {});
+      // Sales Head approval auto-advances the application to the Legal queue.
+      logEvent(applicationId, 'assigned_to_legal', actor, 'sales_head', {});
       await loadSalesSubmissions();
+      renderFilterTabs();
       renderList();
       const app = allApps.find(a => a.id === applicationId);
       const files = await listFiles(applicationId).catch(() => []);
       renderDetail(app, files);
-      showToast('✓ Sales submission approved', 'success');
-    } catch(e) { showToast(e.message, 'error'); }
+      if (currentApp && currentApp.id === applicationId) loadAuditLog(applicationId);
+      showToast('✓ Approved — assigned to Legal', 'success');
+    } catch(e) {
+      if (aBtn) { aBtn.disabled = false; aBtn.textContent = '✓ Approve'; }
+      if (rBtn) rBtn.disabled = false;
+      showToast(e.message, 'error');
+    }
   }
 
   async function rejectSalesSubmission(submissionId, applicationId) {
-    if (USER_ROLE !== 'sales_head') return;
+    if (!canActSalesHead()) return;
     const comment = document.getElementById(`sales-reject-comment-${submissionId}`)?.value.trim();
     if (!comment) { showToast('Please add a rejection comment', 'error'); return; }
+    const aBtn = document.getElementById(`sh-approve-${submissionId}`);
+    const rBtn = document.getElementById(`sh-reject-${submissionId}`);
+    if (rBtn) { rBtn.disabled = true; rBtn.textContent = 'Rejecting…'; }
+    if (aBtn) aBtn.disabled = true;
     try {
       await fetch(`${BACKEND_URL}/api/admin/sales_submissions/${submissionId}`, {
         method: 'PATCH',
         headers: authHeaders(),
         body: JSON.stringify({ status: 'rejected', rejection_comment: comment, reviewed_by: SESSION?.user?.email || 'Sales Head', reviewed_at: new Date().toISOString() })
       });
-      logEvent(applicationId, 'sales_submission_rejected', SESSION?.user?.email || 'Sales Head', 'sales_head', { comment });
+      const actor = SESSION?.user?.email || 'Sales Head';
+      logEvent(applicationId, 'sales_head_rejected', actor, 'sales_head', { comment });
+      // Rejection returns the application to the Sales queue for edit + resubmit.
+      logEvent(applicationId, 'returned_to_sales', actor, 'sales_head', {});
       await loadSalesSubmissions();
+      renderFilterTabs();
       renderList();
       const app = allApps.find(a => a.id === applicationId);
       const files = await listFiles(applicationId).catch(() => []);
       renderDetail(app, files);
-      showToast('✗ Sales submission rejected', 'success');
-    } catch(e) { showToast(e.message, 'error'); }
+      if (currentApp && currentApp.id === applicationId) loadAuditLog(applicationId);
+      showToast('✗ Rejected — returned to Sales', 'success');
+    } catch(e) {
+      if (rBtn) { rBtn.disabled = false; rBtn.textContent = '✗ Reject'; }
+      if (aBtn) aBtn.disabled = false;
+      showToast(e.message, 'error');
+    }
   }
 
   function formatAgreementStatus(s) {
     const map = {
-      not_started: 'Not started', draft_sent: 'Draft sent to merchant', feedback_given: 'Merchant gave feedback',
+      not_started: 'Not started', draft_generated: 'Agreement generated', draft_sent: 'Draft sent to merchant', feedback_given: 'Merchant gave feedback',
       legal_responded: 'Legal responded', approved_by_merchant: 'Approved by merchant', dispatched: 'Dispatched for signing',
       signed_uploaded: 'Signed & uploaded', live_requested: 'Go-live requested', live: 'Live'
     };
@@ -1614,7 +2345,8 @@
   }
 
   function formatIntegration(t) {
-    const map = { pwa: 'PWA', api: 'Direct APIs', shopify: 'Shopify', wordpress: 'WordPress' };
+    const map = { api: 'Direct API', pwa: 'PWA', woocommerce: 'WooCommerce', wordpress: 'WordPress',
+      shopify_custom: 'Shopify - Custom', shopify_unumpay: 'Shopify - UnumPay', shopify: 'Shopify' };
     return map[t] || t || '—';
   }
 
@@ -1681,44 +2413,142 @@
   }
 
   async function handleSignedUpload(input, id) {
-    if (isReadOnly()) return;
     const file = input.files[0];
     if (!file) return;
     const statusEl = document.getElementById('signed-upload-status');
-    statusEl.textContent = 'Uploading…';
+    if (statusEl) statusEl.textContent = 'Uploading…';
     try {
-      const fileName = `signed-agreement-${Date.now()}.pdf`;
-      const path = `${id}/${fileName}`;
       const formData = new FormData();
       formData.append('file', file);
-      
-      const res = await fetch(`${BACKEND_URL}/api/admin/upload-draft/${id}/${fileName}`, {
+      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/upload-signed`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${SESSION?.access_token}` },
         body: formData
       });
-      if (!res.ok) throw new Error('Upload failed');
-
-      await apiPatch('kyc_applications', id, { agreement_status: 'signed_uploaded', signed_agreement_path: path });
-      const app = allApps.find(a => a.id === id);
-      app.agreement_status = 'signed_uploaded';
-      app.signed_agreement_path = path;
-      currentApp = app;
-
-      // Notify merchant
-      sendNotification({ type: 'agreement_signed', app: currentApp });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Upload failed');
       logEvent(id, 'signed_agreement_uploaded', SESSION?.user?.email || 'Legal', 'legal', {});
-
-      statusEl.textContent = '✓ Uploaded — merchant notified';
-      const files = await listFiles(id).catch(() => []);
-      renderDetail(currentApp, files);
+      await refreshAgreementView(id);   // reflects new status + version history
+      showToast('✓ Signed agreement uploaded — merchant status updated', 'success');
     } catch(e) {
-      statusEl.textContent = 'Upload failed: ' + e.message;
+      if (statusEl) statusEl.textContent = 'Upload failed: ' + e.message;
+      showToast(e.message, 'error');
     }
+  }
+
+  // ── Legal Agreement Automation (Phase 1) — client actions ──────────────────
+  // Refetch app + sales state and re-render the detail so queues/counters/status
+  // and the agreement card all reflect the server without a manual refresh.
+  async function refreshAgreementView(id) {
+    await loadApplications();                 // refetch apps + sales, re-render list
+    renderFilterTabs();
+    const app = allApps.find(x => x.id === id);
+    if (!app) return;
+    currentApp = app;
+    const files = await listFiles(id).catch(() => []);
+    renderDetail(app, files);
+  }
+
+  async function generateAgreement(id) {
+    if (!canActLegal()) return;
+    const st = document.getElementById('gen-status');
+    if (st) st.textContent = 'Generating…';
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/generate-agreement`, {
+        method: 'POST', headers: authHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Generation failed');
+      logEvent(id, 'agreement_generated', SESSION?.user?.email || 'Legal', 'legal', { version: data.version });
+      window.__agrDownloaded = window.__agrDownloaded || {};
+      window.__agrDownloaded[id] = false;     // require a fresh download before dispatch
+      await refreshAgreementView(id);
+      showToast(`✓ Agreement v${data.version} generated${data.has_sales ? '' : ' (no approved sales — pricing table empty)'}`, data.has_sales ? 'success' : 'error');
+    } catch(e) {
+      if (st) st.textContent = 'Failed: ' + e.message;
+      showToast(e.message, 'error');
+    }
+  }
+
+  // Authenticated download → fetch as blob and save (can't use a bare link: needs the token).
+  // Build the download filename from the merchant Short Name (never a GUID/UUID).
+  // Rules: spaces→'_', strip invalid filename chars, keep letters/numbers/-/_.
+  function agreementDownloadName(app, ext) {
+    const base = (app && (app.short_name || app.business_name)) || 'merchant';
+    const safe = String(base).trim()
+      .replace(/\s+/g, '_')
+      .replace(/[\/\\:*?"<>|]/g, '')     // explicitly-invalid filename characters
+      .replace(/[^A-Za-z0-9._-]/g, '')   // keep letters, numbers, hyphen, underscore, dot
+      .replace(/_{2,}/g, '_')
+      .replace(/^[_.-]+|[_.-]+$/g, '') || 'merchant';
+    return `Agreement_${safe}.${ext || 'docx'}`;
+  }
+
+  async function downloadAgreement(id, version) {
+    try {
+      const url = `${BACKEND_URL}/api/admin/kyc_applications/${id}/agreement/download${version ? `?version=${version}` : ''}`;
+      const res = await fetch(url, { headers: { 'Authorization': `Bearer ${SESSION?.access_token}` } });
+      if (!res.ok) throw new Error('Download failed');
+      const blob = await res.blob();
+      // Name the file client-side from the Short Name — the download `download`
+      // attribute controls the saved name and never depends on response headers.
+      const app = allApps.find(x => x.id === id) || currentApp;
+      const fname = agreementDownloadName(app, 'docx');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      window.__agrDownloaded = window.__agrDownloaded || {};
+      window.__agrDownloaded[id] = true;      // unlocks the dispatch step
+      if (currentApp && currentApp.id === id) {
+        const files = await listFiles(id).catch(() => []);
+        renderDetail(currentApp, files);
+      }
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function dispatchAgreement(id) {
+    if (!canActLegal()) return;
+    const courier = document.getElementById('courier-input')?.value.trim() || '';
+    const tracking = document.getElementById('tracking-link-input')?.value.trim() || '';
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/dispatch-agreement`, {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ courier, tracking_link: tracking })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Dispatch failed');
+      logEvent(id, 'agreement_dispatched', SESSION?.user?.email || 'Legal', 'legal', { courier, tracking_link: tracking });
+      await refreshAgreementView(id);
+      showToast('📦 Marked as dispatched', 'success');
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function loadAgreementVersions(id) {
+    const el = document.getElementById(`agr-versions-${id}`);
+    if (!el) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/agreement-versions`, { headers: authHeaders() });
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) { el.innerHTML = ''; return; }
+      el.innerHTML = `
+        <div style="font-size:13px;font-weight:600;margin:6px 0 8px;">Version history</div>
+        ${rows.map(r => `
+          <div style="border:1px solid var(--gray-200);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>v${r.version}</strong> · ${esc(r.file_name || '')}</div>
+              <button class="save-notes-btn" style="padding:3px 10px;font-size:12px;" onclick="downloadAgreement('${id}', ${r.version})">⬇ .docx</button>
+            </div>
+            <div style="color:var(--gray-500);margin-top:4px;">Generated by ${esc(r.generated_by || '—')} · ${formatDateFull(r.generated_at)}</div>
+            ${r.dispatched_at ? `<div style="color:var(--gray-600);margin-top:2px;">📦 Dispatched ${formatDateFull(r.dispatched_at)}${r.tracking_courier ? ` · ${esc(r.tracking_courier)}` : ''}${r.tracking_link ? ` · <a href="${esc(r.tracking_link)}" target="_blank" style="color:var(--accent);">tracking</a>` : ''}</div>` : ''}
+            ${r.signed_uploaded_at ? `<div style="color:var(--green);margin-top:2px;">✓ Signed uploaded ${formatDateFull(r.signed_uploaded_at)}${r.signed_uploaded_by ? ` by ${esc(r.signed_uploaded_by)}` : ''}</div>` : ''}
+          </div>`).join('')}`;
+    } catch { el.innerHTML = ''; }
   }
 
   async function markLive(id) {
     if (isReadOnly()) return;
+    if (!(await confirmAction({ title: 'Mark merchant as live?', message: 'This confirms credentials were shared and moves the merchant to the Live stage. This cannot be undone from here.', confirmLabel: 'Mark as Live', danger: false }))) return;
     try {
       await apiPatch('kyc_applications', id, { agreement_status: 'live' });
       const app = allApps.find(a => a.id === id);
@@ -1817,7 +2647,8 @@
   // combining status + agreement_status into one human-readable pipeline step.
   function getOverallStage(a) {
     if (a.status === 'pending') return 'KYC: Pending review';
-    if (a.status === 'declined') return 'KYC: Declined';
+    if (a.status === 'rejected') return 'KYC: Declined';
+    if (a.status === 'declined') return 'KYC: Discrepancy';
     // status === 'approved' beyond this point
     const ag = a.agreement_status || 'not_started';
     const map = {
@@ -1919,6 +2750,133 @@
     }
   }
 
+  // ── Phase 3 #3: Notifications center (derived from the audit trail) ───────────
+  const NOTIF_META = {
+    kyc_submitted:{i:'📝',t:'New application submitted'}, ocr_completed:{i:'✅',t:'OCR completed'},
+    ocr_failed:{i:'❌',t:'OCR failed'}, website_completed:{i:'🌐',t:'Website crawling completed'},
+    website_failed:{i:'❌',t:'Website crawling failed'}, kyc_declined:{i:'📩',t:'Correction requested'},
+    documents_resubmitted:{i:'🔄',t:'Merchant uploaded corrections'}, sales_submitted:{i:'💼',t:'Sales submitted'},
+    sales_resubmitted:{i:'🔁',t:'Sales resubmitted'}, sales_head_approved:{i:'✅',t:'Sales Head approved'},
+    sales_head_rejected:{i:'↩️',t:'Sales Head rejected'}, assigned_to_legal:{i:'⚖️',t:'Assigned to Legal'},
+    kyc_approved:{i:'🎉',t:'KYC approved'}, new_ocr_cycle:{i:'🔁',t:'New OCR cycle'},
+  };
+  let notifCache = [];
+  function notifReadSet() { try { return new Set(JSON.parse(localStorage.getItem('swich_notif_read')||'[]')); } catch(e){ return new Set(); } }
+  function saveNotifRead(set) { try { localStorage.setItem('swich_notif_read', JSON.stringify([...set].slice(-500))); } catch(e){} }
+  async function loadNotifications() {
+    if (!SESSION) return;
+    try { notifCache = await apiGet('notifications'); } catch (e) { notifCache = []; }
+    updateBellBadge();
+    if (document.getElementById('notif-panel')?.style.display === 'block') renderNotifications();
+  }
+  function updateBellBadge() {
+    const read = notifReadSet();
+    const unread = notifCache.filter(n => !read.has(n.id)).length;
+    const badge = document.getElementById('bell-badge');
+    if (!badge) return;
+    if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 99 ? '99+' : String(unread); }
+    else badge.style.display = 'none';
+  }
+  function renderNotifications() {
+    const panel = document.getElementById('notif-panel');
+    if (!panel) return;
+    const read = notifReadSet();
+    const items = notifCache.length ? notifCache.map(n => {
+      const m = NOTIF_META[n.event_type] || { i:'•', t:n.event_type };
+      const reason = n.details && n.details.message ? `<div class="n-sub">${esc(n.details.message)}</div>` : '';
+      return `<div class="notif-item ${read.has(n.id)?'':'unread'}"><span class="n-ic">${m.i}</span>
+        <div class="n-body"><div class="n-title">${esc(m.t)}</div><div class="n-sub">${esc(n.business_name||'')}</div>${reason}
+        <div class="n-time">${formatDateFull(n.created_at)}</div></div></div>`;
+    }).join('') : '<div class="notif-empty">No notifications yet.</div>';
+    panel.innerHTML = `<div class="notif-head"><b>Notifications</b><button class="notif-mark" onclick="markAllNotificationsRead()">Mark all read</button></div>${items}`;
+  }
+  function toggleNotifications(ev) {
+    if (ev) ev.stopPropagation();
+    const panel = document.getElementById('notif-panel');
+    if (!panel) return;
+    const open = panel.style.display === 'block';
+    panel.style.display = open ? 'none' : 'block';
+    if (!open) { renderNotifications(); loadNotifications(); }
+  }
+  function markAllNotificationsRead() {
+    const read = notifReadSet();
+    notifCache.forEach(n => read.add(n.id));
+    saveNotifRead(read); updateBellBadge(); renderNotifications();
+  }
+  document.addEventListener('click', (e) => {
+    const wrap = document.querySelector('.bell-wrap');
+    if (wrap && !wrap.contains(e.target)) { const p = document.getElementById('notif-panel'); if (p) p.style.display = 'none'; }
+  });
+
+  // ── Phase 3 #4 + #14: Activity / logs view ───────────────────────────────────
+  const ACT_META = {
+    login:{i:'🔑',t:'Signed in'}, logout:{i:'🚪',t:'Signed out'}, merchant_viewed:{i:'👁️',t:'Viewed merchant'},
+    merchant_edited:{i:'✏️',t:'Edited merchant'}, approved:{i:'✅',t:'Approved KYC'}, rejected:{i:'✗',t:'Requested correction'},
+    agreement_status_changed:{i:'⚖️',t:'Changed agreement status'}, agreement_generated:{i:'📄',t:'Generated agreement'},
+    agreement_downloaded:{i:'⬇️',t:'Downloaded agreement'}, agreement_uploaded:{i:'📤',t:'Uploaded signed agreement'},
+  };
+  let activitySearch = '', activitySearchTimer = null;
+  async function loadActivityView() {
+    const scroll = document.getElementById('activity-scroll');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/activity_log?search=${encodeURIComponent(activitySearch)}`, { headers: authHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      renderActivity(await res.json());
+    } catch (e) {
+      scroll.innerHTML = `<div class="reports-section"><div style="color:var(--red);">Unable to load activity right now. Please try again.</div></div>`;
+      console.error('activity load failed:', e);
+    }
+  }
+  function renderActivity(rows) {
+    const scroll = document.getElementById('activity-scroll');
+    const body = rows.length ? rows.map(r => {
+      const m = ACT_META[r.action] || { i:'•', t:r.action };
+      return `<tr><td>${formatDateFull(r.created_at)}</td>
+        <td class="act-actor">${esc(r.actor)}${r.actor_role?` <span class="act-badge">${esc(r.actor_role)}</span>`:''}</td>
+        <td>${m.i} ${esc(m.t)}${r.kind==='system'?' <span class="act-badge system">system</span>':''}</td>
+        <td>${esc(r.business_name || r.short_name || '')}</td>
+        <td>${esc(r.ip || '')}</td></tr>`;
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-faint);padding:24px;">No activity recorded.</td></tr>';
+    scroll.innerHTML = `
+      <div class="reports-header"><div><div class="reports-title">🗂️ Activity &amp; logs</div><div class="reports-sub">User actions and system events — searchable</div></div>
+        <input class="act-search" id="activity-search" placeholder="Search actor, action, merchant…" value="${esc(activitySearch)}" oninput="onActivitySearch(this.value)"/></div>
+      <div class="reports-section" style="padding:0;overflow:auto;">
+        <table class="act-table"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Merchant</th><th>IP</th></tr></thead><tbody>${body}</tbody></table>
+      </div>`;
+    const si = document.getElementById('activity-search');
+    if (si && activitySearch) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
+  }
+  function onActivitySearch(v) { activitySearch = v; clearTimeout(activitySearchTimer); activitySearchTimer = setTimeout(loadActivityView, 250); }
+
+  // Is a stored UTC timestamp "today" in PKT (the display timezone)?
+  function isTodayPKT(ts) {
+    if (!ts) return false;
+    try {
+      const fmt = (x) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(x);
+      return fmt(parseUTC(ts)) === fmt(new Date());
+    } catch (e) { return false; }
+  }
+  // Timestamp of the latest sales submission for an application (best-effort field).
+  function latestSalesTs(appId) {
+    const subs = salesSubmissionsByApp[appId];
+    if (!subs || !subs.length) return null;
+    return subs[0].created_at || subs[0].submitted_at || subs[0].updated_at || null;
+  }
+  // Minimal dependency-free SVG donut for the status distribution.
+  function donutChart(segments) {
+    const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+    const R = 54, C = 2 * Math.PI * R;
+    let acc = 0;
+    const rings = segments.filter(s => s.value > 0).map(s => {
+      const frac = s.value / total;
+      const dash = `${(frac * C).toFixed(2)} ${(C - frac * C).toFixed(2)}`;
+      const ring = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${s.color}" stroke-width="16" stroke-dasharray="${dash}" stroke-dashoffset="${(-acc * C).toFixed(2)}" transform="rotate(-90 70 70)"></circle>`;
+      acc += frac; return ring;
+    }).join('');
+    const legend = segments.map(s => `<div class="donut-leg"><span style="background:${s.color}"></span>${esc(s.label)} <b>${s.value}</b></div>`).join('');
+    return `<div class="donut-wrap"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Status distribution"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--border)" stroke-width="16"></circle>${rings}<text x="70" y="66" text-anchor="middle" class="donut-total">${total}</text><text x="70" y="84" text-anchor="middle" class="donut-sub">total</text></svg><div class="donut-legend">${legend}</div></div>`;
+  }
+
   function renderReportsContent() {
     const container = document.getElementById('reports-scroll');
     const apps = filterAppsByDate(allApps);
@@ -1931,6 +2889,31 @@
     const goLiveRequested = apps.filter(a => a.agreement_status === 'live_requested').length;
     const live = apps.filter(a => a.agreement_status === 'live').length;
 
+    // ── Phase 3 dashboard metrics — reuse the app's own status predicates ────────
+    const salesOf = (a) => getLatestSalesStatus(a.id);
+    const AG_GENERATED = ['draft_generated','approved_by_merchant','dispatched','signed_uploaded','live_requested','live'];
+    const AG_PENDING_LEGAL = ['not_started','draft_sent','feedback_given','legal_responded','draft_generated'];
+    const AG_SIGNED = ['signed_uploaded','live_requested','live'];
+    const submittedToday = apps.filter(a => isTodayPKT(a.created_at)).length;
+    const approvedKyc = apps.filter(a => a.status === 'approved').length;
+    const correctionRequired = declinedKyc;                       // declined == correction requested (Phase 1)
+    const rejected = apps.filter(a => a.status === 'rejected').length;
+    const pendingSales = apps.filter(a => a.status === 'approved' && ['not_started','rejected'].includes(salesOf(a))).length;
+    const pendingSalesHead = apps.filter(a => a.status === 'approved' && salesOf(a) === 'pending').length;
+    const pendingLegal = apps.filter(a => a.status === 'approved' && salesOf(a) === 'approved' && AG_PENDING_LEGAL.includes(a.agreement_status || 'not_started')).length;
+    const agreementsGenerated = apps.filter(a => AG_GENERATED.includes(a.agreement_status)).length;
+    const awaitingSignature = apps.filter(a => a.agreement_status === 'dispatched').length;
+    const completed = live;
+    const inProgress = apps.filter(a => a.status !== 'declined' && a.status !== 'rejected' && a.agreement_status !== 'live').length;
+    // Department: Sales
+    const salesAssigned = approvedKyc;
+    const salesApprovedToday = apps.filter(a => salesOf(a) === 'approved' && isTodayPKT(latestSalesTs(a.id))).length;
+    const salesReturnedToday = apps.filter(a => salesOf(a) === 'rejected' && isTodayPKT(latestSalesTs(a.id))).length;
+    // Department: Legal
+    const legalDispatched = awaitingSignature;
+    const legalSigned = apps.filter(a => AG_SIGNED.includes(a.agreement_status)).length;
+    const legalAwaitingFeedback = apps.filter(a => a.agreement_status === 'draft_sent').length;
+
     // Stage breakdown for bar chart
     const stageCounts = {};
     apps.forEach(a => {
@@ -1939,7 +2922,7 @@
     });
     const maxCount = Math.max(1, ...Object.values(stageCounts));
     const stageColors = {
-      'KYC: Pending review': '#7c5500', 'KYC: Declined': '#c0392b',
+      'KYC: Pending review': '#7c5500', 'KYC: Discrepancy': '#c0392b',
       'Agreement: Not started': '#adb5bd', 'Agreement: Draft sent to merchant': '#0039E0',
       'Agreement: Merchant gave feedback': '#0039E0', 'Agreement: Legal responded': '#0039E0',
       'Agreement: Approved by merchant': '#0039E0', 'Agreement: Dispatched for signing': '#0039E0',
@@ -1959,8 +2942,8 @@
     container.innerHTML = `
       <div class="reports-header">
         <div>
-          <div class="reports-title">📊 Reports</div>
-          <div class="reports-sub">Bird's-eye view across all merchant onboarding stages</div>
+          <div class="reports-title">📊 Dashboard</div>
+          <div class="reports-sub">Global overview + department dashboards across all merchant onboarding stages</div>
         </div>
         <div class="date-filter-row">
           <button class="date-preset-btn active" onclick="setDatePreset('all',this)">All time</button>
@@ -1975,11 +2958,47 @@
 
       <div class="stats-grid">
         <div class="stat-card"><div class="num">${total}</div><div class="lbl">Total applications</div></div>
-        <div class="stat-card accent-amber"><div class="num">${pendingKyc}</div><div class="lbl">Pending KYC review</div></div>
-        <div class="stat-card accent-red"><div class="num">${declinedKyc}</div><div class="lbl">Declined</div></div>
-        <div class="stat-card accent-blue"><div class="num">${inAgreement}</div><div class="lbl">In agreement process</div></div>
-        <div class="stat-card accent-amber"><div class="num">${goLiveRequested}</div><div class="lbl">Go-live requested</div></div>
-        <div class="stat-card accent-green"><div class="num">${live}</div><div class="lbl">Live merchants</div></div>
+        <div class="stat-card accent-blue"><div class="num">${submittedToday}</div><div class="lbl">Submitted today</div></div>
+        <div class="stat-card accent-amber"><div class="num">${inProgress}</div><div class="lbl">In progress</div></div>
+        <div class="stat-card accent-red"><div class="num">${correctionRequired}</div><div class="lbl">Correction required</div></div>
+        <div class="stat-card accent-green"><div class="num">${approvedKyc}</div><div class="lbl">Approved (KYC)</div></div>
+        <div class="stat-card accent-red"><div class="num">${rejected}</div><div class="lbl">Rejected</div></div>
+        <div class="stat-card accent-amber"><div class="num">${pendingSales}</div><div class="lbl">Pending Sales</div></div>
+        <div class="stat-card accent-amber"><div class="num">${pendingSalesHead}</div><div class="lbl">Pending Sales Head</div></div>
+        <div class="stat-card accent-amber"><div class="num">${pendingLegal}</div><div class="lbl">Pending Legal</div></div>
+        <div class="stat-card accent-blue"><div class="num">${agreementsGenerated}</div><div class="lbl">Agreements generated</div></div>
+        <div class="stat-card accent-amber"><div class="num">${awaitingSignature}</div><div class="lbl">Awaiting signature</div></div>
+        <div class="stat-card accent-green"><div class="num">${completed}</div><div class="lbl">Completed merchants</div></div>
+      </div>
+
+      <div class="dash-2col">
+        <div class="reports-section">
+          <div class="reports-section-title">Pipeline status</div>
+          ${donutChart([
+            { label: 'Pending KYC', value: pendingKyc, color: '#E0A400' },
+            { label: 'Correction required', value: correctionRequired, color: '#E0483C' },
+            { label: 'In Sales / Legal', value: Math.max(0, approvedKyc - completed), color: '#2F6FED' },
+            { label: 'Completed', value: completed, color: '#00B86B' },
+          ])}
+        </div>
+        <div class="reports-section">
+          <div class="reports-section-title">💼 Sales department</div>
+          <div class="dash-substats">
+            <div class="dash-substat"><div class="num">${salesAssigned}</div><div class="lbl">Assigned merchants</div></div>
+            <div class="dash-substat"><div class="num">${pendingSalesHead}</div><div class="lbl">Pending review</div></div>
+            <div class="dash-substat"><div class="num">${salesApprovedToday}</div><div class="lbl">Approved today</div></div>
+            <div class="dash-substat"><div class="num">${salesReturnedToday}</div><div class="lbl">Returned today</div></div>
+          </div>
+        </div>
+        <div class="reports-section">
+          <div class="reports-section-title">⚖️ Legal department</div>
+          <div class="dash-substats">
+            <div class="dash-substat"><div class="num">${pendingLegal}</div><div class="lbl">Agreements pending</div></div>
+            <div class="dash-substat"><div class="num">${legalDispatched}</div><div class="lbl">Dispatched</div></div>
+            <div class="dash-substat"><div class="num">${legalSigned}</div><div class="lbl">Signed received</div></div>
+            <div class="dash-substat"><div class="num">${legalAwaitingFeedback}</div><div class="lbl">Pending merchant feedback</div></div>
+          </div>
+        </div>
       </div>
 
       <div class="reports-section">
@@ -1994,7 +3013,7 @@
           <select id="export-stage-filter">
             <option value="all">All stages</option>
             <option value="pending">KYC: Pending</option>
-            <option value="declined">KYC: Declined</option>
+            <option value="declined">KYC: Discrepancy</option>
             <option value="agreement">In agreement process</option>
             <option value="golive_requested">Go-live requested</option>
             <option value="live">Live</option>
@@ -2056,10 +3075,10 @@
       'Merchant / Business Name', 'Contact Name', 'Designation',
       'Contact Email', 'Phone',
       // Business details
-      'Business Type', 'Business Category', 'MCC Code', 'Monthly Volume', 'NTN',
+      'Business Type', 'Nature', 'MCC Code', 'Monthly Volume', 'NTN',
       'Website URL',
       // Address
-      'Address', 'City', 'Province',
+      'Address',
       // Ownership
       ...uboHeaders,
       // Settlement
@@ -2111,11 +3130,11 @@
       const row = [
         // Pipeline metadata
         a.id || '',
-        a.created_at ? new Date(a.created_at).toLocaleString('en-PK') : '',
+        a.created_at ? formatPKT(a.created_at) : '',
         getOverallStage(a),
         pending.side,
         pending.team,
-        getLastActionDate(a) ? new Date(getLastActionDate(a)).toLocaleString('en-PK') : '',
+        getLastActionDate(a) ? formatPKT(getLastActionDate(a)) : '',
         // Merchant identity
         a.business_name || '',
         a.contact_name || '',
@@ -2124,15 +3143,13 @@
         a.phone || '',
         // Business details
         a.business_type || '',
-        a.business_category || '',
+        a.nature_of_business || a.nature_of_business_other || '',
         a.mcc_code || '',
         a.monthly_volume || '',
         a.ntn || '',
         a.website_url || '',
         // Address
         a.address || '',
-        a.city || '',
-        a.province || '',
         // UBOs (flattened)
         ...uboValues,
         // Settlement
@@ -2428,8 +3445,8 @@
             ? '<span class="status-pill status-inactive">Inactive</span>'
             : '<span class="status-pill status-active">Active</span>'}
         </td>
-        <td style="color:var(--gray-500);">${u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleDateString('en-PK') : 'Never'}</td>
-        <td style="color:var(--gray-500);">${u.created_at ? new Date(u.created_at).toLocaleDateString('en-PK') : '—'}</td>
+        <td style="color:var(--gray-500);">${u.last_sign_in_at ? formatDate(u.last_sign_in_at) : 'Never'}</td>
+        <td style="color:var(--gray-500);">${u.created_at ? formatDate(u.created_at) : '—'}</td>
         <td>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="user-action-btn" onclick="openResetPasswordModal('${u.id}','${esc(u.email)}')">Reset password</button>
@@ -2500,43 +3517,49 @@
     `;
   }
 
-  function applyRoleUI() {
+  // Header role badge. For Admin it shows the department being viewed, making it clear
+  // the user is still an Admin operating in another department's view.
+  function updateRoleBadge() {
     const tag = document.getElementById('role-tag');
+    if (!tag) return;
     const labels = { legal: 'Legal', manager: 'Manager', admin: 'Admin', sales: 'Sales', sales_head: 'Sales Head' };
-    if (tag) tag.textContent = labels[USER_ROLE] || 'Admin';
+    if (isAdmin()) {
+      tag.textContent = currentStage === 'kyc' ? 'Admin' : `Admin · Viewing: ${STAGE_TITLES[currentStage] || ''}`;
+    } else {
+      tag.textContent = labels[USER_ROLE] || 'Admin';
+    }
+  }
+
+  function applyRoleUI() {
+    const sel = document.getElementById('stage-select');
+    const showOnly = (allowed) => {
+      if (!sel) return;
+      [...sel.options].forEach(o => { o.hidden = !allowed.includes(o.value); });
+    };
 
     if (USER_ROLE === 'legal') {
-      // Legal sees Legal stage and Reports only
-      document.querySelectorAll('.header-stage-tab').forEach(t => {
-        if (t.dataset.stage !== 'legal' && t.dataset.stage !== 'reports') t.style.display = 'none';
-      });
+      if (sel) sel.style.display = 'none';        // non-admin cannot switch departments
+      showOnly(['legal']);
       currentStage = 'legal';
-      currentFilter = 'all'; // Legal sees all their items
-      const legalTab = document.querySelector('.header-stage-tab[data-stage="legal"]');
-      document.querySelectorAll('.header-stage-tab').forEach(t => t.classList.remove('active'));
-      if (legalTab) legalTab.classList.add('active');
-
+      currentFilter = 'all';
     } else if (USER_ROLE === 'sales' || USER_ROLE === 'sales_head') {
-      // Sales and Sales Head only see Sales and Reports
-      document.querySelectorAll('.header-stage-tab').forEach(t => {
-        if (t.dataset.stage !== 'sales' && t.dataset.stage !== 'reports') t.style.display = 'none';
-      });
+      if (sel) sel.style.display = 'none';        // non-admin cannot switch departments
+      showOnly(['sales']);
       currentStage = 'sales';
-      // Sales defaults to apps with no submission or rejected; Sales Head defaults to pending
       currentFilter = USER_ROLE === 'sales_head' ? 'pending' : 'not_started';
-      const salesTab = document.querySelector('.header-stage-tab[data-stage="sales"]');
-      document.querySelectorAll('.header-stage-tab').forEach(t => t.classList.remove('active'));
-      if (salesTab) salesTab.classList.add('active');
-
     } else {
-      // Admin and Manager see all stages — always default to pending KYC on fresh login
-      document.querySelectorAll('.header-stage-tab').forEach(t => { t.style.display = ''; });
-      currentStage = 'kyc';
-      currentFilter = 'pending';
-      const kycTab = document.querySelector('.header-stage-tab[data-stage="kyc"]');
-      document.querySelectorAll('.header-stage-tab').forEach(t => t.classList.remove('active'));
-      if (kycTab) kycTab.classList.add('active');
+      // Admin (super user): full department selector, all views available.
+      if (sel) sel.style.display = '';
+      showOnly(['kyc', 'sales', 'legal', 'account', 'reports', 'users']);
+      // Restore the department the Admin was viewing THIS session; else default to KYC.
+      const saved = sessionStorage.getItem('admin_view');
+      currentStage = (saved && STAGE_TITLES[saved]) ? saved : 'kyc';
+      currentFilter = currentStage === 'kyc' ? 'pending' : 'all';
     }
+    if (sel) sel.value = currentStage;
+    const titleEl = document.getElementById('portal-title');
+    if (titleEl) titleEl.textContent = STAGE_TITLES[currentStage] || '';
+    updateRoleBadge();
     renderFilterTabs();
   }
 
@@ -2605,8 +3628,8 @@
     modal.id = 'decline-modal';
     modal.innerHTML = `
       <div class="modal" onclick="event.stopPropagation()">
-        <h3>Decline application</h3>
-        <div class="modal-sub">Select which documents need to be corrected and provide a reason for each. The merchant will only re-upload these specific items.</div>
+        <h3>⚠ Raise a discrepancy</h3>
+        <div class="modal-sub">Flag documents that are wrong/missing (or request extra ones) with a reason for each. The merchant is emailed automatically and re-uploads only these items — the application is NOT rejected.</div>
         <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--gray-500);margin:14px 0 8px;">Documents</div>
         ${fields.map(f => `
           <div class="field-check" onclick="toggleField('${f.field_id}')">
@@ -2648,11 +3671,68 @@
         <div class="modal-error" id="modal-error"></div>
         <div class="modal-actions">
           <button class="modal-cancel" onclick="closeDeclineModal()">Cancel</button>
-          <button class="modal-confirm" onclick="confirmDecline('${id}')">✗ Decline & notify merchant</button>
+          <button class="modal-confirm" style="background:var(--amber);color:#04140f;" onclick="confirmDecline('${id}')">⚠ Send discrepancy &amp; notify merchant</button>
         </div>
       </div>`;
     modal.onclick = closeDeclineModal;
     document.body.appendChild(modal);
+  }
+
+  // ── Permanent DECLINE (rejection) — distinct from a discrepancy (correction). ──
+  function openRejectModal(id) {
+    if (isReadOnly()) return;
+    const app = allApps.find(a => a.id === id);
+    if (!app) return;
+    document.getElementById('reject-modal')?.remove();
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.id = 'reject-modal';
+    modal.innerHTML = `
+      <div class="modal" onclick="event.stopPropagation()" style="max-width:460px;">
+        <h3>✗ Decline application</h3>
+        <div class="modal-sub">This permanently rejects the application (it does <b>not</b> ask for corrections). The merchant is emailed the reason automatically at <b>${esc(app.email || 'their registered email')}</b>.</div>
+        <textarea class="notes-area" id="reject-reason" placeholder="Reason for declining (sent to the merchant)…" style="margin-top:8px;min-height:90px;"></textarea>
+        <div class="modal-error" id="reject-error"></div>
+        <div class="modal-actions">
+          <button class="modal-cancel" onclick="document.getElementById('reject-modal').remove()">Cancel</button>
+          <button class="modal-confirm" onclick="confirmReject('${id}')">✗ Decline &amp; notify merchant</button>
+        </div>
+      </div>`;
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    document.body.appendChild(modal);
+  }
+
+  async function confirmReject(id) {
+    const app = allApps.find(a => a.id === id);
+    const errEl = document.getElementById('reject-error');
+    errEl.classList.remove('show');
+    const reason = (document.getElementById('reject-reason')?.value || '').trim();
+    if (!reason) { errEl.textContent = 'Please enter a reason for declining.'; errEl.classList.add('show'); return; }
+    try {
+      await apiPatch('kyc_applications', id, {
+        status: 'rejected',
+        declined_fields: [{ label: 'Application declined', reason, type: 'rejection' }],
+        reviewer_notes: reason,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: SESSION?.user?.email || 'Admin'
+      });
+      const idx = allApps.findIndex(a => a.id === id);
+      if (idx > -1) {
+        allApps[idx].status = 'rejected';
+        allApps[idx].reviewed_by = SESSION?.user?.email || 'Admin';
+        currentApp = allApps[idx];
+      }
+      document.getElementById('reject-modal')?.remove();
+      renderList();
+      const files = await listFiles(id).catch(() => []);
+      renderDetail(currentApp, files);
+      sendNotification({ type: 'rejected', app: currentApp, reason });
+      logEvent(id, 'kyc_rejected', SESSION?.user?.email || 'Admin', 'admin', { reason });
+      showToast('✗ Application declined — merchant notified by email', 'error');
+    } catch (e) {
+      errEl.textContent = 'Could not decline right now. Please try again.';
+      errEl.classList.add('show');
+    }
   }
 
   function toggleField(fieldId) {
@@ -2848,13 +3928,18 @@
         Object.assign(allApps[idx], patchPayload);
         currentApp = allApps[idx];
       }
+      renderFilterTabs();
       renderList();
       const files = await listFiles(id).catch(() => []);
       renderDetail(currentApp, files);
       // Email merchant
       sendNotification({ type: 'approved', app: currentApp });
-      logEvent(id, 'kyc_approved', SESSION?.user?.email || 'Admin', 'admin', {});
-      showToast('✓ Application approved — merchant notified', 'success');
+      const actor = SESSION?.user?.email || 'Admin';
+      logEvent(id, 'kyc_approved', actor, 'admin', {});
+      // KYC approval hands the application off to the Sales queue.
+      logEvent(id, 'assigned_to_sales', actor, 'admin', {});
+      if (currentApp && currentApp.id === id) loadAuditLog(id);
+      showToast('✓ Approved — assigned to Sales', 'success');
     } catch(e) {
       showToast(e.message, 'error');
     }
@@ -2871,8 +3956,27 @@
       if (idx > -1) allApps[idx].reviewer_notes = notes;
       showToast('Notes saved', 'success');
     } catch(e) {
-      showToast(e.message, 'error');
+      showToast('Could not save notes. Please try again.', 'error');
     }
+  }
+
+  // Phase 2 #11: auto-save reviewer notes ~1s after the reviewer stops typing, so work
+  // is never lost. Silent (no toast); a small inline indicator shows the save state.
+  let notesAutosaveTimer = null;
+  function autosaveNotes(id) {
+    const ind = document.getElementById('notes-autosave');
+    if (ind) ind.textContent = 'Editing…';
+    clearTimeout(notesAutosaveTimer);
+    notesAutosaveTimer = setTimeout(async () => {
+      if (isReadOnly()) return;
+      const notes = document.getElementById('notes-area')?.value || '';
+      try {
+        await apiPatch('kyc_applications', id, { reviewer_notes: notes });
+        const idx = allApps.findIndex(a => a.id === id);
+        if (idx > -1) allApps[idx].reviewer_notes = notes;
+        if (ind) ind.textContent = '✓ Saved';
+      } catch (e) { if (ind) ind.textContent = '⚠ Not saved'; }
+    }, 1000);
   }
 
   async function viewDoc(e, path) {
@@ -2975,21 +4079,46 @@
   }
 
   function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+  // Phase 5.3: display label for a KYC status. 'declined' = a correction request →
+  // shown as "Discrepancy"; "Declined" is reserved for a permanent rejection.
+  function statusLabel(s) { return s === 'declined' ? 'Discrepancy' : s === 'rejected' ? 'Declined' : capitalize(s); }
 
   function formatType(t) {
     const map = { sole_proprietor:'Sole Proprietor', partnership:'Partnership', pvt_public_ltd:'Pvt / Public Ltd', ngo_trust:'NGO / Trust' };
     return map[t] || t || '—';
   }
 
-  function formatDate(d) {
-    if (!d) return '—';
-    return new Date(d).toLocaleDateString('en-PK', { day:'numeric', month:'short' });
+  // ── Timestamps: stored UTC, always displayed in Pakistan Standard Time (PKT) ──
+  // Parse a stored timestamp as UTC. The DB stores UTC, but naive strings like
+  // "2026-07-27 09:45:57" have no 'Z', so new Date() would wrongly read them in the
+  // machine's local zone. Treat any timezone-less value as UTC.
+  function parseUTC(v) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return isNaN(v) ? null : v;
+    if (typeof v === 'number') return new Date(v);
+    let s = String(v).trim();
+    if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) { const d = new Date(s); return isNaN(d) ? null : d; }
+    s = s.replace(' ', 'T');                       // "YYYY-MM-DD HH:MM:SS" → ISO
+    const d = new Date(s + 'Z');                   // interpret as UTC
+    return isNaN(d) ? null : d;
   }
 
-  function formatDateFull(d) {
+  // Format in PKT (Asia/Karachi, fixed UTC+5, no DST) as "DD MMM YYYY, hh:mm A".
+  // withTime=false → date only ("DD MMM YYYY").
+  function formatPKT(v, withTime) {
+    const d = parseUTC(v);
     if (!d) return '—';
-    return new Date(d).toLocaleDateString('en-PK', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const opts = { timeZone: 'Asia/Karachi', day: '2-digit', month: 'short', year: 'numeric' };
+    if (withTime !== false) Object.assign(opts, { hour: '2-digit', minute: '2-digit', hour12: true });
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', opts).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    const date = `${p.day} ${p.month} ${p.year}`;
+    if (withTime === false) return date;
+    return `${date}, ${p.hour}:${p.minute} ${(p.dayPeriod || '').toUpperCase()}`;
   }
+
+  function formatDate(d) { return formatPKT(d, false); }
+  function formatDateFull(d) { return formatPKT(d, true); }
 
   function formatBytes(b) {
     if (!b) return '—';
@@ -3011,7 +4140,7 @@
   }
 
   function statusIcon(s) {
-    return s === 'approved' ? '✓' : s === 'declined' ? '✗' : '⏳';
+    return s === 'approved' ? '✓' : (s === 'declined' || s === 'rejected') ? '✗' : '⏳';
   }
 
   // ── Init — attempt silent session restore on page load ──────

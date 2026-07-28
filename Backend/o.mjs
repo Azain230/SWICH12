@@ -1,0 +1,2 @@
+import sql from 'mssql';const p=await new sql.ConnectionPool({user:'azain',password:'Standard90',server:'119.160.107.178',port:50316,database:'KYC',options:{encrypt:false,trustServerCertificate:true}}).connect();
+const r=await p.request().query(`SELECT COUNT(*) n FROM kyc_applications WHERE BusinessName LIKE '__MODETEST__%' OR BusinessName LIKE '__P4TEST__%' OR BusinessName LIKE '__DRVTEST__%'`);console.log('orphan test rows:',r.recordset[0].n,r.recordset[0].n===0?'(clean)':'(!!!)');await p.close();

@@ -1,9 +1,19 @@
-import sql from 'mssql';
+import mssql from 'mssql';
+import * as sqliteShim from './db-sqlite';
 
-// SQL Server connection. Credentials come from the environment — see .env.example.
-// They are deliberately NOT hardcoded here: this file is committed, and anything
-// written into it is exposed to everyone with repository access and stays in git
-// history even after being removed.
+/**
+ * Database connection dispatcher.
+ *
+ *   DB_ENGINE=sqlite  (DEFAULT)  → local SQLite file via ./db-sqlite (read/write dev DB)
+ *   DB_ENGINE=mssql              → real SQL Server pool (production; used by the clone
+ *                                  script and reserved for an explicit future deploy)
+ *
+ * Defaulting to SQLite means the running application can NEVER open a connection to
+ * production unless someone deliberately sets DB_ENGINE=mssql. All app reads and
+ * writes go to the local database.
+ */
+const ENGINE = (process.env.DB_ENGINE || 'sqlite').toLowerCase();
+
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {
@@ -15,13 +25,9 @@ function required(name: string): string {
 }
 
 /**
- * Split "host,port" into separate fields.
- *
- * SSMS accepts `HOST,PORT` in one box, so that is the form people have to hand —
- * but tedious treats the whole string as a hostname and fails with a confusing DNS
- * error (ENOTFOUND on the combined string) rather than a connection error. Accept
- * both forms here so the value that works in SSMS also works here.
- * A named instance ("HOST\\INSTANCE") is left untouched.
+ * Split "host,port" into separate fields. SSMS accepts `HOST,PORT` in one box but
+ * tedious treats the whole string as a hostname (ENOTFOUND). A named instance
+ * ("HOST\\INSTANCE") is left untouched.
  */
 function parseServer(raw: string): { server: string; port?: number } {
   const [host, portText] = raw.split(',').map((s) => s.trim());
@@ -34,33 +40,37 @@ function parseServer(raw: string): { server: string; port?: number } {
   return { server: host, port };
 }
 
-const { server, port } = parseServer(required('DB_SERVER'));
+function buildMssql(): { sql: typeof mssql; poolPromise: Promise<any> } {
+  const { server, port } = parseServer(required('DB_SERVER'));
+  const config = {
+    user: required('DB_USER'),
+    password: required('DB_PASSWORD'),
+    server,
+    ...(port ? { port } : {}),
+    database: process.env.DB_NAME || 'KYC',
+    options: {
+      encrypt: process.env.DB_ENCRYPT === 'true',
+      trustServerCertificate: process.env.DB_TRUST_SERVER_CERT !== 'false',
+    },
+  };
+  const poolPromise = new mssql.ConnectionPool(config)
+    .connect()
+    .then((pool) => {
+      console.log('✅ Successfully connected to SQL Server');
+      return pool;
+    })
+    .catch((err) => {
+      console.error('❌ Database Connection Failed! Please check your credentials.');
+      console.error(err);
+      process.exit(1);
+    });
+  return { sql: mssql, poolPromise };
+}
 
-const config = {
-  user: required('DB_USER'),
-  password: required('DB_PASSWORD'),
-  server,
-  // Only set when given: omitting it lets tedious use its default (1433) or
-  // resolve a named instance via the SQL Browser service.
-  ...(port ? { port } : {}),
-  database: process.env.DB_NAME || 'KYC',
-  options: {
-    encrypt: process.env.DB_ENCRYPT === 'true',
-    trustServerCertificate: process.env.DB_TRUST_SERVER_CERT !== 'false'
-  }
-};
+const impl =
+  ENGINE === 'mssql'
+    ? buildMssql()
+    : { sql: sqliteShim.sql as unknown as typeof mssql, poolPromise: sqliteShim.poolPromise };
 
-// Create a single connection pool that your entire app will share
-const poolPromise = new sql.ConnectionPool(config)
-  .connect()
-  .then(pool => {
-    console.log('✅ Successfully connected to SQL Server');
-    return pool;
-  })
-  .catch(err => {
-    console.error('❌ Database Connection Failed! Please check your credentials.');
-    console.error(err);
-    process.exit(1); // Stop the service if the database is completely unreachable
-  });
-
-export { sql, poolPromise };
+export const sql = impl.sql;
+export const poolPromise = impl.poolPromise;

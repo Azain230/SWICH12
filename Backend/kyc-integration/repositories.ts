@@ -10,7 +10,7 @@
  *   jsonb                        -> NVARCHAR(MAX) holding JSON text
  *   now()                        -> SYSUTCDATETIME()
  *
- * Schema lives in migrations/001_ocr_verification_schema.sql.
+ * Schema lives in migrations/002_ocr_verification_schema.sql.
  *
  * NOTE: unlike the rest of this integration, the SQL here has not been executed —
  * no SQL Server instance was reachable from the development machine. Run the
@@ -38,6 +38,7 @@ export interface DocumentRow {
   OcrCache: string | null;
   OcrMs: number | null;
   Version: number;
+  UploadedAt: Date | string | null;
 }
 
 /** Parsed OcrCache, or null when absent or corrupt. Never throws. */
@@ -164,6 +165,96 @@ export async function cacheOcr(
       SET OcrCache = @OcrCache, OcrConfidence = @OcrConfidence, OcrMs = @OcrMs,
           OcrStatus = 'done', OcrCachedAt = SYSUTCDATETIME(), UpdatedAt = SYSUTCDATETIME()
       WHERE Id = @Id;
+    `);
+}
+
+// ---------------------------------------------------------------------------
+// Application (read-only — for the Google Apps Script payload)
+// ---------------------------------------------------------------------------
+
+/**
+ * Full application row (all SQL columns), or null. The row object's keys are every
+ * kyc_applications column in table order, which is exactly what the Apps Script
+ * payload mirrors.
+ */
+export async function getApplicationRow(applicationId: string): Promise<Record<string, any> | null> {
+  const pool = await poolPromise;
+  const result = await pool.request()
+    .input('Id', sql.UniqueIdentifier, applicationId)
+    .query('SELECT * FROM dbo.kyc_applications WHERE Id = @Id;');
+  return result.recordset[0] ?? null;
+}
+
+/** Latest sales submission for an application (for the Google Sheet sales columns). */
+export async function latestSalesSubmission(applicationId: string): Promise<Record<string, any> | null> {
+  const pool = await poolPromise;
+  const result = await pool.request()
+    .input('id', sql.UniqueIdentifier, applicationId)
+    .query("SELECT TOP 1 * FROM dbo.sales_submissions WHERE ApplicationId = @id ORDER BY COALESCE(ReviewedAt, SubmittedAt, CreatedAt) DESC;");
+  return result.recordset[0] ?? null;
+}
+
+/** All UBOs for an application (for the Google Sheet UBO roster column). */
+export async function allUbos(applicationId: string): Promise<any[]> {
+  const pool = await poolPromise;
+  try {
+    const result = await pool.request()
+      .input('id', sql.UniqueIdentifier, applicationId)
+      .query('SELECT * FROM dbo.kyc_ubo WHERE ApplicationId = @id;');
+    return result.recordset || [];
+  } catch { return []; }
+}
+
+/** Persist the Google Drive folder id + link the sync created/reused for a merchant. */
+export async function saveDriveFolder(applicationId: string, folderId: string | null, folderUrl: string | null): Promise<void> {
+  const pool = await poolPromise;
+  await pool.request()
+    .input('Id', sql.UniqueIdentifier, applicationId)
+    .input('fid', sql.NVarChar, folderId)
+    .input('furl', sql.NVarChar, folderUrl)
+    .query('UPDATE dbo.kyc_applications SET DriveFolderId = @fid, DriveFolderUrl = @furl WHERE Id = @Id;');
+}
+
+/**
+ * OCR write-back for company fields (Phase 5.x). FILL-BLANKS-ONLY: a column is set
+ * from OCR only when it is currently NULL/empty, so a merchant-entered value is NEVER
+ * overwritten (COALESCE + NULLIF ''). BusinessName / ShortName are deliberately not
+ * touched here — those are always merchant-controlled. Compare-only fields (the engine
+ * still reports mismatches) are unaffected; this only populates blanks.
+ */
+export async function fillApplicationBlanksFromOcr(
+  applicationId: string,
+  ocr: {
+    registrationNumber?: string | null;
+    placeOfIncorporation?: string | null;
+    registrationAuthority?: string | null;
+    dateOfIncorporation?: Date | null;
+    ntn?: string | null;
+    headOfficeAddress?: string | null;
+    outletAddress?: string | null;
+  },
+): Promise<void> {
+  const nd = (v: any) => (v === undefined || v === null || v === '' ? null : v);
+  const pool = await poolPromise;
+  await pool.request()
+    .input('id', sql.UniqueIdentifier, applicationId)
+    .input('RegistrationNumber', sql.NVarChar, nd(ocr.registrationNumber))
+    .input('PlaceOfIncorporation', sql.NVarChar, nd(ocr.placeOfIncorporation))
+    .input('RegistrationAuthority', sql.NVarChar, nd(ocr.registrationAuthority))
+    .input('DateOfIncorporation', sql.Date, ocr.dateOfIncorporation ?? null)
+    .input('NTN', sql.NVarChar, nd(ocr.ntn))
+    .input('HeadOfficeAddress', sql.NVarChar, nd(ocr.headOfficeAddress))
+    .input('OutletAddress', sql.NVarChar, nd(ocr.outletAddress))
+    .query(`
+      UPDATE dbo.kyc_applications SET
+        RegistrationNumber    = COALESCE(NULLIF(RegistrationNumber, ''), @RegistrationNumber),
+        PlaceOfIncorporation  = COALESCE(NULLIF(PlaceOfIncorporation, ''), @PlaceOfIncorporation),
+        RegistrationAuthority = COALESCE(NULLIF(RegistrationAuthority, ''), @RegistrationAuthority),
+        DateOfIncorporation   = COALESCE(DateOfIncorporation, @DateOfIncorporation),
+        NTN                   = COALESCE(NULLIF(NTN, ''), @NTN),
+        HeadOfficeAddress     = COALESCE(NULLIF(HeadOfficeAddress, ''), @HeadOfficeAddress),
+        OutletAddress         = COALESCE(NULLIF(OutletAddress, ''), @OutletAddress)
+      WHERE Id = @id;
     `);
 }
 
@@ -313,23 +404,52 @@ export async function bulkInsertOcrResults(
  * state) is left alone — a reviewer's decision must not be overwritten by a
  * re-verification.
  */
+export interface WorkflowUpdate {
+  /** New value for the existing merchant-facing Status column, e.g. 'declined'. */
+  status: string;
+  /** Existing DeclinedFields shape: [{ label, reason }], JSON-encoded on write. */
+  declinedFields: Array<{ label: string; reason: string }>;
+}
+
+/**
+ * Mirror the verdict onto the application row.
+ *
+ * VerificationStatus / VerificationConfidence / VerifiedAt (the automated-verdict
+ * columns) are ALWAYS updated — a reviewer wants to see the latest run even on an
+ * already-decided application.
+ *
+ * The existing merchant-facing Status and DeclinedFields are only touched when
+ * `workflow` is supplied AND the current Status is still 'pending'/'verifying'. This
+ * guard is the whole reason the two are separate: a re-verification must never
+ * revert an admin's 'approved'/'declined' decision. The guard reads the pre-update
+ * Status (SQL Server evaluates every SET expression against the row's old values).
+ */
 export async function updateApplicationVerification(
   applicationId: string,
   status: VerificationStatus,
   confidence: number | null,
+  workflow: WorkflowUpdate | null = null,
 ): Promise<void> {
   const pool = await poolPromise;
-  await pool.request()
+  const req = pool.request()
     .input('Id', sql.UniqueIdentifier, applicationId)
     .input('VerificationStatus', sql.NVarChar(24), status)
     .input('VerificationConfidence', sql.Decimal(5, 2), confidence)
-    .query(`
-      UPDATE dbo.kyc_applications
-      SET VerificationStatus = @VerificationStatus,
-          VerificationConfidence = @VerificationConfidence,
-          VerifiedAt = SYSUTCDATETIME()
-      WHERE Id = @Id;
-    `);
+    .input('SetWorkflow', sql.Bit, workflow ? 1 : 0)
+    .input('NewStatus', sql.NVarChar(40), workflow?.status ?? null)
+    .input('DeclinedFields', sql.NVarChar(sql.MAX), workflow ? JSON.stringify(workflow.declinedFields) : null);
+
+  await req.query(`
+    UPDATE dbo.kyc_applications
+    SET VerificationStatus = @VerificationStatus,
+        VerificationConfidence = @VerificationConfidence,
+        VerifiedAt = SYSUTCDATETIME(),
+        Status = CASE WHEN @SetWorkflow = 1 AND Status IN ('pending', 'verifying')
+                      THEN @NewStatus ELSE Status END,
+        DeclinedFields = CASE WHEN @SetWorkflow = 1 AND Status IN ('pending', 'verifying')
+                              THEN @DeclinedFields ELSE DeclinedFields END
+    WHERE Id = @Id;
+  `);
 }
 
 /**
@@ -345,4 +465,37 @@ export async function selfTest(): Promise<{ ok: boolean; missing: string[] }> {
   const found = new Set(result.recordset.map((r: any) => r.name));
   const missing = required.filter((t) => !found.has(t));
   return { ok: missing.length === 0, missing };
+}
+
+/**
+ * Append one milestone event to audit_log. Used by verify() to record the
+ * high-level pipeline milestones the admin audit timeline surfaces
+ * (ocr_started/ocr_completed/ocr_failed, website_started/website_completed/
+ * website_failed). Callers wrap this so a logging failure can never fail a run.
+ */
+export async function insertAuditEvent(
+  applicationId: string,
+  eventType: string,
+  opts: { actor?: string; actorRole?: string; details?: any } = {},
+): Promise<void> {
+  const pool = await poolPromise;
+  await pool.request()
+    .input('ApplicationId', sql.UniqueIdentifier, applicationId)
+    .input('EventType', sql.NVarChar(128), eventType)
+    .input('Actor', sql.NVarChar(256), opts.actor ?? 'System')
+    .input('ActorRole', sql.NVarChar(64), opts.actorRole ?? 'system')
+    .input('Details', sql.NVarChar, opts.details ? JSON.stringify(opts.details) : '{}')
+    .query(`INSERT INTO audit_log (ApplicationId, EventType, Actor, ActorRole, Details, CreatedAt)
+            VALUES (@ApplicationId, @EventType, @Actor, @ActorRole, @Details, GETDATE())`);
+}
+
+/** How many verification runs exist for this application, excluding the given run.
+ *  >0 means the current run is a re-verification (a new OCR cycle after a correction). */
+export async function priorRunCount(applicationId: string, excludeRunId: string): Promise<number> {
+  const pool = await poolPromise;
+  const r = await pool.request()
+    .input('id', sql.UniqueIdentifier, applicationId)
+    .input('runId', sql.UniqueIdentifier, excludeRunId)
+    .query('SELECT COUNT(*) AS n FROM kyc_verification_runs WHERE ApplicationId = @id AND Id <> @runId');
+  return Number(r.recordset[0]?.n ?? 0);
 }

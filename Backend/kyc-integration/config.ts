@@ -59,7 +59,7 @@ export const config = {
      * hangs the caller forever. We add one. A faint 15-page PDF can legitimately
      * take a couple of minutes, so do not set this low.
      */
-    timeoutMs: num('OCR_TIMEOUT_MS', 180_000),
+    timeoutMs: num('OCR_TIMEOUT_MS', 600_000),
 
     /**
      * Concurrent OCR processes. Each loads ONNX models at roughly 1-2 GB RSS, and
@@ -102,6 +102,24 @@ export const config = {
      * set UPLOADS_BASE_DIR explicitly in production rather than relying on probing.
      */
     baseDir: process.env.UPLOADS_BASE_DIR || '',
+  },
+
+  sync: {
+    /**
+     * Master switch for the Apps Script sync. When false it is a complete no-op —
+     * no payload built, no request made — so the app behaves exactly as today.
+     */
+    enabled: process.env.GOOGLE_SYNC_ENABLED === 'true',
+
+    /**
+     * The Google Apps Script web-app /exec URL. The ONLY Google config the backend
+     * needs — no credentials, no keys, no OAuth. Folder/sheet targeting lives in
+     * the Apps Script itself.
+     */
+    scriptUrl: process.env.GOOGLE_SCRIPT_URL || '',
+
+    /** Abort the POST after this long. Base64 payloads can be large; be generous. */
+    timeoutMs: num('GOOGLE_SYNC_TIMEOUT_MS', 120_000),
   },
 } as const;
 

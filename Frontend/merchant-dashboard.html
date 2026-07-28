@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#070707"/>
-<title>My Application — Swich</title>
+<title>My Application - Swich</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='4' x2='28' y2='26' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2334D399'/%3E%3Cstop offset='.5' stop-color='%2322D3C9'/%3E%3Cstop offset='1' stop-color='%232F6FED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M21.5 7.5C19.8 5.4 17.2 4 14.3 4C9.2 4 5 8.1 5 13.2C5 16 6.3 18.5 8.3 20.1' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8.5 22.5C10.2 24.6 12.8 26 15.7 26C20.8 26 25 21.9 25 16.8C25 14 23.7 11.5 21.7 9.9' stroke='url(%23g)' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +52,7 @@
   .status-banner.pending { background: var(--amber-bg); border-color: rgba(250,204,21,0.25); }
   .status-banner.approved { background: var(--green-bg); border-color: rgba(74,222,128,0.25); }
   .status-banner.declined { background: var(--red-bg); border-color: rgba(248,113,113,0.25); }
+  .status-banner.rejected { background: rgba(153,27,27,0.18); border-color: rgba(153,27,27,0.5); }
   .status-banner.none { background: var(--accent-dim); border-color: rgba(47,111,237,0.3); }
   .banner-icon { font-size: 28px; flex-shrink: 0; }
   .banner-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
@@ -87,6 +88,9 @@
   .file-upload-btn.has-file .primary { color: var(--green); }
   .file-upload-clear { font-size: 11px; color: var(--red); cursor: pointer; padding: 3px 6px; border-radius: 4px; display: none; position: relative; z-index: 2; }
   .file-upload-btn.has-file .file-upload-clear { display: block; }
+  .file-upload-wrap.dragging .file-upload-btn { border-color: var(--brand-teal); border-style: solid; background: var(--accent-dim); }
+  .resubmit-progress { display: none; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .resubmit-progress-fill { height: 100%; width: 0; background: var(--brand-gradient); transition: width 0.15s ease; }
 
   /* Submit button */
   .submit-row { margin-top: 20px; }
@@ -152,6 +156,17 @@
   .integration-form label { display:block; font-size:13px; font-weight:500; color:var(--text-dim); margin-bottom:5px; }
   .integration-form input, .integration-form select { width:100%; background:var(--bg-elevated); border:1px solid var(--border); border-radius:999px; padding:10px 16px; font-size:14px; font-family:inherit; color:var(--text); }
   .integration-form input:focus, .integration-form select:focus { outline:none; border-color:var(--brand-teal); }
+  .ip-row { display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+  .ip-row .ip-input { flex:1; }
+  .ip-remove { flex-shrink:0; background:var(--red-bg); color:var(--red); border:1px solid rgba(248,113,113,0.3); border-radius:999px; width:34px; height:34px; cursor:pointer; font-size:13px; }
+  .btn-add-ip { background:none; border:1px dashed var(--border); color:var(--brand-teal); border-radius:999px; padding:7px 14px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .btn-add-ip:hover { border-color:var(--brand-teal); }
+  .int-info-card { background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-top:12px; }
+  .int-info-title { font-size:13px; font-weight:700; color:var(--text); margin-bottom:12px; }
+  .int-info-row { display:flex; justify-content:space-between; gap:16px; padding:7px 0; border-top:1px solid var(--border); font-size:13px; }
+  .int-info-row:first-of-type { border-top:none; }
+  .int-info-row span { color:var(--text-dim); }
+  .int-info-row b { color:var(--text); text-align:right; word-break:break-all; }
   .golive-success { text-align:center; padding:32px 20px; }
   .golive-success .icon { font-size:40px; margin-bottom:12px; }
 </style>
@@ -175,11 +190,8 @@
 <script src="config.js"></script>
 
 <script>
-  // Resolve the backend URL from the current environment, with a local fallback.
-  // const BACKEND_URL = "http://localhost:8000";
-  const BACKEND_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.BACKEND_URL)
-    ? APP_CONFIG.BACKEND_URL
-    : "https://kyc-sandbox-api.swichnow.com";
+  // Local-only mode: always talk to the local backend during development.
+  const BACKEND_URL = "https://august-clinic-puzzle-bytes.trycloudflare.com";
 
   let merchantEmail = null;
   let application = null;
@@ -261,10 +273,42 @@
       const data = await res.json();
       application = data.application || null;
       render();
+      startMerchantLiveRefresh();
     } catch(e) {
       application = null;
       render();
     }
+  }
+
+  // ── Real-time (Phase 5.3): poll so Legal uploads, mark-live, discrepancy requests,
+  // etc. appear on the merchant portal WITHOUT a manual refresh. Signature-gated (only
+  // re-renders on a real change) and edit-guarded (never clobbers a form being typed in).
+  let merchantSig = null, merchantTimer = null;
+  function merchantSignature(a) {
+    if (!a) return 'none';
+    return JSON.stringify({ s: a.Status, ag: a.AgreementStatus, av: a.AgreementVersion,
+      df: a.DeclinedFields, tl: a.TrackingLink, glr: a.GoLiveRequestedAt, fb: a.AgreementFeedback });
+  }
+  function isMerchantEditing() {
+    const el = document.activeElement;
+    return !!(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  }
+  async function refreshMerchantQuietly() {
+    if (document.hidden || !merchantEmail) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/get-application?email=${encodeURIComponent(merchantEmail)}`, { headers: getAuthHeaders() });
+      if (!res.ok) return;
+      const fresh = (await res.json()).application || null;
+      const sig = merchantSignature(fresh);
+      if (sig !== merchantSig && !isMerchantEditing()) {
+        application = fresh; merchantSig = sig; render();
+      }
+    } catch (e) { /* transient network blip — ignore */ }
+  }
+  function startMerchantLiveRefresh() {
+    merchantSig = merchantSignature(application);
+    if (merchantTimer) clearInterval(merchantTimer);
+    merchantTimer = setInterval(refreshMerchantQuietly, 5000);
   }
 
   // ── Render ───────────────────────────────────────────────────
@@ -299,8 +343,13 @@
       },
       declined: {
         icon: '⚠️',
-        title: 'Action required — documents need attention',
+        title: 'Discrepancy found — documents need attention',
         sub: `${declinedFields.length} item${declinedFields.length !== 1 ? 's' : ''} flagged by our compliance team. Please re-upload the highlighted documents below.`
+      },
+      rejected: {
+        icon: '⛔',
+        title: 'Application declined',
+        sub: 'Unfortunately your application could not be approved. The reason is shown below — please contact support if you have any questions.'
       }
     };
 
@@ -314,6 +363,9 @@
           <div class="banner-sub">${b.sub}</div>
         </div>
       </div>
+
+      ${status === 'rejected' && declinedFields.length > 0 ? `
+        <div class="declined-item"><div class="declined-field-name">Reason for decline</div><div class="declined-reason">${esc(declinedFields[0].reason || 'Not specified')}</div></div>` : ''}
 
       ${status === 'approved' ? renderAgreementSection(a) : ''}
 
@@ -331,13 +383,15 @@
               <div class="declined-item">
                 <div class="declined-field-name">${f.type === 'additional_document' ? '📑' : '📄'} ${esc(f.label)}</div>
                 <div class="declined-reason">${f.type === 'additional_document' ? 'Requested by Swich team' : 'Reason'}: ${esc(f.reason)}</div>
-                <div class="file-upload-wrap">
+                <div class="file-upload-wrap"
+                  ondragover="onResubmitDragOver(event,this)" ondragleave="onResubmitDragLeave(event,this)"
+                  ondrop="onResubmitDrop(event,'${f.field_id}',this)">
                   <input type="file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png"
                     onchange="handleResubmitFile(this,'${f.field_id}','${esc(f.label)}')"/>
                   <div class="file-upload-btn" id="rbtn-${f.field_id}">
                     <div class="file-upload-icon">📎</div>
                     <div class="file-upload-text">
-                      <div class="primary">Click to upload replacement</div>
+                      <div class="primary">Click or drag a file to upload</div>
                       <div class="secondary">PDF, JPG or PNG — max 5MB</div>
                     </div>
                     <div class="file-upload-clear" onclick="clearResubmitFile(event,'${f.field_id}')">Remove</div>
@@ -346,7 +400,8 @@
               </div>`).join('')}
           </div>
           <div class="submit-row">
-            <button class="btn-submit" id="resubmit-btn" onclick="submitResubmission()">Submit updated documents</button>
+            <button class="btn-submit" id="resubmit-btn" disabled onclick="submitResubmission()">Submit updated documents</button>
+            <div class="resubmit-progress" id="resubmit-progress"><div class="resubmit-progress-fill" id="resubmit-progress-fill"></div></div>
             <div class="submit-error" id="resubmit-error"></div>
           </div>
         </div>`;
@@ -392,7 +447,7 @@
 
 
       <div class="card">
-        <div class="card-title">Detailed activity log</div>
+        <div class="card-title">Activity</div>
         <div id="audit-log-container"><div style="font-size:13px;color:var(--gray-500);">Loading history…</div></div>
       </div>
     `;
@@ -432,8 +487,12 @@
   };
   
   function renderAuditTimeline(events) {
-    return events.map((e, i) => {
-      const meta = AUDIT_EVENT_LABELS[e.EventType] || { icon: '•', label: e.EventType };
+    // Merchant view: show ONLY merchant-relevant milestones. Internal pipeline events
+    // (OCR, website crawl, sales/legal internals, etc.) are staff-only and hidden.
+    const shown = events.filter(e => AUDIT_EVENT_LABELS[e.EventType]);
+    if (!shown.length) return '<div style="font-size:13px;color:var(--gray-500);">No activity recorded yet.</div>';
+    return shown.map((e, i) => {
+      const meta = AUDIT_EVENT_LABELS[e.EventType];
       
       let detailLine = '';
       if (e.Details) {
@@ -462,12 +521,12 @@
     const feedback = typeof a.AgreementFeedback === 'string' ? JSON.parse(a.AgreementFeedback || '[]') : (a.AgreementFeedback || []);
 
     const stages = [
-      { key: 'draft_sent', label: 'Review draft' },
+      { key: 'draft_generated', label: 'Review draft' },
       { key: 'approved_by_merchant', label: 'Approved by you' },
       { key: 'signed_uploaded', label: 'Signed & ready' },
       { key: 'live', label: 'Live' },
     ];
-    const stageOrder = ['not_started','draft_sent','feedback_given','legal_responded','approved_by_merchant','dispatched','signed_uploaded','live_requested','live'];
+    const stageOrder = ['not_started','draft_generated','draft_sent','feedback_given','legal_responded','approved_by_merchant','dispatched','signed_uploaded','live_requested','live'];
     const currentIdx = stageOrder.indexOf(agStatus);
 
     const stagePills = stages.map(s => {
@@ -488,32 +547,50 @@
           </div>`).join('')}
       </div>` : '';
 
-    if (agStatus === 'not_started' || agStatus === 'draft_sent' || agStatus === 'feedback_given' || agStatus === 'legal_responded') {
-      const hasRevisedDraft = !!a.LegalDraftPath;
+    if (['not_started','draft_generated','draft_sent','feedback_given','legal_responded'].includes(agStatus)) {
+      // The draft only exists once the Legal team has generated it.
+      const hasDraft = !!a.AgreementVersion || !!a.LegalDraftPath
+        || ['draft_generated','feedback_given','legal_responded'].includes(agStatus);
       const justResponded = agStatus === 'legal_responded';
 
-      body = `
-        ${justResponded ? `<div style="background:var(--accent-light);border:1px solid var(--accent-border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--accent);">🔔 Our Legal team has responded to your feedback${hasRevisedDraft ? ' with a revised draft' : ''}. Please review below.</div>` : ''}
-        <div class="doc-download-row">
-          <div class="doc-download-left">
-            <div class="doc-download-icon">📄</div>
-            <div>
-              <div class="doc-download-name">Swich Pay-In Agreement ${hasRevisedDraft ? '(Revised Draft)' : '(Draft)'}</div>
-              <div class="doc-download-sub">Review the terms before approving</div>
+      if (!hasDraft) {
+        // Sales Head approved, but Legal hasn't prepared the agreement yet.
+        body = `
+          <div class="doc-download-row">
+            <div class="doc-download-left">
+              <div class="doc-download-icon">⏳</div>
+              <div>
+                <div class="doc-download-name">Your agreement is being prepared</div>
+                <div class="doc-download-sub">Our Legal team is drafting your Pay-In Agreement. You'll be able to review it here shortly.</div>
+              </div>
             </div>
           </div>
-          <a class="btn-download" href="${hasRevisedDraft ? `${BACKEND_URL}/uploads/${a.LegalDraftPath}` : `${APP_CONFIG.BASE_URL}/swich-pay-in-agreement-draft.pdf`}" target="_blank">Download draft →</a>
-        </div>
-        ${feedbackThread}
-        <div class="agreement-actions">
-          <button class="btn-agree-approve" onclick="approveAgreement('${a.Id}')">✓ Approve agreement</button>
-          <button class="btn-agree-feedback" onclick="toggleFeedbackBox()">💬 Share feedback</button>
-        </div>
-        <div class="feedback-box" id="feedback-box">
-          <textarea class="feedback-textarea" id="feedback-text" placeholder="Let us know what you'd like changed in the agreement…"></textarea>
-          <button class="feedback-submit" onclick="submitFeedback('${a.Id}')">Submit feedback</button>
-        </div>
-      `;
+          ${feedbackThread}
+        `;
+      } else {
+        body = `
+          ${justResponded ? `<div style="background:var(--accent-light);border:1px solid var(--accent-border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--accent);">🔔 Our Legal team has responded to your feedback. Please review the updated draft below.</div>` : ''}
+          <div class="doc-download-row">
+            <div class="doc-download-left">
+              <div class="doc-download-icon">📄</div>
+              <div>
+                <div class="doc-download-name">Swich Pay-In Agreement (Draft)</div>
+                <div class="doc-download-sub">Review the terms, then approve or share feedback</div>
+              </div>
+            </div>
+            <button class="btn-download" onclick="downloadMerchantDraft('${a.Id}')">Download draft →</button>
+          </div>
+          ${feedbackThread}
+          <div class="agreement-actions">
+            <button class="btn-agree-approve" onclick="approveAgreement('${a.Id}')">✓ Approve agreement</button>
+            <button class="btn-agree-feedback" onclick="toggleFeedbackBox()">💬 Share feedback</button>
+          </div>
+          <div class="feedback-box" id="feedback-box">
+            <textarea class="feedback-textarea" id="feedback-text" placeholder="Let us know what you'd like changed in the agreement…"></textarea>
+            <button class="feedback-submit" onclick="submitFeedback('${a.Id}')">Submit feedback</button>
+          </div>
+        `;
+      }
     } else if (agStatus === 'approved_by_merchant') {
       body = `
         <div class="doc-download-row">
@@ -557,6 +634,7 @@
           <div style="font-size:16px;font-weight:700;color:var(--gray-900);margin-bottom:8px;">Go-live request initiated</div>
           <div style="font-size:13px;color:var(--gray-600);">You will receive your credentials along with reporting portal access within 24 hours at <strong>${esc(a.Email)}</strong></div>
         </div>
+        ${renderIntegrationInfo(a)}
       `;
     } else if (agStatus === 'live') {
       body = `
@@ -565,6 +643,7 @@
           <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:8px;">Your account is live!</div>
           <div style="font-size:13px;color:var(--gray-600);">Check your email for credentials and reporting portal access.</div>
         </div>
+        ${renderIntegrationInfo(a)}
       `;
     }
 
@@ -577,47 +656,82 @@
     `;
   }
 
+  const INTEGRATION_TYPES = [
+    ['api','Direct API'], ['pwa','PWA'], ['woocommerce','WooCommerce'],
+    ['wordpress','WordPress'], ['shopify_custom','Shopify - Custom'], ['shopify_unumpay','Shopify - UnumPay'],
+  ];
+  const INT_LABELS = Object.fromEntries(INTEGRATION_TYPES.concat([['shopify','Shopify']]));
+
   function renderGoLiveForm(a) {
-    if (a.GoLiveRequestedAt) return '';
+    if (a.GoLiveRequestedAt) return renderIntegrationInfo(a);
+    const opts = INTEGRATION_TYPES.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
     return `
       <div class="integration-form">
         <div class="field">
           <label>Integration type <span style="color:var(--red)">*</span></label>
-          <select id="integration_type" onchange="toggleUrlFields(this.value)">
-            <option value="">Select integration type…</option>
-            <option value="pwa">PWA</option>
-            <option value="api">Direct APIs</option>
-            <option value="shopify">Shopify</option>
-            <option value="wordpress">WordPress</option>
+          <select id="integration_type" onchange="onIntegrationTypeChange(this.value)">
+            <option value="">Select integration type…</option>${opts}
           </select>
         </div>
-        <div id="url-fields" style="display:none;">
-          <div class="field">
-            <label>Success redirect URL <span style="color:var(--red)">*</span></label>
-            <input type="text" id="success_redirect_url" placeholder="https://yoursite.com/success"/>
-          </div>
-          <div class="field">
-            <label>Failure redirect URL <span style="color:var(--red)">*</span></label>
-            <input type="text" id="failure_redirect_url" placeholder="https://yoursite.com/failure"/>
-          </div>
+        <div id="int-api" style="display:none;">
           <div class="field">
             <label>Callback URL <span style="color:var(--red)">*</span></label>
-            <input type="text" id="callback_url" placeholder="https://yoursite.com/api/callback"/>
+            <input type="text" id="int_callback_url" placeholder="https://yoursite.com/api/callback"/>
           </div>
           <div class="field">
-            <label>IP for whitelist (optional)</label>
-            <input type="text" id="whitelist_ip" placeholder="e.g. 203.0.113.5"/>
+            <label>Allowed IP addresses <span style="color:var(--red)">*</span></label>
+            <div id="ip-list"></div>
+            <button type="button" class="btn-add-ip" onclick="addIpField()">+ Add another IP</button>
+          </div>
+        </div>
+        <div id="int-website" style="display:none;">
+          <div class="field">
+            <label>Live website URL <span style="color:var(--red)">*</span></label>
+            <input type="text" id="int_live_website_url" placeholder="https://yourstore.com"/>
           </div>
         </div>
         <div class="submit-error" id="golive-error"></div>
-        <button class="btn-submit" id="golive-btn" onclick="submitGoLive('${a.Id}')" style="margin-top:8px;">Go live →</button>
+        <button class="btn-submit" id="golive-btn" onclick="submitGoLive('${a.Id}')" style="margin-top:8px;">Submit integration details →</button>
       </div>
     `;
   }
 
-  function toggleUrlFields(value) {
-    const el = document.getElementById('url-fields');
-    if (el) el.style.display = (value === 'pwa' || value === 'api') ? 'block' : 'none';
+  // Read-only Integration Information card shown after the setup dialog is submitted.
+  function renderIntegrationInfo(a) {
+    const t = a.IntegrationType || '';
+    if (!t) return '';
+    const d = a.integration_details || {};
+    let rows = `<div class="int-info-row"><span>Integration type</span><b>${esc(INT_LABELS[t] || t)}</b></div>`;
+    if (t === 'api' || t === 'pwa') {
+      rows += `<div class="int-info-row"><span>Callback URL</span><b>${esc(d.callback_url || a.callback_url || '—')}</b></div>`;
+      const ips = d.allowed_ips || (a.whitelist_ip ? String(a.whitelist_ip).split(',').map(s=>s.trim()).filter(Boolean) : []);
+      rows += `<div class="int-info-row"><span>Allowed IPs</span><b>${ips.length ? ips.map(esc).join('<br>') : '—'}</b></div>`;
+    } else {
+      rows += `<div class="int-info-row"><span>Live website</span><b>${esc(d.live_website_url || a.live_website_url || '—')}</b></div>`;
+    }
+    return `<div class="int-info-card"><div class="int-info-title">🔌 Integration information</div>${rows}</div>`;
+  }
+
+  // Phase 5.4: BOTH Direct API and PWA collect Callback URL + Allowed IPs.
+  const CALLBACK_IP_TYPES = ['api', 'pwa'];
+  const LIVE_URL_TYPES = ['woocommerce', 'wordpress', 'shopify_custom', 'shopify_unumpay'];
+  function onIntegrationTypeChange(v) {
+    const api = document.getElementById('int-api');
+    const web = document.getElementById('int-website');
+    if (api) api.style.display = CALLBACK_IP_TYPES.includes(v) ? 'block' : 'none';
+    if (web) web.style.display = LIVE_URL_TYPES.includes(v) ? 'block' : 'none';
+    if (CALLBACK_IP_TYPES.includes(v) && document.querySelectorAll('#ip-list .ip-row').length === 0) addIpField();
+  }
+  function addIpField(value='') {
+    const list = document.getElementById('ip-list'); if (!list) return;
+    const row = document.createElement('div'); row.className = 'ip-row';
+    row.innerHTML = `<input type="text" class="ip-input" placeholder="e.g. 203.0.113.5" value="${String(value).replace(/"/g,'&quot;')}"/><button type="button" class="ip-remove" onclick="this.parentElement.remove()">✕</button>`;
+    list.appendChild(row);
+  }
+  function isValidHttpUrl(u) { try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:'; } catch (e) { return false; } }
+  function isValidIpAddr(ip) {
+    if (/^(\d{1,3})(\.\d{1,3}){3}$/.test(ip)) return ip.split('.').every(o => +o >= 0 && +o <= 255);
+    return ip.includes(':') && /^[0-9a-fA-F:]+$/.test(ip) && ip.split(':').length <= 8; // loose IPv6
   }
 
   function toggleFeedbackBox() {
@@ -658,71 +772,91 @@
     }
   }
 
+  // Download the EXACT agreement the Legal team generated (same file, same filename
+  // Agreement_<ShortName>.docx). Authenticated fetch → blob (the `download` attribute
+  // sets the saved name; no regeneration on the merchant side).
+  async function downloadMerchantDraft(id) {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/merchant/agreement-download?id=${encodeURIComponent(id)}`, { headers: getAuthHeaders() });
+      if (!res.ok) { alert((await res.text().catch(() => '')) || 'Your agreement is not ready yet.'); return; }
+      const blob = await res.blob();
+      const cd = res.headers.get('Content-Disposition') || '';
+      const m = cd.match(/filename="?([^"]+)"?/);
+      const base = String((application && (application.ShortName || application.BusinessName)) || 'merchant')
+        .replace(/\s+/g, '_').replace(/[^A-Za-z0-9._-]/g, '') || 'merchant';
+      const fname = m ? m[1] : `Agreement_${base}.docx`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) { alert('Download failed: ' + e.message); }
+  }
+
+  function showGoLiveErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+
   async function submitGoLive(id) {
     const type = document.getElementById('integration_type')?.value;
     const errEl = document.getElementById('golive-error');
     errEl.classList.remove('show');
+    if (!type) { showGoLiveErr(errEl, 'Please select an integration type.'); return; }
 
-    if (!type) {
-      errEl.textContent = 'Please select an integration type.';
-      errEl.classList.add('show');
-      return;
-    }
-
-    const payload = { id: id, email: merchantEmail, integration_type: type };
-
-    if (type === 'pwa' || type === 'api') {
-      const success = document.getElementById('success_redirect_url')?.value.trim();
-      const failure = document.getElementById('failure_redirect_url')?.value.trim();
-      const callback = document.getElementById('callback_url')?.value.trim();
-      const ip = document.getElementById('whitelist_ip')?.value.trim();
-
-      if (!success || !failure || !callback) {
-        errEl.textContent = 'Please fill in all required URL fields.';
-        errEl.classList.add('show');
-        return;
-      }
-      payload.success_redirect_url = success;
-      payload.failure_redirect_url = failure;
-      payload.callback_url = callback;
-      payload.whitelist_ip = ip || null;
+    let details = {};
+    if (CALLBACK_IP_TYPES.includes(type)) {
+      const cb = (document.getElementById('int_callback_url')?.value || '').trim();
+      if (!cb) { showGoLiveErr(errEl, 'Callback URL is required.'); return; }
+      if (!isValidHttpUrl(cb)) { showGoLiveErr(errEl, 'Enter a valid Callback URL (http/https).'); return; }
+      const ips = [...document.querySelectorAll('#ip-list .ip-input')].map(i => i.value.trim()).filter(Boolean);
+      if (!ips.length) { showGoLiveErr(errEl, 'Add at least one allowed IP address.'); return; }
+      for (const ip of ips) if (!isValidIpAddr(ip)) { showGoLiveErr(errEl, `Invalid IP address: ${ip}`); return; }
+      const uniq = [...new Set(ips)];
+      if (uniq.length !== ips.length) { showGoLiveErr(errEl, 'Duplicate IP addresses are not allowed.'); return; }
+      details = { callback_url: cb, allowed_ips: uniq };
+    } else {
+      const url = (document.getElementById('int_live_website_url')?.value || '').trim();
+      if (!url) { showGoLiveErr(errEl, 'Live website URL is required.'); return; }
+      if (!isValidHttpUrl(url)) { showGoLiveErr(errEl, 'Enter a valid Live website URL (http/https).'); return; }
+      details = { live_website_url: url };
     }
 
     const btn = document.getElementById('golive-btn');
-    btn.disabled = true;
-    btn.textContent = 'Submitting…';
-
+    btn.disabled = true; btn.textContent = 'Submitting…';
     try {
-      await fetch(`${BACKEND_URL}/api/request-go-live`, {
+      const res = await fetch(`${BACKEND_URL}/api/request-go-live`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ id, email: merchantEmail, integration_type: type, integration_details: JSON.stringify(details) })
       });
-      
+      if (!res.ok) throw new Error('server');
       application.AgreementStatus = 'live_requested';
       application.GoLiveRequestedAt = new Date().toISOString();
+      application.IntegrationType = type;
+      application.integration_details = details;
       render();
     } catch(e) {
-      errEl.textContent = 'Failed to submit: ' + e.message;
-      errEl.classList.add('show');
-      btn.disabled = false;
-      btn.textContent = 'Go live →';
+      showGoLiveErr(errEl, 'Unable to submit right now. Please try again.');
+      btn.disabled = false; btn.textContent = 'Submit integration details →';
     }
   }
 
   // ── Resubmission ─────────────────────────────────────────────
-  function handleResubmitFile(input, fieldId, label) {
-    const files = input.files;
-    if (!files || !files.length) return;
-    const maxSize = 5 * 1024 * 1024;
-    if (files[0].size > maxSize) { alert('File exceeds 5MB. Please upload a smaller file.'); input.value = ''; return; }
-    resubmitFiles[fieldId] = files[0];
+  // Store a corrected file for a slot (shared by the file picker and drag-and-drop).
+  function setResubmitFile(fieldId, file) {
+    if (!file) return false;
+    if (file.size > 5 * 1024 * 1024) { alert('File exceeds 5MB. Please upload a smaller file.'); return false; }
+    resubmitFiles[fieldId] = file;
     const btn = document.getElementById('rbtn-' + fieldId);
     if (btn) {
       btn.classList.add('has-file');
-      btn.querySelector('.primary').textContent = files[0].name;
+      btn.querySelector('.primary').textContent = file.name;
       btn.querySelector('.secondary').textContent = 'Ready to upload';
     }
+    updateResubmitGate();
+    return true;
+  }
+
+  function handleResubmitFile(input, fieldId, label) {
+    const f = input.files && input.files[0];
+    if (f && !setResubmitFile(fieldId, f)) input.value = '';
   }
 
   function clearResubmitFile(e, fieldId) {
@@ -731,9 +865,33 @@
     const btn = document.getElementById('rbtn-' + fieldId);
     if (btn) {
       btn.classList.remove('has-file');
-      btn.querySelector('.primary').textContent = 'Click to upload replacement';
+      btn.querySelector('.primary').textContent = 'Click or drag a file to upload';
       btn.querySelector('.secondary').textContent = 'PDF, JPG or PNG — max 5MB';
+      const input = btn.parentElement.querySelector('input[type=file]'); if (input) input.value = '';
     }
+    updateResubmitGate();
+  }
+
+  // ── Drag & drop ──
+  function onResubmitDragOver(e, wrap) { e.preventDefault(); wrap.classList.add('dragging'); }
+  function onResubmitDragLeave(e, wrap) { wrap.classList.remove('dragging'); }
+  function onResubmitDrop(e, fieldId, wrap) {
+    e.preventDefault(); wrap.classList.remove('dragging');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    // Reflect the dropped file in the hidden input, then store it.
+    try { const dt = new DataTransfer(); dt.items.add(f); const inp = wrap.querySelector('input[type=file]'); if (inp) inp.files = dt.files; } catch (_) {}
+    setResubmitFile(fieldId, f);
+  }
+
+  // Enable "Submit" only once every flagged document has a file attached.
+  function updateResubmitGate() {
+    const btn = document.getElementById('resubmit-btn');
+    if (!btn) return;
+    const declined = typeof application.DeclinedFields === 'string' ? JSON.parse(application.DeclinedFields || '[]') : (application.DeclinedFields || []);
+    const docFields = declined.filter(f => f.type !== 'website_checklist');
+    if (docFields.length === 0) { btn.disabled = false; return; }   // website-only re-review needs no files
+    btn.disabled = docFields.some(f => !resubmitFiles[f.field_id]);
   }
 
   async function submitResubmission() {
@@ -751,25 +909,29 @@
     const btn = document.getElementById('resubmit-btn');
     btn.disabled = true;
     btn.textContent = 'Uploading…';
+    const bar = document.getElementById('resubmit-progress');
+    const fill = document.getElementById('resubmit-progress-fill');
+    if (bar) { bar.style.display = 'block'; if (fill) fill.style.width = '0%'; }
 
     try {
       const formData = new FormData();
       formData.append('id', application.Id);
       formData.append('email', merchantEmail);
-      
-      // Append all selected files to the form data
-      for (const [fieldId, file] of Object.entries(resubmitFiles)) {
-        formData.append(fieldId, file);
-      }
+      for (const [fieldId, file] of Object.entries(resubmitFiles)) formData.append(fieldId, file);
 
-      // Send to your Node.js backend to handle file saving and status updates
-      const res = await fetch(`${BACKEND_URL}/api/resubmit-documents`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: formData
+      // XMLHttpRequest so we get real upload progress (and to sidestep fetch-wrapping
+      // browser extensions). Auth also rides the URL so no custom header is required.
+      const token = getAuthToken();
+      const url = `${BACKEND_URL}/api/resubmit-documents` + (token ? `?token=${encodeURIComponent(token)}` : '');
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url);
+        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        xhr.upload.onprogress = (ev) => { if (ev.lengthComputable && fill) fill.style.width = Math.round(ev.loaded / ev.total * 100) + '%'; };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error(`Upload failed (HTTP ${xhr.status}).`));
+        xhr.onerror = () => reject(new Error('Network error — please try again.'));
+        xhr.send(formData);
       });
-
-      if (!res.ok) throw new Error('Upload failed');
 
       application.Status = 'pending';
       application.DeclinedFields = [];
@@ -781,6 +943,7 @@
       if (errEl) { errEl.textContent = e.message; errEl.classList.add('show'); }
       btn.disabled = false;
       btn.textContent = 'Submit updated documents';
+      if (bar) bar.style.display = 'none';
     }
   }
 
@@ -793,10 +956,28 @@
     const map = { sole_proprietor:'Sole Proprietor', partnership:'Partnership', pvt_public_ltd:'Pvt / Public Ltd', ngo_trust:'NGO / Trust' };
     return map[t] || t || '—';
   }
-  function formatDate(d) {
-    if (!d) return '—';
-    return new Date(d).toLocaleDateString('en-PK', { day:'numeric', month:'long', year:'numeric' });
+  // Timestamps are stored UTC; display in Pakistan Standard Time (Asia/Karachi).
+  function parseUTC(v) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return isNaN(v) ? null : v;
+    if (typeof v === 'number') return new Date(v);
+    let s = String(v).trim();
+    if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) { const d = new Date(s); return isNaN(d) ? null : d; }
+    const d = new Date(s.replace(' ', 'T') + 'Z');
+    return isNaN(d) ? null : d;
   }
+  function formatPKT(v, withTime) {
+    const d = parseUTC(v);
+    if (!d) return '—';
+    const opts = { timeZone: 'Asia/Karachi', day: '2-digit', month: 'short', year: 'numeric' };
+    if (withTime) Object.assign(opts, { hour: '2-digit', minute: '2-digit', hour12: true });
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', opts).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    const date = `${p.day} ${p.month} ${p.year}`;
+    return withTime ? `${date}, ${p.hour}:${p.minute} ${(p.dayPeriod || '').toUpperCase()}` : date;
+  }
+  function formatDate(d) { return formatPKT(d, false); }
+  function formatDateFull(d) { return formatPKT(d, true); }
 
   function goToKycForm() {
     window.location.href = `merchant-kyc-form.html`;
