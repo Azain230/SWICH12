@@ -205,6 +205,10 @@ const FRONTEND_DIR = path.resolve(scriptDir, '../Frontend');
 if (fs.existsSync(FRONTEND_DIR)) {
   console.log(`Serving frontend from: ${FRONTEND_DIR}`);
   app.use('/app', express.static(FRONTEND_DIR));
+  // Also serve the frontend at the site root so email magic-links that point at
+  // "/merchant-dashboard.html" (built from the request host, without the /app prefix)
+  // resolve. express.static calls next() for non-file paths, so /api/* still routes.
+  app.use(express.static(FRONTEND_DIR));
 }
 
 function getTokenFromRequest(req: any) {
