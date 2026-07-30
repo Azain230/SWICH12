@@ -10,6 +10,21 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 
 
+// --- RESILIENCE GUARD ---
+// A background task — notably the Google Sheets/Drive sync's fetch to the Apps Script
+// web app over HTTP/2 — can emit a socket 'error' AFTER its promise has settled, e.g.
+// undici's UND_ERR_SOCKET "other side closed" when Google drops a kept-alive connection.
+// That arrives as an unhandled 'error' event / rejection that a surrounding try/catch
+// cannot catch, and would otherwise crash the ENTIRE backend (taking the admin panel and
+// merchant flow down with it). The sync is best-effort, so log and keep serving.
+process.on('unhandledRejection', (reason: any) => {
+  console.error('[safety] unhandledRejection (server kept alive):', reason?.message || reason);
+});
+process.on('uncaughtException', (err: any) => {
+  console.error('[safety] uncaughtException (server kept alive):', err?.message || err);
+});
+
+
 // --- CONFIGURATION ---
 // Addresses used in outbound mail. Env-overridable; the defaults are the current
 // production values, so behaviour is unchanged when the vars are unset.
@@ -1333,13 +1348,13 @@ app.post('/api/admin/kyc_applications/:id/google-sync', requireAdminAuth, async 
 app.patch('/api/admin/kyc_applications/:id', requireAdminAuth, async (req, res) => {
   const { id } = req.params;
   const data = req.body;
-  // KYC approve/decline is a KYC-reviewer action: only admin may change the human
-  // workflow Status to approved/declined. Legal/sales flows touch other columns
-  // (agreement_status, etc.) and are unaffected by this gate.
+  // KYC approve/decline is a KYC-reviewer action: only a KYC reviewer (the 'kyc' role)
+  // or an admin super-user may change the human workflow Status to approved/declined.
+  // Legal/sales flows touch other columns (agreement_status, etc.) and are unaffected.
   if (data.status === 'approved' || data.status === 'declined') {
     const role = req.admin?.role || 'admin';
-    if (role !== 'admin') {
-      return res.status(403).json({ error: 'Forbidden: only a KYC reviewer (admin) may approve or decline an application' });
+    if (role !== 'admin' && role !== 'kyc') {
+      return res.status(403).json({ error: 'Forbidden: only a KYC reviewer may approve or decline an application' });
     }
   }
   try {
@@ -1410,6 +1425,31 @@ app.patch('/api/admin/kyc_applications/:id', requireAdminAuth, async (req, res) 
     // reviewer notes, agreement status, tracking, mark-live, …) so the sheet always holds
     // the latest state. Fire-and-forget; no-op unless a Google flag is on.
     syncGoogle(id);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Export every UBO of one application as a single .xlsx (shortname_ubo_details.xlsx).
+// Any authenticated reviewer may export — it's the same UBO data already shown in the panel.
+app.get('/api/admin/kyc_applications/:id/ubo-export', requireAdminAuth, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const pool = await poolPromise;
+    const appRow = (await pool.request().input('id', sql.UniqueIdentifier, id)
+      .query('SELECT ShortName, BusinessName FROM kyc_applications WHERE Id = @id')).recordset[0];
+    if (!appRow) return res.status(404).json({ error: 'Application not found' });
+
+    const onboarding = await import('./kyc-integration/onboardingRepository.js');
+    const ubos = await onboarding.listUbos(String(id));                 // all UBOs, ordered by Position
+    const { buildUboXlsx, uboExportFileName } = await import('./kyc-integration/uboExcel.js');
+
+    const shortName = appRow.ShortName || appRow.BusinessName || 'merchant';
+    const buf = buildUboXlsx(shortName, ubos);
+    const fileName = uboExportFileName(shortName);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.send(buf);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -1546,6 +1586,7 @@ app.patch('/api/admin/sales_submissions/:id', requireAdminAuth, requireRole('sal
             await insertAuditEventDirect(sAppId, 'agreement_generated',
               { message: `Agreement draft v${r.version} auto-generated on Sales Head approval.`, version: r.version, auto: true }, by, role);
             recordActivity(req, 'agreement_generated', { applicationId: sAppId, details: { version: r.version, auto: true } });
+            syncGoogle(sAppId);   // Phase 5.1: re-sync AFTER auto-generation so draft_generated + version reach the sheet (the sync above ran before generation)
           } catch (e: any) {
             console.error('[agreement] auto-generate on sales-head approval failed:', e?.message || e);
           }
@@ -1864,6 +1905,7 @@ app.post('/api/admin/kyc_applications/:id/generate-agreement', requireAdminAuth,
     const r = await generateAgreementForApp(pool, id, req.admin?.email || 'Legal');
     res.json({ success: true, version: r.version, filename: r.filename, has_sales: r.hasSales, mdr_rows: r.mdrRows });
     recordActivity(req, 'agreement_generated', { applicationId: id, details: { version: r.version } });
+    syncGoogle(id);   // Phase 5.1: agreement (re)generated → mirror draft_generated + version to sheet
   } catch (err: any) {
     console.error('[agreement] generate failed:', err);
     res.status(err.message === 'Application not found' ? 404 : 500).json({ error: err.message });

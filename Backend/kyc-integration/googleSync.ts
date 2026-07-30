@@ -187,8 +187,14 @@ async function buildPayload(applicationId: string): Promise<SyncPayload | null> 
   }
 
   const baseDir = resolveUploadsBaseDir();
-  const rows = await repo.latestDocuments(applicationId);
   const documents: SyncDocument[] = [];
+
+  // Merchant KYC documents are copied to Drive ONLY once KYC is approved — never at
+  // submit or during the correction loop. Earlier syncs still push the sheet row
+  // (details) but carry no document bytes. Status stays 'approved' through the
+  // downstream sales/agreement/integration/live phases, so the files stay mirrored.
+  const isKycApproved = String(application.Status || '').toLowerCase() === 'approved';
+  const rows = isKycApproved ? await repo.latestDocuments(applicationId) : [];
 
   for (const doc of rows) {
     // Apps Script cannot read local disk, so files travel as base64 in the payload.

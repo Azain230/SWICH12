@@ -387,6 +387,23 @@ function extractBusinessNames(pages: CrawledPage[]): string[] {
   return out;
 }
 
+// Footer scrapes routinely glue social-media links and emojis onto the address line
+// (e.g. "…44000 Pakistan 📘 Facebook 📸 Instagram ▶️ YouTube 🎵 TikTok 2nd Floor").
+// Those junk tokens then drag the token-overlap score against the merchant's declared
+// outlet address BELOW the pass line even when the address itself matches. Strip the
+// noise (emojis + known social-platform words) but KEEP the real address tokens.
+const SOCIAL_JUNK = /\b(facebook|instagram|youtube|tiktok|twitter|linkedin|whatsapp|snapchat|pinterest|telegram|messenger|wechat|threads|follow\s+us)\b/gi;
+function cleanWebsiteAddress(s: string | null): string | null {
+  if (!s) return s;
+  const out = s
+    .replace(/[\p{Extended_Pictographic}️‍]/gu, ' ')   // emojis, variation selectors, ZWJ
+    .replace(SOCIAL_JUNK, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+[—–-]+\s*$/g, '')                  // dangling trailing dash
+    .trim();
+  return out || null;
+}
+
 // Best-effort extraction of a printed business address line.
 function extractAddress(text: string): string | null {
   const segments = text.split(/[|•·\n]|(?<=[a-z])\.\s|,\s(?=[A-Z])/).map((s) => s.trim());
@@ -396,7 +413,7 @@ function extractAddress(text: string): string | null {
     const words = new Set(low.match(/[a-z]+/g) || []);
     const hasCity = [...PK_CITIES].some((c) => words.has(c));
     const hasStreet = [...STREET_KW].some((s) => words.has(s));
-    if (hasCity && hasStreet) return seg.replace(/\s+/g, ' ').trim();
+    if (hasCity && hasStreet) return cleanWebsiteAddress(seg.replace(/\s+/g, ' ').trim());
   }
   return null;
 }

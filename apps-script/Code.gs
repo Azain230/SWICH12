@@ -21,8 +21,10 @@
  * 1. Extensions ▸ Apps Script, paste this file.
  * 2. Project Settings ▸ Script Properties, add:
  *      PARENT_FOLDER_ID   the folder that will contain the per-merchant folders
- *      SHEET_ID           the target spreadsheet id
  *      SHEET_TAB          (optional) worksheet/tab name; default "Applications"
+ *    NOTE: the target spreadsheet is the SHEET_ID_DEFAULT constant below (not a Script
+ *    Property). To change sheets, edit that constant and redeploy. Any old SHEET_ID
+ *    Script Property is now ignored and can be deleted.
  *      SHARED_SECRET      (optional) if set, the backend must call
  *                         GOOGLE_SCRIPT_URL with ?token=<SHARED_SECRET>
  * 3. Deploy ▸ New deployment ▸ Web app:
@@ -34,6 +36,10 @@
  */
 
 var DEFAULT_TAB = 'Applications';
+
+// Target spreadsheet id — the single source of truth for where rows are written.
+// Edit this and redeploy to point the sync at a different sheet.
+var SHEET_ID_DEFAULT = '1MAW6oEJYCaCEaOgZi9x8spt9_p7kNBO0s_2o0VmAUuQ';
 
 // Google-side reporting columns appended after the mirrored SQL columns.
 // Drive folder id/name/url are intentionally NOT sheet columns (they're still returned
@@ -98,9 +104,12 @@ function doPost(e) {
 function getConfig() {
   var props = PropertiesService.getScriptProperties();
   var parentFolderId = props.getProperty('PARENT_FOLDER_ID');
-  var sheetId = props.getProperty('SHEET_ID');
+  // Sheet id is baked in (SHEET_ID_DEFAULT) so a redeploy is enough — no Script Property
+  // to keep in sync. To move sheets, edit SHEET_ID_DEFAULT above and redeploy. A stale
+  // SHEET_ID property can no longer silently send rows to an old sheet.
+  var sheetId = SHEET_ID_DEFAULT;
   if (!parentFolderId) throw new Error('Script Property PARENT_FOLDER_ID is not set');
-  if (!sheetId) throw new Error('Script Property SHEET_ID is not set');
+  if (!sheetId) throw new Error('SHEET_ID_DEFAULT is not set at the top of the script');
   return {
     parentFolderId: parentFolderId,
     sheetId: sheetId,

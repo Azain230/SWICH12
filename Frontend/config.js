@@ -10,7 +10,7 @@ const IS_LOCAL = ['localhost', '127.0.0.1', '::1', ''].includes(window.location.
 const APP_CONFIG = {
   // 1. The URL where your backend API is hosted and running locally.
   //    Backend always runs on port 8000 in this setup.
-  BACKEND_URL: 'https://august-clinic-puzzle-bytes.trycloudflare.com',
+  BACKEND_URL: 'https://comparison-fed-headed-racing.trycloudflare.com',
 
   // 2. The URL where your frontend is hosted and running locally.
   //    Merchant UI may be on 4000, admin review on 5000.

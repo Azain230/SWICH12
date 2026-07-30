@@ -40,6 +40,8 @@ import { ValidationService } from '../kyc-engine/services/ValidationService.js';
 import { DecisionService } from '../kyc-engine/services/DecisionService.js';
 // @ts-expect-error - plain JS
 import { extractFields, analyzeCnicPackage, collectCnics, extractCnicFields } from '../kyc-engine/services/FieldExtractionService.js';
+// Wrapper-layer extraction for documents the engine does not read (MOA/AOA/incorporation).
+import { extractCompanyDoc, detectCombinedMoaAoa, COMPANY_DOC_TYPES } from './docExtraction.js';
 // @ts-expect-error - plain JS
 import { verifyDocumentType, label as docLabel } from '../kyc-engine/utils/documentType.js';
 // @ts-expect-error - plain JS
@@ -163,6 +165,7 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
     const runCache = new Map<string, any>();
     const ocrRows: any[] = [];
     const presentDocTypes: string[] = [];
+    const companyDocSeen = new Set<string>();   // de-dup MOA/AOA/incorporation extraction (esp. combined MOA+AOA files)
     // STRICT slot matching: any document whose content does not match the slot it
     // was uploaded into is a "wrong document" — flagged for review, never silently
     // accepted as an alternative. (Chosen over the engine's ACCEPTABLE_ALTERNATIVES
@@ -240,6 +243,20 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
           fields = cnicPkg.rows;
         } else {
           fields = await extractFields(ocr, doc.fileName, doc.documentType);
+          // Wrapper (Phases 3–5): the engine reads no fields from MOA / AOA / incorporation.
+          // Extract them here with document-specific prompts + date normalisation. A single
+          // combined MOA+AOA file (or the same file in two slots) is extracted only once.
+          const dt = String(doc.documentType);
+          // De-dup on CONTENT, not filename: a combined MOA+AOA PDF uploaded to both the
+          // moa and aoa slots has slot-prefixed names but identical text, so we extract it
+          // exactly once (Phase 4). The single extraction uses the MOA+AOA union field set.
+          const contentSig = `${text.length}|${text.slice(0, 200)}`;
+          if (COMPANY_DOC_TYPES.has(dt) && !companyDocSeen.has(contentSig)) {
+            companyDocSeen.add(contentSig);
+            const combined = detectCombinedMoaAoa(text).combined;
+            const companyRows = await extractCompanyDoc(text, dt, combined);
+            fields = [...fields, ...companyRows];
+          }
         }
         for (const f of fields) ocrRows.push({ ...f, document_name: doc.fileName, document_id: documentId });
         allCnics.push(...collectCnics(ocr));
@@ -293,6 +310,27 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
         { result: website.overall_result, reachable: website.reachable, missing: website.missing },
       );
     }
+
+    // UBO ↔ director/partner cross-check (MOA/AOA). A UBO is often one of the directors/
+    // partners, so a match is the EXPECTED, valid case — recorded as evidence, never a
+    // missing-UBO discrepancy. (MOA/AOA carry no incorporation date/place, so none is checked.)
+    try {
+      const { directorsFromRows, uboAmongDirectors } = await import('./docExtraction.js');
+      const roster = directorsFromRows(ocrRows as any);
+      if (roster.names.length || roster.cnics.length) {
+        for (const u of merchantUbos) {
+          const m = uboAmongDirectors({ name: u.Name, cnic: u.Cnic }, roster);
+          ocrRows.push({
+            field_name: 'ubo_director_check',
+            ocr_value: m.matched
+              ? `UBO "${u.Name}" is a director/partner in MOA/AOA (${m.how} match) — valid`
+              : `UBO "${u.Name}" not found among MOA/AOA directors/partners — review`,
+            confidence: 1, extraction_method: 'wrapper:ubo-director-xcheck',
+            document_name: 'MOA/AOA', document_id: null,
+          } as any);
+        }
+      }
+    } catch (e: any) { console.error('[kyc] ubo-director cross-check skipped:', e?.message || e); }
 
     const merge = ValidationService.mergeByPriority(ocrRows);
     const validation = ValidationService.run({
@@ -488,24 +526,44 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
         // the declared UBO, so a multi-card package can't attribute another person's DOB.
         let dob = parseOcrDate(best('date_of_birth'));
         let residential = best('residential_address');
+        // OCR emits dd.mm.yyyy strings; parse to Date before the sql.Date bind
+        // (an unparsed string makes mssql throw "Invalid date" and drops the whole write).
+        let issue = parseOcrDate(best('issue_date'));
+        let expiry = parseOcrDate(best('expiry_date'));
         if (cnicPkgOcr) {
           try {
             const ident: any = await extractCnicFields(cnicPkgOcr);
             if (ident && digitsOnly(ident.cnic) === digitsOnly(uboCnicRaw)) {
               dob = dob || parseOcrDate(ident.date_of_birth);
               residential = residential || ident.residential_address || null;
+              // Same per-card fallback for issue/expiry: the aggregated best('expiry_date')
+              // is often null on a multi-card package even when the card itself shows it,
+              // so recover it from the direct per-card CNIC extraction.
+              issue = issue || parseOcrDate(ident.issue_date);
+              expiry = expiry || parseOcrDate(ident.expiry_date);
             }
           } catch { /* best-effort */ }
+        }
+
+        // Pakistani CNIC validity is 10 years, so issue and expiry are exactly 10 years
+        // apart. When OCR reads only ONE of them, derive the other. A lone date in the
+        // FUTURE can only be the EXPIRY (a card is never issued in the future) that the
+        // model mislabelled as the issue date — fix the roles before deriving.
+        const addYears = (d: Date, n: number) => { const x = new Date(d.getTime()); x.setFullYear(x.getFullYear() + n); return x; };
+        const today = new Date();
+        if (issue && !expiry) {
+          if (issue.getTime() > today.getTime()) { expiry = issue; issue = addYears(expiry, -10); }
+          else { expiry = addYears(issue, 10); }
+        } else if (expiry && !issue) {
+          issue = addYears(expiry, -10);
         }
 
         await onboarding.fillUboFromOcr(merchantUbos[0].Id, {
           fatherName: best('father_name'),
           gender: best('gender'),
           dateOfBirth: dob,
-          // OCR emits dd.mm.yyyy strings; parse to Date before the sql.Date bind
-          // (an unparsed string makes mssql throw "Invalid date" and drops the whole write).
-          issueDate: parseOcrDate(best('issue_date')),
-          expiryDate: parseOcrDate(best('expiry_date')),
+          issueDate: issue,
+          expiryDate: expiry,
           nationality: isPakistaniCnic ? 'Pakistani' : null,
           residentialAddress: residential,
           placeOfStay: best('place_of_stay'),

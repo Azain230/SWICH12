@@ -594,7 +594,7 @@
   function canActSales()     { return USER_ROLE === 'sales'      || (isAdmin() && currentStage === 'sales'); }
   function canActSalesHead() { return USER_ROLE === 'sales_head' || (isAdmin() && currentStage === 'sales'); }
   function canActLegal()     { return USER_ROLE === 'legal'      || (isAdmin() && currentStage === 'legal'); }
-  function canActKyc()       { return isAdmin() && currentStage === 'kyc'; }
+  function canActKyc()       { return (isAdmin() || USER_ROLE === 'kyc') && currentStage === 'kyc'; }
 
   let SESSION = null;
   let USER_ROLE = 'admin';
@@ -1223,13 +1223,36 @@
     if (value == null || value === '') {
       return `<div class="info-item"><label>${label} ${badge}</label><span class="val" style="color:var(--gray-500);font-style:italic;">not read</span></div>`;
     }
-    const v = isDate ? formatDateFull(value) : value;
+    const v = isDate ? formatDate(value) : value;   // date-only (no PKT time on CNIC issue/expiry/DOB)
     return `<div class="info-item"><label>${label} ${badge}</label><span class="val">${esc(String(v))}</span></div>`;
   }
 
   // OCR extraction log — per-document status/confidence/time/type + every extracted
   // field with its per-field confidence. Loaded on its own from the verification
   // endpoint so the review page renders even if the OCR pipeline is unavailable.
+  // Reviewer-triggered re-run of OCR + verification. The pipeline runs in the background,
+  // so we poll the OCR log a few times to surface the fresh results without a page reload.
+  async function rerunOcr(id) {
+    if (!id) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/kyc_applications/${id}/verify`, {
+        method: 'POST', headers: { 'Authorization': `Bearer ${SESSION?.access_token}` }
+      });
+      if (!res.ok) throw new Error('rerun failed');
+      showToast('OCR re-run queued — results will refresh shortly…', 'success');
+      // Poll while the reviewer is still on this application: openApp() re-renders the
+      // detail (UBO card incl. re-extracted CNIC issue/expiry) and reloads the OCR log.
+      let n = 0;
+      const iv = setInterval(() => {
+        if (currentApp?.id !== id) { clearInterval(iv); return; }
+        openApp(id);
+        if (++n >= 6) clearInterval(iv);
+      }, 5000);
+    } catch (e) {
+      showToast('Could not re-run OCR', 'error');
+    }
+  }
+
   async function loadOcrLog(id) {
     const slot = document.getElementById('ocr-log-slot');
     if (!slot) return;
@@ -1344,8 +1367,12 @@
     const fields = data.fields || [];
     const TAG = 'style="display:inline-block;font-size:11px;background:var(--gray-50);border:1px solid var(--border);border-radius:6px;padding:2px 7px;"';
     const pct = (c) => c == null ? '' : (Number(c) <= 1 ? Math.round(Number(c) * 100) : Math.round(Number(c))) + '%';
+    // KYC reviewers (and admins) can re-run OCR/verification on demand from here.
+    const rerunBtn = (isAdmin() || USER_ROLE === 'kyc')
+      ? `<button class="btn-add-ubo" style="margin-left:8px;font-size:12px;padding:5px 12px;" onclick="rerunOcr('${currentApp?.id || ''}')">↻ Re-run OCR</button>`
+      : '';
     if (!docs.length && !fields.length) {
-      slot.innerHTML = `<div class="info-card"><div class="info-card-title">🔎 OCR log</div>
+      slot.innerHTML = `<div class="info-card"><div class="info-card-title">🔎 OCR log ${rerunBtn}</div>
         <div style="font-size:13px;color:var(--gray-500);">No OCR results yet — run verification to populate.</div></div>`;
       return;
     }
@@ -1375,7 +1402,7 @@
       <div style="font-weight:600;font-size:13px;margin-bottom:8px;">🧾 Other extracted fields (e.g. CNIC package)</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">${fieldTags(orphans)}</div></div>` : '';
     slot.innerHTML = `<div class="info-card">
-      <div class="info-card-title">🔎 OCR log
+      <div class="info-card-title">🔎 OCR log ${rerunBtn}
         <span style="font-size:12px;font-weight:400;color:var(--gray-500);">— ${fields.length} field(s) across ${docs.length} document(s)${meanOcr != null ? ` · mean OCR confidence ${meanOcr}%` : ''}</span>
       </div>
       ${docHtml}${orphanHtml}</div>`;
@@ -1604,6 +1631,7 @@
       <div class="info-card">
         <div class="info-card-title">Ultimate Beneficial Owners (${(a.ubos||[]).length})</div>
         <div style="font-size:12px;color:var(--gray-500);margin-bottom:10px;">Merchant-entered: Name, CNIC, Email, Phone. OCR-populated identity fields are badged.</div>
+        ${(a.ubos||[]).length ? `<button class="btn-add-ubo" style="margin-bottom:12px;" onclick="downloadUboDetails('${a.id}')">⬇ Download UBO details (Excel)</button>` : ''}
         ${(a.ubos||[]).length ? (a.ubos||[]).map((u,i) => `
           <div style="border:1px solid var(--gray-200);border-radius:10px;padding:12px;margin-bottom:10px;">
             <div style="font-weight:700;margin-bottom:8px;">👤 UBO ${i+1}: ${esc(u.Name || u.name || '—')}${u._source ? ' <span style="font-size:11px;color:var(--gray-500);font-weight:500;">(from legacy list)</span>' : ''}</div>
@@ -1680,7 +1708,7 @@
       <!-- Reviewer notes: visible to all roles; only admin (KYC reviewer) can edit/save. -->
       <div class="info-card">
         <div class="info-card-title">Reviewer notes</div>
-        ${USER_ROLE === 'admin' ? `
+        ${(USER_ROLE === 'admin' || USER_ROLE === 'kyc') ? `
         <textarea class="notes-area" id="notes-area" placeholder="Add internal notes about this application…" oninput="autosaveNotes('${a.id}')">${esc(a.reviewer_notes || '')}</textarea>
         <button class="save-notes-btn" onclick="saveNotes('${a.id}')">Save notes</button>
         <span id="notes-autosave" style="font-size:11px;color:var(--text-faint);margin-left:8px;"></span>`
@@ -2483,6 +2511,27 @@
     return `Agreement_${safe}.${ext || 'docx'}`;
   }
 
+  // Export all UBOs of this application to one Excel file: shortname_ubo_details.xlsx.
+  async function downloadUboDetails(id) {
+    try {
+      const url = `${BACKEND_URL}/api/admin/kyc_applications/${id}/ubo-export`;
+      const res = await fetch(url, { headers: { 'Authorization': `Bearer ${SESSION?.access_token}` } });
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      // Name the file client-side from the Short Name (cross-origin hides Content-Disposition).
+      const app = allApps.find(x => x.id === id) || currentApp;
+      const short = (app && (app.short_name || app.business_name)) || 'merchant';
+      const safe = String(short).trim().replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'merchant';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safe}_ubo_details.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) {
+      showToast('Could not download UBO details', 'error');
+    }
+  }
+
   async function downloadAgreement(id, version) {
     try {
       const url = `${BACKEND_URL}/api/admin/kyc_applications/${id}/agreement/download${version ? `?version=${version}` : ''}`;
@@ -3184,8 +3233,8 @@
   // USERS MANAGEMENT
   // ══════════════════════════════════════════════════════════════
 
-  const ROLE_OPTIONS = ['admin','legal','manager','sales','sales_head'];
-  const ROLE_LABELS  = { admin:'Admin', legal:'Legal', manager:'Manager', sales:'Sales', sales_head:'Sales Head', merchant:'Merchant (no admin access)' };
+  const ROLE_OPTIONS = ['admin','kyc','legal','manager','sales','sales_head'];
+  const ROLE_LABELS  = { admin:'Admin', kyc:'KYC Reviewer', legal:'Legal', manager:'Manager', sales:'Sales', sales_head:'Sales Head', merchant:'Merchant (no admin access)' };
 
   async function loadUsersView() {
     const container = document.getElementById('users-scroll');
@@ -3522,7 +3571,7 @@
   function updateRoleBadge() {
     const tag = document.getElementById('role-tag');
     if (!tag) return;
-    const labels = { legal: 'Legal', manager: 'Manager', admin: 'Admin', sales: 'Sales', sales_head: 'Sales Head' };
+    const labels = { legal: 'Legal', manager: 'Manager', admin: 'Admin', sales: 'Sales', sales_head: 'Sales Head', kyc: 'KYC Reviewer' };
     if (isAdmin()) {
       tag.textContent = currentStage === 'kyc' ? 'Admin' : `Admin · Viewing: ${STAGE_TITLES[currentStage] || ''}`;
     } else {
@@ -3537,7 +3586,12 @@
       [...sel.options].forEach(o => { o.hidden = !allowed.includes(o.value); });
     };
 
-    if (USER_ROLE === 'legal') {
+    if (USER_ROLE === 'kyc') {
+      if (sel) sel.style.display = 'none';        // KYC reviewer is locked to KYC Review only
+      showOnly(['kyc']);
+      currentStage = 'kyc';
+      currentFilter = 'pending';
+    } else if (USER_ROLE === 'legal') {
       if (sel) sel.style.display = 'none';        // non-admin cannot switch departments
       showOnly(['legal']);
       currentStage = 'legal';

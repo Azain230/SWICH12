@@ -82,7 +82,12 @@ function translateTop(text: string): string {
 }
 
 export function translate(sqlText: string): string {
-  let t = sqlText;
+  // Strip `-- line comments`. node:sqlite's prepare() compiles a leading comment line as
+  // an empty statement and stops, silently returning 0 rows (an embedded ';' can also
+  // mis-split the text). This is why comment-bearing queries like latestDocuments() came
+  // back empty in local dev. Parameter values are bound separately, so translated query
+  // text never legitimately contains '--'.
+  let t = sqlText.replace(/--[^\n\r]*/g, '');
   if (/\bMERGE\b/i.test(t)) t = translateMerge(t);
   // Date/identity functions first (so DATEDIFF sees the substituted 'now').
   t = t.replace(/\b(GETUTCDATE|GETDATE|SYSUTCDATETIME|SYSDATETIME)\s*\(\s*\)/gi, NOW);

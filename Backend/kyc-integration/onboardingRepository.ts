@@ -123,8 +123,11 @@ export async function fillUboFromOcr(
       SET FatherName         = COALESCE(FatherName, @FatherName),
           Gender             = COALESCE(Gender, @Gender),
           DateOfBirth        = COALESCE(DateOfBirth, @DateOfBirth),
-          IssueDate          = COALESCE(IssueDate, @IssueDate),
-          ExpiryDate         = COALESCE(ExpiryDate, @ExpiryDate),
+          -- Issue/expiry are OCR-derived (never merchant-entered) and may be corrected on
+          -- a re-run (e.g. the 10-year derivation / future-date relabel), so prefer the
+          -- fresh value and fall back to the existing one only when the new read is null.
+          IssueDate          = COALESCE(@IssueDate, IssueDate),
+          ExpiryDate         = COALESCE(@ExpiryDate, ExpiryDate),
           Nationality        = COALESCE(Nationality, @Nationality),
           ResidentialAddress = COALESCE(ResidentialAddress, @ResidentialAddress),
           PlaceOfStay        = COALESCE(PlaceOfStay, @PlaceOfStay),
