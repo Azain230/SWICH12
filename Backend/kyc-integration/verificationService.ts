@@ -175,6 +175,7 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
     const allCnics: string[] = [];
     let companyNameCorpus = '';
     let allDocsText = '';   // full OCR text of EVERY document, for the whole-document name scan
+    let utilityBillText = ''; // full OCR text of the utility bill(s), for lenient outlet-address match
     let extractorUnavailable = false;
     let ocrMsTotal = 0;
     let cacheHits = 0;
@@ -222,6 +223,7 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
       const text = ocr.full_text || '';
       allDocsText += `\n${text}`;
       if (COMPANY_NAME_DOC_TYPES.has(doc.documentType)) companyNameCorpus += `\n${text}`;
+      if (/utility/i.test(String(doc.documentType || ''))) utilityBillText += `\n${text}`;
 
       const verdict = verifyDocumentType(text, doc.documentType);
       if (verdict.verdict === 'mistyped') {
@@ -444,6 +446,76 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
       rosterFor(declaredDP.filter(isPartner), 'partner', 'partners');
     }
 
+    // ── Outlet vs utility-bill address false-mismatch guard ───────────────────
+    // Clear the engine's outlet↔utility mismatch when a lenient, abbreviation-aware
+    // re-check shows the form outlet address is the same place as the bill address
+    // (bills carry the customer name + local abbreviations that fool token coverage).
+    try {
+      const hasOutletMiss = (validation.reviewReasons || [])
+        .some((r: any) => String(r) === 'outlet_address_vs_utility_bill_mismatch');
+      if (hasOutletMiss) {
+        const formOutlet = String((merchant as any).outlet_address || '');
+        const utilRow = ocrRows.find((r) => r.field_name === 'utility_address' && r.ocr_value);
+        // Prefer the FULL utility-bill OCR text (the extracted field is often truncated,
+        // dropping the locality/city words that confirm the match); fall back to the field.
+        const docUtil = (utilityBillText.trim() || String(utilRow?.ocr_value || ''));
+        if (formOutlet && docUtil && outletMatchesUtility(formOutlet, docUtil)) {
+          validation.reviewReasons = validation.reviewReasons
+            .filter((r: any) => String(r) !== 'outlet_address_vs_utility_bill_mismatch');
+          const f = validation.findings.find((x: any) => x && x.ok === false
+            && /outlet.*utilit|utilit.*outlet|outlet_address/i.test(String(x.check || x.key || '')));
+          if (f) { f.ok = true; f.severity = 'low'; f.verified_in = 'address_equivalence_lenient'; }
+          console.log(`[kyc] outlet↔utility address cleared by lenient match — form:"${formOutlet}" bill:"${docUtil}"`);
+        }
+      }
+    } catch (e: any) {
+      console.error('[kyc] outlet/utility address recheck failed:', e?.message || e);
+    }
+
+    // ── Website business-name false-mismatch guard ────────────────────────────
+    // Clear the engine's website↔short-name mismatch when the merchant's own declared
+    // domain reflects the brand (the scraped "business name" is often a tagline).
+    try {
+      const hasWebNameMiss = (validation.reviewReasons || [])
+        .some((r: any) => String(r) === 'website_business_name_vs_short_name_mismatch');
+      if (hasWebNameMiss && websiteDomainMatchesBrand(
+        String((merchant as any).website || ''),
+        String((merchant as any).company_name || ''),
+        String((merchant as any).short_name || ''),
+      )) {
+        validation.reviewReasons = validation.reviewReasons
+          .filter((r: any) => String(r) !== 'website_business_name_vs_short_name_mismatch');
+        const f = validation.findings.find((x: any) => x && x.ok === false
+          && /website_business_name/i.test(String(x.check || x.key || '')));
+        if (f) { f.ok = true; f.severity = 'low'; f.verified_in = 'website_domain_matches_brand'; }
+        console.log(`[kyc] website↔short-name mismatch cleared — domain matches brand (site:"${(merchant as any).website}" name:"${(merchant as any).company_name}")`);
+      }
+    } catch (e: any) {
+      console.error('[kyc] website-name recheck failed:', e?.message || e);
+    }
+
+    // ── Company-name variation false-flag guard ───────────────────────────────
+    // Clear the engine's "minor" company_name_variation when the declared name and the
+    // document name are the same company modulo case/typo/transposition/legal suffix.
+    try {
+      const hasNameVar = (validation.reviewReasons || [])
+        .some((r: any) => String(r) === 'company_name_variation');
+      if (hasNameVar) {
+        const f = validation.findings.find((x: any) => x && x.ok === false
+          && String(x.check || '') === 'compare:company_name');
+        const formName = String(f?.user || (merchant as any).company_name || '');
+        const docName = String(f?.ocr || '');
+        if (formName && docName && companyNamesNearMatch(formName, docName)) {
+          validation.reviewReasons = validation.reviewReasons
+            .filter((r: any) => String(r) !== 'company_name_variation');
+          if (f) { f.ok = true; f.severity = 'low'; f.verified_in = 'company_name_near_match'; }
+          console.log(`[kyc] company_name_variation cleared — near match form:"${formName}" doc:"${docName}"`);
+        }
+      }
+    } catch (e: any) {
+      console.error('[kyc] company-name-variation recheck failed:', e?.message || e);
+    }
+
     const decision = await DecisionService.decide({
       validation,
       roster,
@@ -622,6 +694,112 @@ export async function verify(applicationId: string, app: any): Promise<Verificat
  * — a local-time Date shifts back a day when SQL stores it as UTC (PKT is UTC+5), which
  * is what turned "28-10-2025" into "2025-10-27".
  */
+// ── Lenient outlet↔utility-bill address equivalence ──────────────────────────
+// The engine flags an outlet/utility-bill address mismatch on token coverage
+// (threshold 0.70). Utility bills carry the customer's NAME and heavy local
+// abbreviations (Isbd=Islamabad, Pak=Pakistan, St=Street, Block≈Sector), which
+// dilute the score and produce false mismatches for what is the same place. This
+// re-check expands those abbreviations, drops generic address words + name noise,
+// and measures how much of the FORM address appears in the bill (form as the
+// denominator, so extra bill tokens can't lower the score). It requires a shared
+// street/house NUMBER so two different plots in the same city can't match on
+// locality alone.
+const ADDR_ABBREV_MAP: Record<string, string> = {
+  st: 'street', str: 'street', rd: 'road', ave: 'avenue', sec: 'sector', sect: 'sector',
+  blk: 'block', ph: 'phase', flr: 'floor', hno: 'house', soc: 'society', mkt: 'market',
+  isb: 'islamabad', isbd: 'islamabad', isl: 'islamabad', khi: 'karachi', lhr: 'lahore',
+  rwp: 'rawalpindi', pindi: 'rawalpindi', pak: 'pakistan', pk: 'pakistan', pwds: 'pwd',
+};
+const ADDR_NOISE = new Set(['no', 'number', 'plot', 'house', 'street', 'sector', 'block',
+  'phase', 'floor', 'flat', 'shop', 'office', 'road', 'avenue', 'lane', 'society', 'housing',
+  'near', 'opposite', 'main', 'the', 'and', 'of', 'at', 'pakistan', 'district', 'tehsil',
+  'town', 'city', 'area', 'colony', 'scheme', 'mauza', 'market']);
+
+function addrCanonTokens(s: string): { all: Set<string>; nums: Set<string> } {
+  const raw = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/);
+  const all = new Set<string>();
+  const nums = new Set<string>();
+  for (let t of raw) {
+    if (!t) continue;
+    t = ADDR_ABBREV_MAP[t] || t;
+    if (/^\d+$/.test(t)) { nums.add(t); all.add(t); continue; } // pure number → strong signal
+    if (t.length < 3) continue;                                 // drop single letters (E, A, B)
+    if (ADDR_NOISE.has(t)) continue;                            // generic address words
+    all.add(t);
+  }
+  return { all, nums };
+}
+
+/** True when the form outlet address is essentially the same place as the bill address. */
+export function outletMatchesUtility(formAddr: string, docAddr: string): boolean {
+  const f = addrCanonTokens(formAddr);
+  const d = addrCanonTokens(docAddr);
+  if (f.all.size === 0 || d.all.size === 0) return false;
+  const matched = [...f.all].filter((t) => d.all.has(t)).length;
+  const coverage = matched / f.all.size;
+  const sharedNumber = [...f.nums].some((n) => d.nums.has(n));
+  return coverage >= 0.6 && sharedNumber;
+}
+
+// ── Website domain ↔ brand-name match ────────────────────────────────────────
+// The engine flags "website business name vs short name" by comparing the name
+// SCRAPED off the homepage — which is very often a tagline/slogan ("Pakistan's
+// Premium Garments"), not the business name — producing false mismatches. The
+// reliable signal that the site belongs to the merchant is the DOMAIN the merchant
+// themselves declared: rabkazone.pk ⇒ Rabakzone. This clears the flag when the
+// domain reflects the brand (contains it, or a transposition/typo away from it).
+function osaDistance(a: string, b: string): number {
+  const m = a.length, n = b.length;
+  const d: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i;
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+      d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); // adjacent transposition
+    }
+  }
+  return d[m][n];
+}
+function brandSim(a: string, b: string): number {
+  if (!a || !b) return 0;
+  return 1 - osaDistance(a, b) / Math.max(a.length, b.length);
+}
+export function websiteDomainMatchesBrand(website: string, companyName: string, shortName: string): boolean {
+  try {
+    let host = '';
+    try { host = new URL(/^https?:\/\//i.test(website) ? website : `https://${website}`).hostname; }
+    catch { host = String(website || ''); }
+    const core = host.replace(/^www\./i, '').split('.')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (core.length < 3) return false;
+    const fold = (s: string) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const companyCore = String(companyName || '').toLowerCase()
+      .replace(/\b(smc|pvt|private|public|limited|ltd|company|co|corporation|corp|incorporated|inc|the|and)\b/g, ' ')
+      .replace(/[^a-z0-9]/g, '');
+    const brands = [companyCore, fold(shortName)].filter((b) => b && b.length >= 3);
+    return brands.some((b) => core.includes(b) || b.includes(core) || brandSim(core, b) >= 0.8);
+  } catch { return false; }
+}
+
+// ── Company-name near-match ──────────────────────────────────────────────────
+// The engine raises a "minor" company_name_variation when the declared name and the
+// document name are close but below its match threshold — e.g. a typo/case/adjacent
+// transposition (declared "Rabakzone" vs document "RABKAZONE"). Once legal suffixes
+// are dropped these are the same company, so this clears that soft flag. A genuinely
+// different name stays well under the bar (and a hard mismatch rejects, never reaching
+// this path).
+export function companyNamesNearMatch(a: string, b: string): boolean {
+  const norm = (s: string) => String(s || '').toLowerCase()
+    .replace(/\b(smc|pvt|private|public|limited|ltd|company|co|corporation|corp|incorporated|inc|the|and|enterprises|enterprise|messrs)\b/g, ' ')
+    .replace(/[^a-z0-9]/g, '');
+  const na = norm(a), nb = norm(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  if (na.includes(nb) || nb.includes(na)) return true;
+  return brandSim(na, nb) >= 0.85;
+}
+
 function parseOcrDate(s: string | null): Date | null {
   if (!s) return null;
   const m = /^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/.exec(s.trim());
