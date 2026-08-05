@@ -81,13 +81,18 @@
   <!-- Form section -->
   <div class="form-section" id="form-section">
     <div class="card-title">Merchant KYC Portal</div>
-    <div class="card-sub">Enter your business email to get started. We'll send you a secure link — no password needed.</div>
+    <div class="card-sub">Enter your business name and business email to get started. We'll send you a secure link — no password needed.</div>
 
     <ul class="info-list">
       <li>Complete your KYC application in one session</li>
       <li>Track your application status anytime</li>
       <li>Re-submit specific documents if requested</li>
     </ul>
+
+    <div class="field">
+      <label>Business name</label>
+      <input type="text" id="business-name-input" placeholder="Your business name" onkeydown="if(event.key==='Enter') sendMagicLink()"/>
+    </div>
 
     <div class="field">
       <label>Business email address</label>
@@ -113,16 +118,26 @@
 
 <script>
 
-  // Local-only mode: always talk to the local backend during development.
-  const BACKEND_URL = "https://comparison-fed-headed-racing.trycloudflare.com";
+  // Resolve the API base from the shared config. Public deployments should use the
+  // current origin so browser requests hit the deployed backend instead of localhost.
+  const BACKEND_URL = (window.APP_CONFIG && window.APP_CONFIG.BACKEND_URL)
+    ? window.APP_CONFIG.BACKEND_URL
+    : (window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin);
 
   let resendTimer = null;
 
   async function sendMagicLink() {
+    const businessName = document.getElementById('business-name-input').value.trim();
     const email = document.getElementById('email-input').value.trim();
     const errBox = document.getElementById('error-box');
     const btn = document.getElementById('send-btn');
     errBox.classList.remove('show');
+
+    if (!businessName) {
+      errBox.textContent = 'Please enter your business name.';
+      errBox.classList.add('show');
+      return;
+    }
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errBox.textContent = 'Please enter a valid email address.';
@@ -138,7 +153,7 @@
       const res = await fetch(`${BACKEND_URL}/api/send-auth-link`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ business_name: businessName, email })
       });
 
       if (!res.ok) {
@@ -147,6 +162,8 @@
       }
 
       // Show success state
+      sessionStorage.setItem('merchantBusinessName', businessName);
+      sessionStorage.setItem('merchantEmail', email);
       document.getElementById('form-section').style.display = 'none';
       document.getElementById('success-section').classList.add('show');
       document.getElementById('sent-email').textContent = email;

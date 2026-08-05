@@ -250,10 +250,9 @@ function buildPrompt(specs: FieldSpec[], text: string): string {
  * few times; a result with any real value is returned immediately. Never throws.
  */
 async function ollamaJson(prompt: string, attempts = 3): Promise<Record<string, any> | null> {
-  // Cap per-call timeout under the tunnel's ~100s ceiling so a slow call aborts cleanly
-  // (and retries) instead of returning a Cloudflare error page.
   const perCallMs = Math.min(config.ollama.timeoutMs, 90_000);
   let lastParsed: Record<string, any> | null = null;
+  console.log(`[extraction] Calling Ollama (${config.ollama.url}, model: ${config.ollama.model})`);
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await fetch(`${config.ollama.url}/api/generate`, {
@@ -271,16 +270,22 @@ async function ollamaJson(prompt: string, attempts = 3): Promise<Record<string, 
         if (parsed && typeof parsed === 'object') {
           lastParsed = parsed;
           const hasValue = Object.values(parsed).some((v) => v != null && String(v).trim() !== '');
-          if (hasValue) return parsed;                  // real data → done
-          // else all-empty: likely a spurious {}; retry unless out of attempts
+          if (hasValue) {
+            console.log(`[extraction] ✓ Got fields on attempt ${i + 1}`);
+            return parsed;
+          }
+          console.log(`[extraction] Empty response, retrying (${i + 1}/${attempts})`);
         }
+      } else {
+        console.log(`[extraction] HTTP ${res.status} on attempt ${i + 1}`);
       }
-    } catch {
-      /* transient — fall through to retry */
+    } catch (e) {
+      console.log(`[extraction] Error attempt ${i + 1}: ${e}`);
     }
     if (i < attempts - 1) await new Promise((r) => setTimeout(r, 1500));
   }
-  return lastParsed;   // exhausted retries: return the (possibly empty) last valid parse, or null
+  console.log(`[extraction] Exhausted retries, returning: ${JSON.stringify(lastParsed)}`);
+  return lastParsed;
 }
 
 /**

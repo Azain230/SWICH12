@@ -557,7 +557,7 @@
     ? APP_CONFIG.BACKEND_URL
     : (typeof window.APP_CONFIG !== 'undefined' && window.APP_CONFIG?.BACKEND_URL)
       ? window.APP_CONFIG.BACKEND_URL
-      : "http://localhost:8000";
+      : (window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin);
   const FRONTEND_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG?.FRONTEND_URL)
     ? APP_CONFIG.FRONTEND_URL
     : (typeof window.APP_CONFIG !== 'undefined' && window.APP_CONFIG?.FRONTEND_URL)

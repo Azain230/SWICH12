@@ -1192,9 +1192,11 @@
 <script>
   // Resolve the backend URL from the current environment, with a local fallback.
   // Local dev: talk to the local backend so the new-schema flow works end-to-end.
-  // Restore the sandbox URL below before deploying.
-  // const BACKEND_URL = "https://kyc-sandbox-api.swichnow.com";
-  const BACKEND_URL = "https://comparison-fed-headed-racing.trycloudflare.com";
+  // Public deployments should use the current origin so browser requests reach the
+  // deployed backend instead of localhost.
+  const BACKEND_URL = (window.APP_CONFIG && window.APP_CONFIG.BACKEND_URL)
+    ? window.APP_CONFIG.BACKEND_URL
+    : (window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin);
 
   // ===================================================================
   // Phase 5 additions (additive): searchable nature-of-business combo,

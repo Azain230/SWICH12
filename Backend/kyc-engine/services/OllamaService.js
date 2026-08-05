@@ -68,10 +68,13 @@ export const OllamaService = {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), config.ollama.timeoutMs);
       try {
-        const res = await fetch(`${config.ollama.url}/api/generate`, {
+        const url = `${config.ollama.url}/api/generate`;
+        console.log(`[DEBUG] Ollama extraction attempt ${attempt}: calling ${url} with model ${config.ollama.model}`);
+        const res = await fetch(url, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
           body: JSON.stringify({ model: config.ollama.model, prompt, stream: false, format: 'json', options: { temperature: 0 } }),
         });
+        console.log(`[DEBUG] Ollama response: HTTP ${res.status}`);
         if (!res.ok) throw new AppError(`Ollama HTTP ${res.status}`, 502);
         const data = await res.json();
         const parsed = JSON.parse(data.response);

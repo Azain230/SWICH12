@@ -190,8 +190,11 @@
 <script src="config.js"></script>
 
 <script>
-  // Local-only mode: always talk to the local backend during development.
-  const BACKEND_URL = "https://comparison-fed-headed-racing.trycloudflare.com";
+  // Resolve the API base from the shared config. Public deployments should use the
+  // current origin so browser requests hit the deployed backend instead of localhost.
+  const BACKEND_URL = (window.APP_CONFIG && window.APP_CONFIG.BACKEND_URL)
+    ? window.APP_CONFIG.BACKEND_URL
+    : (window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin);
 
   let merchantEmail = null;
   let application = null;
@@ -321,7 +324,7 @@
           <div style="font-size:40px;margin-bottom:16px">📋</div>
           <h2>Start your KYC application</h2>
           <p>Complete your business verification to start accepting payments through Swich.</p>
-          <a class="btn-start" href="#" onclick="goToKycForm()">Begin KYC application →</a>
+          <a class="btn-start" href="#" onclick="goToKycForm(event)">Begin KYC application →</a>
         </div>`;
       return;
     }
@@ -332,6 +335,11 @@
 
     const bannerContent = {
       pending: {
+        icon: '⏳',
+        title: 'Application under review',
+        sub: 'Your KYC application has been submitted and is being reviewed by our compliance team. This typically takes 2–3 business days.'
+      },
+      manual_review: {
         icon: '⏳',
         title: 'Application under review',
         sub: 'Your KYC application has been submitted and is being reviewed by our compliance team. This typically takes 2–3 business days.'
@@ -979,7 +987,8 @@
   function formatDate(d) { return formatPKT(d, false); }
   function formatDateFull(d) { return formatPKT(d, true); }
 
-  function goToKycForm() {
+  async function goToKycForm(event) {
+    if (event) event.preventDefault();
     window.location.href = `merchant-kyc-form.html`;
   }
 

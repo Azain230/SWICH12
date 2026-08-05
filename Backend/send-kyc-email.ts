@@ -382,10 +382,111 @@ function verifyMerchantToken(token: string) {
   return decoded;
 }
 
+async function ensureMerchantAuthRequestsTable() {
+  const pool = await poolPromise;
+  await pool.request().query(`
+    IF OBJECT_ID('merchant_auth_requests', 'U') IS NULL
+    BEGIN
+      CREATE TABLE merchant_auth_requests (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        BusinessName NVARCHAR(255) NOT NULL,
+        Email NVARCHAR(320) NOT NULL,
+        CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+      );
+
+      CREATE UNIQUE INDEX IX_merchant_auth_requests_Email
+        ON merchant_auth_requests (Email);
+    END
+
+    IF COL_LENGTH('merchant_auth_requests', 'Token') IS NOT NULL
+      ALTER TABLE merchant_auth_requests ALTER COLUMN Token NVARCHAR(1000) NULL;
+
+    IF COL_LENGTH('merchant_auth_requests', 'LoginLink') IS NOT NULL
+      ALTER TABLE merchant_auth_requests ALTER COLUMN LoginLink NVARCHAR(2000) NULL;
+
+    IF COL_LENGTH('merchant_auth_requests', 'EmailDelivered') IS NOT NULL
+      ALTER TABLE merchant_auth_requests ALTER COLUMN EmailDelivered BIT NULL;
+  `);
+}
+
+async function lookupMerchantAuthByEmail(emailInput: unknown) {
+  const email = String(emailInput || '').trim().toLowerCase();
+  if (!email) {
+    return { status: 400, body: { ok: false, error: 'Email is required.' } };
+  }
+
+  const pool = await poolPromise;
+  const result = await pool.request()
+    .input('email', sql.NVarChar, email)
+    .query(`
+      SELECT TOP 1
+        BusinessName,
+        Email,
+        CreatedAt
+      FROM merchant_auth_requests
+      WHERE LOWER(Email) = @email
+      ORDER BY CreatedAt DESC, Id DESC
+    `);
+      if (!result.recordset.length) {
+        return { status: 200, body: { ok: true, present: false, email } };
+      }
+
+      const row = result.recordset[0];
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          present: true,
+          email: row.Email,
+          business_name: row.BusinessName,
+          created_at: row.CreatedAt,
+        },
+      };
+}
+
 // 1. Generate JWT instead of DB token
 app.post('/api/send-auth-link', async (req, res) => {
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ error: 'Email is required' });
+    const email = String(req.body?.email || '').trim();
+    const businessName = String(req.body?.business_name || req.body?.businessName || '').trim();
+    if (!email || !businessName) return res.status(400).json({ error: 'Email and Business Name are required.' });
+
+    try {
+      await ensureMerchantAuthRequestsTable();
+      const pool = await poolPromise;
+      console.log('[merchant-auth] saving login', { email, businessName });
+      await pool.request()
+        .input('email', sql.NVarChar, email)
+        .input('businessName', sql.NVarChar, businessName)
+        .query(`
+          UPDATE merchant_auth_requests
+          SET BusinessName = @businessName
+          WHERE LOWER(Email) = LOWER(@email);
+
+          IF @@ROWCOUNT = 0
+          BEGIN
+            INSERT INTO merchant_auth_requests (BusinessName, Email)
+            VALUES (@businessName, @email)
+          END
+        `);
+
+      const saved = await pool.request()
+        .input('email', sql.NVarChar, email)
+        .query(`
+          SELECT TOP 1 BusinessName, Email
+          FROM merchant_auth_requests
+          WHERE LOWER(Email) = LOWER(@email)
+          ORDER BY Id DESC
+        `);
+
+      if (!saved.recordset.length) {
+        throw new Error('Merchant login save verification failed');
+      }
+
+      console.log('[merchant-auth] saved login row', saved.recordset[0]);
+    } catch (err: any) {
+      console.error('Failed to save merchant login:', err?.message || err);
+      return res.status(500).json({ error: 'Failed to save merchant login.' });
+    }
 
     const token = createMerchantToken(email);
     const loginLink = buildAuthLink(req, token);
@@ -432,6 +533,29 @@ app.post('/api/verify-token', async (req, res) => {
     } catch (err) {
         res.json({ valid: false });
     }
+});
+
+// Postman-friendly lookup endpoint for the merchant auth requests table.
+// Use GET /api/check-merchant-auth?email=test@example.com
+// or POST /api/check-merchant-auth with { "email": "test@example.com" }.
+app.get('/api/check-merchant-auth', async (req, res) => {
+  try {
+    const result = await lookupMerchantAuthByEmail(req.query.email);
+    res.status(result.status).json(result.body);
+  } catch (err: any) {
+    console.error('merchant auth lookup failed:', err?.message || err);
+    res.status(500).json({ ok: false, error: 'Database lookup failed.' });
+  }
+});
+
+app.post('/api/check-merchant-auth', async (req, res) => {
+  try {
+    const result = await lookupMerchantAuthByEmail(req.body?.email);
+    res.status(result.status).json(result.body);
+  } catch (err: any) {
+    console.error('merchant auth lookup failed:', err?.message || err);
+    res.status(500).json({ ok: false, error: 'Database lookup failed.' });
+  }
 });
 
 
@@ -2066,14 +2190,6 @@ app.get('/api/download-signed', async (req, res) => {
 // Database schema validation and tables creation on startup
 async function initializeDatabase() {
   try {
-    // On the local SQLite engine the schema is produced by the production clone, which
-    // already contains every column. The T-SQL auto-heal below (sys.columns / ALTER
-    // TABLE) is SQL-Server-only, so skip it here.
-    if ((process.env.DB_ENGINE || 'sqlite').toLowerCase() === 'sqlite') {
-      console.log('✅ Local SQLite schema in use (cloned from production) — skipping T-SQL auto-heal.');
-      return;
-    }
-
     const pool = await poolPromise;
 
     // Ensure kyc_applications has all the columns the admin panel needs

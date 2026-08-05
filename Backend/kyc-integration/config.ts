@@ -82,9 +82,13 @@ export const config = {
      * model is unreachable, which forces every application to manual_review with
      * confidence 0 — the pipeline never crashes without Ollama, but it can never
      * return `pass` either. Treat it as a hard deployment prerequisite.
+     *
+     * For Google Colab setup with Qwen 3 VL, set:
+     *   OLLAMA_URL=https://your-ngrok-url.ngrok-free.dev
+     *   OLLAMA_MODEL=qwen2-vl:11b
      */
     url: process.env.OLLAMA_URL || 'http://localhost:11434',
-    model: process.env.OLLAMA_MODEL || 'llama3.1',
+    model: process.env.OLLAMA_MODEL || 'llama3.2:3b',
     timeoutMs: num('OLLAMA_TIMEOUT_MS', 120_000),
   },
 
